@@ -107,6 +107,9 @@ In training B vormen Dumbbell Curl en Cable Triceps Pushdown een superset. Na de
 
 ### Rusttimer (E8, E9)
 
+- De timer staat bovenaan, ook als je scrolt. Na de laatste set van een oefening staat hij groot boven de lijst, zodat je de volgende oefening kiest. Tussen twee sets staat hij compact boven de volgende set.
+- Na de allerlaatste set van de training start er geen rust.
+
 - De app bewaart het **eindtijdstip**, niet een aftellende teller. Zo klopt de tijd na het wisselen van app.
 - Trillen en scherm aan houden worden mogelijk na een tik op "Set klaar", omdat browsers dat vereisen. De app maakt geen geluid.
 - Is de rust al voorbij als je terugkomt, dan staat er "Rust voorbij" zonder laat alarm.

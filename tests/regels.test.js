@@ -32,23 +32,23 @@ test('E10: laagste gewicht telt bij verschil per set', () => {
 });
 test('E10: niet alle sets gedaan geeft geen verhoging', () => {
   assert.equal(g([w(2, 2, 'A', 1, { [SQ]: [[45, 12]] })]), 45);
-  assert.equal(g([w(1, 1, 'A', 1, { [SQ]: [[40, 12]] })]), 45, 'in week 1 is één set genoeg');
+  assert.equal(g([w(1, 1, 'A', 1, { [SQ]: [[40, 12]] })]), 40, 'ook in week 1 zijn twee sets nodig');
 });
 test('E10: overgeslagen oefening kijkt verder terug', () => {
-  assert.equal(g([w(1, 1, 'A', 1, { [SQ]: [[40, 12]] }), w(1, 3, 'A', 3, { [SQ]: [] })]), 45);
+  assert.equal(g([w(1, 1, 'A', 1, { [SQ]: [[40, 12], [40, 12]] }), w(1, 3, 'A', 3, { [SQ]: [] })]), 45);
 });
 test('E10: A en B krijgen een eigen voorstel', () => {
-  const ws = [w(1, 1, 'A', 1, { [CURL]: [[10, 12]] }), w(1, 2, 'B', 2, { [CURL]: [[14, 9]] })];
+  const ws = [w(1, 1, 'A', 1, { [CURL]: [[10, 12], [10, 12]] }), w(1, 2, 'B', 2, { [CURL]: [[14, 9]] })];
   assert.equal(g(ws, oef(CURL, 'A')), 12); assert.equal(g(ws, oef(CURL, 'B')), 14);
 });
 test('E10: datum bepaalt de volgorde, niet het moment van invoeren', () => {
-  const ws = [w(1, 3, 'A', 5, { [SQ]: [[60, 9]] }), w(1, 1, 'A', 1, { [SQ]: [[40, 12]] })];
+  const ws = [w(1, 3, 'A', 5, { [SQ]: [[60, 9]] }), w(1, 1, 'A', 1, { [SQ]: [[40, 12], [40, 12]] })];
   assert.equal(g(ws), 60);
   assert.equal(g(ws, oef(SQ), '2027-01-03T10:00:00+01:00'), 45);
 });
 test('E10: lopende workout telt niet, stap is aanpasbaar, geen afrondingsfout', () => {
   assert.equal(g([w(1, 1, 'A', 1, { [SQ]: [[80, 12]] }, { status: 'bezig' })]), 40);
-  const ws = [w(1, 1, 'A', 1, { [SQ]: [[40, 12]], 'cable-triceps-pushdown': [[6.8, 12]] })];
+  const ws = [w(1, 1, 'A', 1, { [SQ]: [[40, 12], [40, 12]], 'cable-triceps-pushdown': [[6.8, 12], [6.8, 12]] })];
   assert.equal(g(ws, oef(SQ, 'A', 2, { ['A/' + SQ]: { stap: 2.5 } })), 42.5);
   assert.equal(g(ws, oef('cable-triceps-pushdown')), 9.1);
 });

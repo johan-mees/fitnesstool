@@ -1,4 +1,5 @@
 import { h, getal, leesGetal, eenheid, setTekst, setsTekst } from '../ui.js';
+import { rustBlok } from '../timer.js';
 
 let getoond = 0;
 
@@ -38,6 +39,7 @@ export function oefening(app) {
   getoond = performance.now();
   const notitie = app.notities[oef.id];
   return [
+    rustBlok(app, false),
     h('header', {},
       h('div.rij', {}, h('p.stil', {}, `Training ${app.workout.training}, ${gedaan} van ${totaal} sets gedaan`), h('button.link', { type: 'button', onclick: app.terug }, 'Lijst')),
       h('h1', { tabindex: -1 }, oef.naam),

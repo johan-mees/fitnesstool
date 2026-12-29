@@ -34,7 +34,7 @@ Werkt iets niet, dan passen we het ontwerp aan voordat we verdergaan.
 ## Fase 1: basis zonder schermen
 
 - [x] **T4. Schema** (E1)
-  Alle weken en oefeningen uit het Trainingslog.
+  Alle weken en oefeningen uit het Trainingslog, met 2 sets vanaf week 1.
   *Test:* 46 sessies, 386 geplande oefeningen; vergelijking met de bron geeft geen verschillen.
 - [x] **T5. Rekenregels** (E2, E10, E13, E14, E15)
   Volgende sessie, gewichtsvoorstel, records en voortgang.
@@ -62,9 +62,9 @@ Deze schermen vervangen het testscherm van fase 0.
 
 ## Fase 3: rusttimer
 
-- [ ] **T10. Timer** (E8, E9)
+- [x] **T10. Timer** (E8, E9)
   Start na "Set klaar", ±15 s, overslaan, trillen, scherm aan.
-- [ ] **T11. Volgende oefening kiezen tijdens de rust** (E3, E8)
+- [x] **T11. Volgende oefening kiezen tijdens de rust** (E3, E8)
   Inclusief superset: geen rust tussen de twee oefeningen, 60 s erna.
 
 *Test:* juiste rusttijd per oefening; tijd klopt na het wisselen van app; geen laat alarm.

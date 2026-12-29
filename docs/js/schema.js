@@ -1,4 +1,4 @@
-// Het schema van 12 weken (E1). Bron: het Trainingslog.
+// Het schema van 12 weken (E1). Bron: het Trainingslog, maar met 2 sets vanaf week 1.
 // g = startgewicht; null betekent dat de gebruiker zelf een gewicht kiest.
 const o = (id, naam, reps, rust, rustSec, eenheid, stap, g = null, extra = {}) => {
   const [min, max = min] = reps.match(/\d+/g).map(Number);
@@ -54,12 +54,12 @@ for (let week = 1; week <= WEKEN; week++) {
 export const aanpasSleutel = (training, id) => `${training}/${id}`;
 
 /** Oefeningen van een sessie, met aantal sets en eigen aanpassingen (E22). */
-export function oefeningenVoor({ week, training }, aanpassingen = {}) {
+export function oefeningenVoor({ training }, aanpassingen = {}) {
   return TRAININGEN[training].map(({ altijdEenSet, ...oef }) => {
     const { startgewicht, stap, rustSec } = aanpassingen[aanpasSleutel(training, oef.id)] ?? {};
     return {
       ...oef, training,
-      sets: week === 1 || altijdEenSet ? 1 : 2,
+      sets: altijdEenSet ? 1 : 2,
       startgewicht: startgewicht ?? oef.startgewicht,
       stap: stap ?? oef.stap,
       rustSec: rustSec ?? oef.rustSec,

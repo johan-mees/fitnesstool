@@ -1,4 +1,5 @@
 import { h, getal, eenheid, setTekst, setsTekst, oefeningLijst } from '../ui.js';
+import { rustBlok } from '../timer.js';
 
 /** Tijdens de training: kiezen, hervatten, corrigeren en afronden (E3, E5, E7). */
 export function lijst(app) {
@@ -14,6 +15,7 @@ export function lijst(app) {
   };
   const laatste = l && app.setsVan(l.id)[l.nr];
   return [
+    rustBlok(app, true),
     h('header', {},
       h('p.stil', {}, `Training ${app.workout.training}, ${gedaan} van ${totaal} sets gedaan`),
       h('h1', { tabindex: -1 }, allesKlaar ? 'Alles gedaan' : 'Kies een oefening'),

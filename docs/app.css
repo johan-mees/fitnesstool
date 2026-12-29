@@ -48,6 +48,23 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .superset > p { color: var(--blauw); font-weight: 600; font-size: 15px; }
 .superset li:last-child { border: 0; }
 
+/* Rusttimer */
+.rust { position: sticky; top: 0; z-index: 1; background: #1c3a94; padding: calc(12px + env(safe-area-inset-top, 0px)) 20px 14px; }
+.rust > div { max-width: 520px; margin-inline: auto; }
+.rust .stand { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
+.rust .tijd { font: 800 56px/1 "Sofia Sans Condensed", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; }
+.rust.groot { font-size: 16px; margin: 0; font-family: inherit; line-height: 1.4; }
+.rust.groot .stand { flex-direction: column; gap: 0; }
+.rust.groot .tijd { font-size: 104px; }
+.rust .balk { background: #4564c4; margin: 8px auto 12px; }
+.rust .knoppen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rust button { min-height: 48px; border-radius: 12px; background: #3454b8; font-weight: 600; }
+.rust :focus-visible { outline-color: #fff; }
+.rust.voorbij { background: var(--geel); color: #15171c; }
+.rust.voorbij .balk, .rust.voorbij .knoppen button:first-child { visibility: hidden; }
+.rust.voorbij button { background: #15171c; color: var(--tekst); }
+.rust + header { padding-top: 16px; }
+
 /* Oefening */
 .melding { background: #173b29; color: #a5ecc4; border-radius: 8px; padding: 9px 12px; font-size: 15px; font-weight: 500; margin-top: 10px; }
 .stapper { margin-top: 16px; }

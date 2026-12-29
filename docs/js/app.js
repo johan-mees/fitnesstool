@@ -3,6 +3,7 @@ import { SESSIES, oefeningenVoor } from './schema.js';
 import { volgendeSessie, voorstel, inVolgorde } from './regels.js';
 import { openOpslag } from './opslag.js';
 import { startOffline } from './offline.js';
+import { nieuweRust, verschuifRust, startTimer, houdWakker } from './timer.js';
 import { vraag, vraagTekst, meldFout } from './ui.js';
 import { vandaag } from './schermen/vandaag.js';
 import { sessies } from './schermen/sessies.js';
@@ -35,6 +36,7 @@ const begin = () => (app.workout ? 'lijst' : 'vandaag');
 export function toon(scherm = app.scherm) {
   const nieuw = scherm !== app.scherm;
   app.scherm = scherm;
+  houdWakker(!!app.workout);
   document.getElementById('app').replaceChildren(...SCHERMEN[scherm](app).filter(Boolean));
   if (nieuw) { scrollTo(0, 0); document.querySelector('h1')?.focus({ preventScroll: true }); }
   if (scherm !== begin() && !history.state?.binnen) history.pushState({ binnen: true }, '');
@@ -80,6 +82,7 @@ app.start = actie(async (id) => {
 
 app.bewaarSet = actie(async ({ gewicht, reps }) => {
   const oef = app.actief(), nr = app.corrigeer;
+  let naarPartner;
   await bewaarWorkout((w) => {
     let x = w.oefeningen.find((y) => y.id === oef.id);
     if (!x) {
@@ -88,16 +91,21 @@ app.bewaarSet = actie(async ({ gewicht, reps }) => {
     }
     if (nr === null) x.sets.push({ gewicht, reps, tijd: nu() });
     else Object.assign(x.sets[nr], { gewicht, reps });
+    // Tussen de oefeningen van een superset en na de allerlaatste set is er geen rust (E8).
+    if (nr !== null) return;
+    const over = (y) => (w.oefeningen.find((z) => z.id === y.id)?.sets.length ?? 0) < y.sets;
+    naarPartner = app.oefeningen().find((y) => oef.superset && y.superset === oef.superset && y.id !== oef.id && over(y)
+      && (w.oefeningen.find((z) => z.id === y.id)?.sets.length ?? 0) < x.sets.length);
+    if (naarPartner) w.actief = naarPartner.id;
+    else if (!over(oef)) w.actief = null;
+    w.rust = naarPartner || !app.oefeningen().some(over) ? null : nieuweRust(oef.rustSec);
   });
   app.corrigeer = null;
   if (nr === null) app.laatste = { id: oef.id, naam: oef.naam, nr: app.setsVan(oef.id).length - 1 };
   else return toon();
-  // Superset: meteen door naar de andere oefening (E3).
-  const partner = oef.superset && app.oefeningen().find((x) => x.superset === oef.superset && x.id !== oef.id && !app.isKlaar(x) && app.setsVan(x.id).length < app.setsVan(oef.id).length);
-  if (partner) await bewaarWorkout((w) => { w.actief = partner.id; });
-  else if (app.isKlaar(oef)) { await bewaarWorkout((w) => { w.actief = null; }); return app.terug(); }
+  if (!app.workout.actief) return app.terug();
   toon();
-  if (partner) scrollTo(0, 0);
+  scrollTo(0, 0);
 });
 
 app.corrigeerSet = actie(async (id, nr) => {
@@ -117,6 +125,10 @@ app.wisSet = actie(async () => {
   toon();
 });
 
+// Zonder opnieuw te tekenen, zodat ingetypte waarden blijven staan.
+app.verschuifRust = actie((sec) => bewaarWorkout((w) => { if (w.rust) w.rust = verschuifRust(w.rust, sec); }));
+app.slaRustOver = actie(async () => { await bewaarWorkout((w) => { w.rust = null; }); document.querySelector('.rust')?.remove(); });
+
 app.wijzigNotitie = actie(async (id) => {
   const t = await vraagTekst('Notitie bij deze oefening', app.notities[id] ?? '');
   if (t === null) return;
@@ -134,7 +146,7 @@ app.rondAf = actie(async () => {
   } else {
     if (open.length && !await vraag('Nu al afronden?', open.length === 1 ? '1 oefening is nog niet klaar.' : `${open.length} oefeningen zijn nog niet klaar.`, 'Ja, afronden')) return;
     await bewaarWorkout((w) => {
-      w.status = 'klaar'; w.einde = nu(); delete w.actief;
+      w.status = 'klaar'; w.einde = nu(); delete w.actief; delete w.rust;
       // Wat niet gedaan is, blijft zichtbaar als oefening zonder sets (E7).
       for (const { id, naam, sets, min, max, stap, eenheid } of open) if (!w.oefeningen.some((x) => x.id === id)) w.oefeningen.push({ id, naam, doel: { sets, min, max, stap, eenheid }, sets: [] });
     });
@@ -163,6 +175,7 @@ try {
   opslag = await openOpslag();
   await laad();
   toon(app.workout?.actief ? 'oefening' : begin());
+  startTimer(() => app.workout?.rust);
   indexedDB.deleteDatabase('fitnesstool-test'); // restant van de testversie
 } catch (e) {
   console.error(e);

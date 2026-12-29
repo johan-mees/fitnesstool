@@ -29,6 +29,7 @@ Elke eis heeft een nummer en criteria waarmee we controleren of ze klopt.
 - Er zijn 12 weken met elk 3 sessies, afwisselend training A en B.
 - Vanaf week 3 is er per week een optionele extra sessie met training C. In totaal zijn er 46 sessies.
 - Per oefening staan er sets, repbereik, rusttijd, eenheid, stap en (als die bekend is) startgewicht.
+- Elke oefening heeft vanaf week 1 twee sets. In de superset van training B heeft elke oefening één set.
 
 **E2. De app stelt de volgende sessie voor.**
 - Bij het openen zie ik de eerste verplichte sessie die nog niet gedaan is.
@@ -166,3 +167,4 @@ Elke eis heeft een nummer en criteria waarmee we controleren of ze klopt.
 | V3 | Na week 12 | Geschiedenis blijft zichtbaar; nieuwe ronde komt later |
 | V4 | Stijl | Donker (E23) |
 | V5 | Waarschuwing na de rust | Alleen trillen, geen geluid (E9) |
+| V6 | Aantal sets in week 1 | 2, in afwijking van het Trainingslog, dat er 1 had (E1) |

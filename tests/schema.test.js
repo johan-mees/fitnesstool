@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import { SESSIES, TRAININGEN, oefeningenVoor } from '../docs/js/schema.js';
 const bron = JSON.parse(fs.readFileSync(new URL('./bron-trainingslog.json', import.meta.url)));
 
-test('E1: schema is gelijk aan het Trainingslog', () => {
+test('E1: schema is gelijk aan het Trainingslog, behalve 2 sets in week 1', () => {
+  for (const x of bron[0].flat()) x.c = x.rust === 'superset' ? 1 : 2;
   const eigen = bron.map((_, w) => SESSIES.filter((s) => s.week === w + 1).map((s) => oefeningenVoor(s).map((x) => ({
     n: x.naam, t: x.training, rr: x.reps, top: x.max, c: x.sets, rust: x.rust, sec: x.rustSec, u: x.eenheid, step: x.stap, g: x.startgewicht }))));
   assert.deepEqual(eigen, bron);
