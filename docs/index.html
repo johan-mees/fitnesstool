@@ -11,46 +11,7 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header>
-  <h1>Testversie</h1>
-  <p id="offline" role="status">Offline gebruik wordt voorbereid…</p>
-  <p id="geinstalleerd" class="stil"></p>
-  <button id="installeer" class="hoofd" hidden>App installeren</button>
-</header>
-<main>
-  <section>
-    <h2>Rusttimer van 20 seconden</h2>
-    <p id="tijd" class="groot">0:20</p>
-    <p id="timerstatus" class="stil" role="status">Wissel tijdens het aftellen eens van app.</p>
-    <button id="start" class="hoofd">Start timer</button>
-  </section>
-  <section>
-    <h2>Trillen</h2>
-    <button id="tril">Tril nu</button>
-    <p id="trilstatus" class="stil" role="status"></p>
-  </section>
-  <section>
-    <h2>Scherm aan houden</h2>
-    <button id="wakker" aria-pressed="false">Zet aan</button>
-    <p id="wakkerstatus" class="stil" role="status">Zet dit aan en raak je telefoon een minuut niet aan.</p>
-  </section>
-  <section>
-    <h2>Tekst bewaren</h2>
-    <label for="tekst">Typ iets, sluit de app en open ze opnieuw</label>
-    <input id="tekst" type="text" autocomplete="off">
-    <button id="bewaar">Bewaren</button>
-    <p id="bewaarstatus" class="stil" role="status"></p>
-  </section>
-  <section>
-    <h2>Testbestand</h2>
-    <button id="deel">Delen, bijvoorbeeld naar Drive</button>
-    <button id="download">Downloaden</button>
-    <label for="bestand" class="knop">Testbestand weer openen</label>
-    <input id="bestand" type="file" accept=".txt,text/plain">
-    <p id="bestandstatus" class="stil" role="status"></p>
-  </section>
-  <p id="versie" class="stil"></p>
-</main>
-<script type="module" src="js/test.js"></script>
+<div id="app"><main><p class="stil">Laden…</p></main></div>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>

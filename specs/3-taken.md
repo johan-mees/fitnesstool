@@ -47,11 +47,13 @@ Werkt iets niet, dan passen we het ontwerp aan voordat we verdergaan.
 
 ## Fase 2: trainen
 
-- [ ] **T7. Scherm Vandaag** (E2, E3)
+Deze schermen vervangen het testscherm van fase 0.
+
+- [x] **T7. Scherm Vandaag** (E2, E3)
   Sessie kiezen en starten met een zelfgekozen oefening; volgorde van de vorige keer als voorstel.
-- [ ] **T8. Scherm Oefening** (E4, E6, E10)
+- [x] **T8. Scherm Oefening** (E4, E6, E10)
   Gewicht en reps, vorige keer, voorstel en notitie. Elke set wordt meteen bewaard.
-- [ ] **T9. Scherm Lijst** (E3, E5, E7)
+- [x] **T9. Scherm Lijst** (E3, E5, E7)
   Wisselen, onderbreken en hervatten, superset, een set corrigeren, eerder afronden.
 
 *Test:* een volledige training A en B in willekeurige volgorde; de app halverwege sluiten en verdergaan.
@@ -61,7 +63,7 @@ Werkt iets niet, dan passen we het ontwerp aan voordat we verdergaan.
 ## Fase 3: rusttimer
 
 - [ ] **T10. Timer** (E8, E9)
-  Start na "Set klaar", ±15 s, overslaan, geluid, trillen, scherm aan.
+  Start na "Set klaar", ±15 s, overslaan, trillen, scherm aan.
 - [ ] **T11. Volgende oefening kiezen tijdens de rust** (E3, E8)
   Inclusief superset: geen rust tussen de twee oefeningen, 60 s erna.
 
@@ -108,6 +110,6 @@ Werkt iets niet, dan passen we het ontwerp aan voordat we verdergaan.
   *Test:* een update tijdens een workout wacht; bestaande resultaten blijven behouden.
 - [ ] **T20. Volledige controle** (alle eisen)
   Elke eis nalopen, inclusief leesbaarheid (E23) en geen netwerkverkeer met resultaten (E21).
-- [ ] **T21. Testscherm verwijderen en korte handleiding**
+- [ ] **T21. Korte handleiding**
 
 **Controle in de sportzaal:** één volledige training. Opmerkingen worden nieuwe taken.

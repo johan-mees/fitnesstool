@@ -1,0 +1,26 @@
+import { h, getal, eenheid, setTekst, setsTekst, oefeningLijst } from '../ui.js';
+
+/** Tijdens de training: kiezen, hervatten, corrigeren en afronden (E3, E5, E7). */
+export function lijst(app) {
+  const oefs = app.oefeningen(), l = app.laatste;
+  const totaal = oefs.reduce((n, x) => n + x.sets, 0), gedaan = oefs.reduce((n, x) => n + app.setsVan(x.id).length, 0);
+  const allesKlaar = oefs.every(app.isKlaar);
+  const rij = (oef) => {
+    const sets = app.setsVan(oef.id), klaar = app.isKlaar(oef), { gewicht } = app.voorstel(oef);
+    const onder = sets.length ? setsTekst(sets) : oef.lichaamsgewicht ? 'lichaamsgewicht' : gewicht === null ? 'kies gewicht' : `${getal(gewicht)} ${eenheid(oef)}`;
+    return h(sets.length && !klaar ? 'button.loopt' : 'button', { type: 'button', onclick: () => app.start(oef.id) },
+      h('span', {}, h('b', {}, oef.naam), h('small', {}, onder)),
+      h('span.rechts', {}, klaar ? h('b.goed', {}, 'Klaar') : sets.length ? [h('b', {}, 'Ga verder'), h('small', {}, `${sets.length} van ${oef.sets} sets`)] : h('b.start', {}, 'Start')));
+  };
+  const laatste = l && app.setsVan(l.id)[l.nr];
+  return [
+    h('header', {},
+      h('p.stil', {}, `Training ${app.workout.training}, ${gedaan} van ${totaal} sets gedaan`),
+      h('h1', { tabindex: -1 }, allesKlaar ? 'Alles gedaan' : 'Kies een oefening'),
+      h('div.balk', {}, h('i', { breedte: `${Math.min(100, gedaan / totaal * 100)}%` }))),
+    h('main', {},
+      laatste && h('div.rij', {}, h('p.stil', {}, `Net bewaard: ${l.naam}, ${setTekst(laatste)}`), h('button.link', { type: 'button', onclick: () => app.corrigeerSet(l.id, l.nr) }, 'Corrigeer')),
+      oefeningLijst(oefs, rij)),
+    h('div.onder', {}, h(allesKlaar ? 'button.knop.hoofd' : 'button.knop', { type: 'button', onclick: app.rondAf }, gedaan ? allesKlaar ? 'Training afronden' : 'Training nu afronden' : 'Training annuleren')),
+  ];
+}

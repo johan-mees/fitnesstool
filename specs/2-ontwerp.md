@@ -41,7 +41,9 @@ docs/                 de app
   js/schema.js        het schema van 12 weken
   js/regels.js        voorstel, records, volgende sessie (alleen rekenen)
   js/opslag.js        database, back-up, CSV
-  js/timer.js         rusttimer, geluid, trillen, scherm aan
+  js/timer.js         rusttimer, trillen, scherm aan
+  js/app.js           toestand, navigatie en acties
+  js/ui.js            hulpjes voor schermen
   js/schermen/*.js    één bestand per scherm
   fonts/  icons/
 tests/
@@ -106,7 +108,7 @@ In training B vormen Dumbbell Curl en Cable Triceps Pushdown een superset. Na de
 ### Rusttimer (E8, E9)
 
 - De app bewaart het **eindtijdstip**, niet een aftellende teller. Zo klopt de tijd na het wisselen van app.
-- Geluid en scherm aan houden worden geactiveerd door een tik op "Set klaar", omdat browsers dat vereisen.
+- Trillen en scherm aan houden worden mogelijk na een tik op "Set klaar", omdat browsers dat vereisen. De app maakt geen geluid.
 - Is de rust al voorbij als je terugkomt, dan staat er "Rust voorbij" zonder laat alarm.
 
 ### Back-up (E17, E18)
@@ -143,5 +145,5 @@ De resultaten in de mockups zijn verzonnen.
 |---|---|
 | Geen alarm bij een vergrendeld scherm | Scherm blijft aan tijdens de workout; de tijd klopt altijd bij terugkeer |
 | Gegevens kwijt door verlies van de telefoon of het wissen van Chrome-gegevens | Back-up aanbieden na elke workout |
-| Offline, geluid of delen werkt anders op de eigen telefoon | Eerst een kleine testversie op de telefoon, vóór de rest gebouwd wordt |
+| Offline, trillen of delen werkt anders op de eigen telefoon | Eerst een kleine testversie op de telefoon, vóór de rest gebouwd wordt |
 | Andere sites onder hetzelfde GitHub-adres delen dezelfde browseropslag | Eigen namen voor database en offline kopie |

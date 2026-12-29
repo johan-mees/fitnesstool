@@ -6,7 +6,7 @@ const { start } = require('./server.cjs');
 let browser, server, ctx, p;
 before(async () => { browser = await chromium.launch(); server = await start(path.join(__dirname, '..', 'docs')); });
 after(async () => { await browser.close(); await server.stop(); });
-const open = async () => { p = await ctx.newPage(); await p.goto(server.url); await p.evaluate(async (u) => { window.o = await (await import(u)).openOpslag(); }, server.url + 'js/opslag.js'); };
+const open = async () => { p = await ctx.newPage(); await p.goto(server.url + 'manifest.webmanifest'); await p.evaluate(async (u) => { window.o = await (await import(u)).openOpslag(); }, server.url + 'js/opslag.js'); };
 beforeEach(async () => { ctx = await browser.newContext(); await open(); });
 afterEach(() => ctx.close());
 

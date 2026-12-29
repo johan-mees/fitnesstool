@@ -74,7 +74,7 @@ Elke eis heeft een nummer en criteria waarmee we controleren of ze klopt.
 - Tijdens de rust kan ik al een volgende oefening kiezen.
 
 **E9. De timer waarschuwt en blijft juist lopen.**
-- Bij nul hoor ik een geluid en trilt de telefoon, als de telefoon dat toelaat.
+- Bij nul trilt de telefoon, als de telefoon dat toelaat. De app maakt geen geluid.
 - Het scherm blijft tijdens een workout aan, als de telefoon dat toelaat.
 - Na het wisselen van app of het vergrendelen klopt de resterende tijd nog.
 - *Beperking:* bij een vergrendeld scherm is een waarschuwing niet gegarandeerd.
@@ -165,3 +165,4 @@ Elke eis heeft een nummer en criteria waarmee we controleren of ze klopt.
 | V2 | Schema aanpassen in de app | Ja: startgewicht, stap en rusttijd (E22) |
 | V3 | Na week 12 | Geschiedenis blijft zichtbaar; nieuwe ronde komt later |
 | V4 | Stijl | Donker (E23) |
+| V5 | Waarschuwing na de rust | Alleen trillen, geen geluid (E9) |
