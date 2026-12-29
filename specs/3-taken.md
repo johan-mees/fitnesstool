@@ -20,7 +20,7 @@ Doel: de risico's op de eigen telefoon uitsluiten vóór de rest gebouwd wordt.
 - [x] **T2. Testscherm** (E9, E16, E17)
   Knoppen voor trillen, scherm aan houden, een timer van 20 seconden, een tekst bewaren, en een testbestand delen, downloaden en weer openen. Geluid wordt in deze fase niet getest.
   *Test:* de tekst staat er nog na herladen; de timer klopt na een pauze.
-- [ ] **T3. Online zetten**
+- [x] **T3. Online zetten**
   *Gebruiker:* GitHub Pages één keer aanzetten (map `docs/`, tak `main`).
 
 **Controle op de telefoon**
@@ -33,13 +33,13 @@ Werkt iets niet, dan passen we het ontwerp aan voordat we verdergaan.
 
 ## Fase 1: basis zonder schermen
 
-- [ ] **T4. Schema** (E1)
+- [x] **T4. Schema** (E1)
   Alle weken en oefeningen uit het Trainingslog.
   *Test:* 46 sessies, 386 geplande oefeningen; vergelijking met de bron geeft geen verschillen.
-- [ ] **T5. Rekenregels** (E2, E10, E13, E14, E15)
+- [x] **T5. Rekenregels** (E2, E10, E13, E14, E15)
   Volgende sessie, gewichtsvoorstel, records en voortgang.
   *Test:* de voorbeelden uit de eisen, plus: verschillend gewicht per set, sets overgeslagen, geen startgewicht, lichaamsgewicht, dezelfde oefening in A en B.
-- [ ] **T6. Opslag** (E16)
+- [x] **T6. Opslag** (E16)
   Database voor workouts, notities, aanpassingen en instellingen.
   *Test:* bewaren, wijzigen, verwijderen en heropenen; hoogstens één workout tegelijk bezig.
 

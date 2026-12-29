@@ -1,6 +1,6 @@
 // VERSIE en BESTANDEN worden ingevuld door: node tools/versie.cjs
-const VERSIE = '45678ef2';
-const BESTANDEN = ["./","app.css","fonts/instrument-sans.woff2","fonts/sofia-sans-condensed-800.woff2","icons/icoon-192.png","icons/icoon-512.png","icons/icoon-maskable-512.png","js/test.js","manifest.webmanifest"];
+const VERSIE = '181a4c49';
+const BESTANDEN = ["./","app.css","fonts/instrument-sans.woff2","fonts/sofia-sans-condensed-800.woff2","icons/icoon-192.png","icons/icoon-512.png","icons/icoon-maskable-512.png","js/opslag.js","js/regels.js","js/schema.js","js/test.js","manifest.webmanifest"];
 const PREFIX = 'fitnesstool-app-';
 const CACHE = PREFIX + VERSIE;
 
