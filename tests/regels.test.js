@@ -78,7 +78,7 @@ test('E13: herhaalde sessie telt één keer, extra apart', () => {
 test('E14: voortgang per oefening', () => {
   assert.deepEqual(oefeningVoortgang([], SQ), { punten: [], hoogste: null, verschil: null });
   const v = oefeningVoortgang([w(2, 2, 'A', 5, { [SQ]: [[45, 9], [50, 8]] }), w(1, 1, 'A', 1, { [SQ]: [[40, 12]] })], SQ);
-  assert.deepEqual([v.punten.map((p) => p.gewicht), v.hoogste, v.verschil], [[40, 50], 50, 10]);
+  assert.deepEqual([v.punten.map((p) => p.waarde), v.hoogste, v.verschil], [[40, 50], 50, 10]);
 });
 test('E15 en E12: samenvatting, ook na een correctie', () => {
   const een = w(1, 1, 'A', 1, { [SQ]: [[40, 12]], [CURL]: [[10, 9]] });
@@ -89,4 +89,8 @@ test('E15 en E12: samenvatting, ook na een correctie', () => {
   assert.deepEqual(s.records.map((x) => [x.id, x.was, x.nu]), [[SQ, 40, 45]]);
   een.oefeningen[0].sets[0].gewicht = 50;
   assert.deepEqual(samenvatting(twee, [een, twee], oefeningenVoor(twee)).records, []);
+});
+test('E14: lichaamsgewicht telt in reps', () => {
+  const v = oefeningVoortgang([w(3, 4, 'C', 1, { 'knee-raise': [[null, 10], [null, 8]] }), w(4, 4, 'C', 2, { 'knee-raise': [[null, 12]] })], 'knee-raise', true);
+  assert.deepEqual([v.punten.map((p) => p.waarde), v.hoogste, v.verschil], [[10, 12], 12, 2]);
 });

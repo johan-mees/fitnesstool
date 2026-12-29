@@ -59,14 +59,19 @@ export function schemaVoortgang(workouts) {
   };
 }
 
-/** Zwaarste gewicht per workout voor één oefening, over alle trainingen (E14). */
-export function oefeningVoortgang(workouts, id) {
-  const punten = klaar(workouts)
-    .map((w) => ({ start: w.start, week: w.week, training: w.training, gewicht: hoogste(w.oefeningen.find((x) => x.id === id)) }))
-    .filter((p) => p.gewicht !== null);
+/** Afgeronde workouts, oudste eerst. */
+export const inVolgordeVanTijd = (workouts) => klaar(workouts);
+
+/** Per workout het zwaarste gewicht van één oefening, over alle trainingen (E14). Bij lichaamsgewicht: de meeste reps. */
+export function oefeningVoortgang(workouts, id, opReps = false) {
+  const punten = klaar(workouts).flatMap((w) => {
+    const oef = w.oefeningen.find((x) => x.id === id), sets = oef?.sets ?? [];
+    const waarde = !opReps ? hoogste(oef) : sets.length ? Math.max(...sets.map((s) => s.reps)) : null;
+    return waarde === null ? [] : [{ start: w.start, week: w.week, training: w.training, sets, waarde }];
+  });
   if (!punten.length) return { punten, hoogste: null, verschil: null };
-  const top = Math.max(...punten.map((p) => p.gewicht));
-  return { punten, hoogste: top, verschil: rond(top - punten[0].gewicht) };
+  const top = Math.max(...punten.map((p) => p.waarde));
+  return { punten, hoogste: top, verschil: rond(top - punten[0].waarde) };
 }
 
 /** Samenvatting na een workout (E15). `oefeningen` zijn die van dezelfde training, met aanpassingen. */

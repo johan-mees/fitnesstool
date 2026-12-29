@@ -90,5 +90,5 @@ export function stapper({ id, label, waarde, stap, min, max, eenheid: na, geheel
     h('div', {}, knop(-stap, '−', 'verlagen'), h('div', {}, veld, h('span.stil', {}, na)), knop(stap, '+', 'verhogen'))) };
 }
 
-export const menu = (app, nu) => h('nav', { 'aria-label': 'Menu' }, [['vandaag', 'Vandaag'], ['geschiedenis', 'Geschiedenis'], ['instellingen', 'Instellingen']].map(([s, t]) =>
+export const menu = (app, nu) => h('nav', { 'aria-label': 'Menu' }, [['vandaag', 'Vandaag'], ['geschiedenis', 'Geschiedenis'], ['voortgang', 'Voortgang'], ['instellingen', 'Instellingen']].map(([s, t]) =>
   h('button', { type: 'button', 'aria-current': s === nu && 'page', onclick: () => { if (s !== nu) (s === 'vandaag' ? app.terug() : app.toon(s)); } }, t)));

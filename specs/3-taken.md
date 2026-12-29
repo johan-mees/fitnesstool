@@ -97,7 +97,7 @@ Deze schermen vervangen het testscherm van fase 0.
 
 ## Fase 6: voortgang
 
-- [ ] **T18. Scherm Voortgang** (E13, E14)
+- [x] **T18. Scherm Voortgang** (E13, E14)
   Gedane sessies en een grafiek per oefening.
 
 *Test:* cijfers komen overeen met de workouts; ook leesbaar met nul of één workout.

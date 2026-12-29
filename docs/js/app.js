@@ -12,12 +12,13 @@ import { oefening } from './schermen/oefening.js';
 import { lijst } from './schermen/lijst.js';
 import { klaar } from './schermen/klaar.js';
 import { geschiedenis, toevoegen } from './schermen/geschiedenis.js';
+import { voortgang } from './schermen/voortgang.js';
 import { detail } from './schermen/detail.js';
 import { instellingen, schema, aanpassen } from './schermen/instellingen.js';
 
-const SCHERMEN = { vandaag, sessies, oefening, lijst, klaar, geschiedenis, toevoegen, detail, instellingen, schema, aanpassen };
+const SCHERMEN = { vandaag, sessies, oefening, lijst, klaar, geschiedenis, toevoegen, detail, voortgang, instellingen, schema, aanpassen };
 // Waar de terugknop heen gaat. Vandaag is het begin, of Lijst zolang er een workout bezig is.
-const OUDER = { sessies: 'vandaag', geschiedenis: 'vandaag', klaar: 'vandaag', toevoegen: 'geschiedenis', detail: 'geschiedenis', instellingen: 'vandaag', schema: 'instellingen', aanpassen: 'schema', oefening: 'lijst' };
+const OUDER = { sessies: 'vandaag', geschiedenis: 'vandaag', klaar: 'vandaag', toevoegen: 'geschiedenis', detail: 'geschiedenis', voortgang: 'vandaag', instellingen: 'vandaag', schema: 'instellingen', aanpassen: 'schema', oefening: 'lijst' };
 const app = {
   scherm: 'vandaag',
   workouts: [], notities: {}, aanpassingen: {},
@@ -26,7 +27,7 @@ const app = {
   corrigeer: null,     // nummer van de set die aangepast wordt
   laatste: null,       // laatst bewaarde set, om meteen te corrigeren
   detail: null,        // de workout die bekeken of toegevoegd wordt
-  schemaTraining: null, schemaOefening: null,
+  voortgangOefening: null, schemaTraining: null, schemaOefening: null,
   laatsteBackup: null, offline: null,
 };
 let opslag, probeerUpdate = () => {};

@@ -99,7 +99,7 @@ textarea { width: 100%; min-height: 92px; margin-top: 14px; padding: 12px; borde
 
 /* Menu */
 nav { position: sticky; bottom: 0; display: flex; background: var(--achtergrond); border-top: 1px solid var(--lijn); padding-bottom: env(safe-area-inset-bottom, 0px); }
-nav button { flex: 1; min-height: 60px; color: var(--stil); font-size: 15px; border-top: 3px solid transparent; }
+nav button { flex: 1 1 auto; overflow-wrap: normal; min-height: 60px; color: var(--stil); font-size: 15px; border-top: 3px solid transparent; }
 nav button[aria-current] { color: var(--geel); font-weight: 600; border-color: var(--geel); }
 .onder:has(+ nav) { bottom: calc(61px + env(safe-area-inset-bottom, 0px)); padding-bottom: 12px; }
 
@@ -129,3 +129,21 @@ main > h2:not(:first-child) { margin-top: 24px; }
 
 .stapel { display: grid; gap: 10px; margin: 12px 0; }
 .uitleg { margin-top: 20px; }
+
+/* Voortgang */
+.weken { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; margin-top: 14px; font-size: 13px; text-align: center; }
+.weken i { display: block; height: 13px; border-radius: 3px; margin-bottom: 4px; background: #434856; }
+.weken i.gedaan { background: var(--geel); }
+.top { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 12px; }
+.top .groot { font-size: 52px; }
+.top .goed { font-weight: 600; }
+.grafiek { display: block; width: 100%; touch-action: pan-y; }
+.grafiek text { fill: var(--stil); font-size: 13px; }
+.grafiek .raster { stroke: var(--lijn); }
+.grafiek .kruis { stroke: #6b7284; }
+.grafiek .lijn { fill: none; stroke: var(--blauw); stroke-width: 2.5; stroke-linejoin: round; }
+.grafiek .stip { fill: var(--blauw); stroke: var(--achtergrond); stroke-width: 2; }
+.grafiek .stip.nu { fill: var(--tekst); stroke: var(--blauw); stroke-width: 3; }
+.gekozen { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; padding: 10px 14px; margin-top: 8px; border-radius: 12px; background: var(--vlak); }
+.gekozen + h2, .stil + h2 { margin-top: 24px; }
+@media (max-width: 359px) { nav button { font-size: 13px; } }
