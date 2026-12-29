@@ -1,6 +1,6 @@
 # Eisen: fitnesstool
 
-Status: **concept, wacht op goedkeuring**
+Status: **vastgelegd**, open vragen beantwoord op 29 december 2026
 
 ## 1. Doel
 
@@ -34,6 +34,11 @@ Elke eis heeft een nummer en criteria waarmee we controleren of ze klopt.
 - Bij het openen zie ik de eerste verplichte sessie die nog niet gedaan is.
 - Ik kan ook een andere sessie kiezen, ook training C.
 
+**E22. Ik kan het schema beperkt aanpassen.**
+- Per oefening kan ik startgewicht, stap en rusttijd wijzigen.
+- Een wijziging geldt vanaf dan en verandert mijn geschiedenis niet.
+- Ik kan de oorspronkelijke waarden terugzetten.
+
 ### Trainen
 
 **E3. Ik kies zelf de volgorde van de oefeningen.**
@@ -63,7 +68,7 @@ Elke eis heeft een nummer en criteria waarmee we controleren of ze klopt.
 ### Rusttimer
 
 **E8. De rusttimer start vanzelf na "Set klaar".**
-- De timer gebruikt de rusttijd van de oefening.
+- De timer gebruikt de rusttijd van de oefening. Geeft het schema een bereik, zoals 60–90 s, dan geldt de kortste tijd.
 - Ik zie groot hoeveel tijd er rest, en wat er hierna komt.
 - Ik kan 15 seconden toevoegen of aftrekken, of de rust overslaan.
 - Tijdens de rust kan ik al een volgende oefening kiezen.
@@ -132,6 +137,11 @@ Elke eis heeft een nummer en criteria waarmee we controleren of ze klopt.
 - Ze is via een link in Chrome te installeren, zonder Play Store.
 - Updates komen binnen als er internet is, maar nooit midden in een workout.
 
+### Uiterlijk
+
+**E23. De app heeft een donkere stijl.**
+- Tekst en knoppen zijn goed leesbaar in een sportzaal, op armlengte afstand.
+
 ### Privacy
 
 **E21. Resultaten blijven bij de gebruiker.**
@@ -144,13 +154,14 @@ Elke eis heeft een nummer en criteria waarmee we controleren of ze klopt.
 - Meerdere gebruikers of accounts
 - iPhone-ondersteuning (kan werken, maar wordt niet getest)
 - Automatisch bijwerken van het Excel-bestand
+- Een nieuwe ronde van 12 weken starten; na week 12 blijft de geschiedenis wel zichtbaar
 - Koppeling met een smartwatch of hartslagmeter
 
-## 5. Open vragen
+## 5. Beslissingen
 
-| Nr. | Vraag | Voorstel |
+| Nr. | Vraag | Beslissing |
 |---|---|---|
-| V1 | Welke rusttijd gebruikt de timer als het schema een bereik geeft, zoals 60–90 s? | De kortste tijd, met +15 s om te verlengen |
-| V2 | Wil je het schema (startgewicht, stap, rusttijd) in de app kunnen aanpassen? | Ja, alleen die drie waarden |
-| V3 | Wat gebeurt er na week 12? | Geschiedenis blijft zichtbaar; een nieuwe ronde starten komt later |
-| V4 | Wil je een lichte, felle stijl (blauw en geel) of een donkere? | Licht, zoals in de eerste mockups |
+| V1 | Rusttijd bij een bereik | De kortste tijd, met +15 s om te verlengen (E8) |
+| V2 | Schema aanpassen in de app | Ja: startgewicht, stap en rusttijd (E22) |
+| V3 | Na week 12 | Geschiedenis blijft zichtbaar; nieuwe ronde komt later |
+| V4 | Stijl | Donker (E23) |
