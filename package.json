@@ -1,0 +1,8 @@
+{
+  "name": "fitnesstool",
+  "private": true,
+  "scripts": {
+    "versie": "node tools/versie.cjs",
+    "test": "node tools/versie.cjs --controle && node --test tests/*.test.cjs"
+  }
+}

@@ -1,0 +1,12 @@
+# Fitnesstool
+
+App om trainingen te registreren, rust te timen en voortgang te bekijken. Werkt zonder internet op een Android-telefoon.
+
+- [Eisen](specs/1-eisen.md), [ontwerp](specs/2-ontwerp.md) en [taken](specs/3-taken.md)
+- De app staat in `docs/` en wordt gepubliceerd met GitHub Pages.
+
+## Ontwikkelen
+
+Na elke wijziging in `docs/`: `npm run versie`. Anders krijgen telefoons de update niet.
+
+Testen: `npm test`. Dit vereist Node 20 of nieuwer en Playwright met Chromium.

@@ -1,6 +1,6 @@
 # Taken: fitnesstool
 
-Status: **concept, wacht op goedkeuring**. Gebaseerd op [1-eisen.md](1-eisen.md) en [2-ontwerp.md](2-ontwerp.md).
+Status: **vastgelegd** op 29 december 2026. Gebaseerd op [1-eisen.md](1-eisen.md) en [2-ontwerp.md](2-ontwerp.md).
 
 ## Werkwijze
 
@@ -14,11 +14,11 @@ Status: **concept, wacht op goedkeuring**. Gebaseerd op [1-eisen.md](1-eisen.md)
 
 Doel: de risico's op de eigen telefoon uitsluiten vóór de rest gebouwd wordt.
 
-- [ ] **T1. Installeerbare, lege app** (E19, E20, E23)
+- [x] **T1. Installeerbare, lege app** (E19, E20, E23)
   Manifest, iconen, lettertypes en offline kopie, met de melding "Klaar voor offline gebruik".
   *Test:* de app opent in een browser zonder netwerk.
-- [ ] **T2. Testscherm** (E9, E16, E17)
-  Knoppen voor geluid, trillen, scherm aan houden, een timer van 20 seconden, een tekst bewaren, en een testbestand delen.
+- [x] **T2. Testscherm** (E9, E16, E17)
+  Knoppen voor trillen, scherm aan houden, een timer van 20 seconden, een tekst bewaren, en een testbestand delen, downloaden en weer openen. Geluid wordt in deze fase niet getest.
   *Test:* de tekst staat er nog na herladen; de timer klopt na een pauze.
 - [ ] **T3. Online zetten**
   *Gebruiker:* GitHub Pages één keer aanzetten (map `docs/`, tak `main`).
@@ -27,7 +27,7 @@ Doel: de risico's op de eigen telefoon uitsluiten vóór de rest gebouwd wordt.
 1. Installeer de app via de link.
 2. Zet vliegtuigstand aan en open de app via het icoon.
 3. Probeer elke knop. Wissel tijdens de timer van app en vergrendel het scherm één keer.
-4. Bewaar het testbestand in Google Drive.
+4. Bewaar het testbestand in Google Drive en open het daarna weer in de app.
 
 Werkt iets niet, dan passen we het ontwerp aan voordat we verdergaan.
 
