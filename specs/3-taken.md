@@ -73,11 +73,11 @@ Deze schermen vervangen het testscherm van fase 0.
 
 ## Fase 4: geschiedenis
 
-- [ ] **T12. Training klaar** (E15)
+- [x] **T12. Training klaar** (E15)
   Samenvatting met verhogingen en records.
-- [ ] **T13. Geschiedenis** (E11)
+- [x] **T13. Geschiedenis** (E11)
   Lijst en detail per workout.
-- [ ] **T14. Corrigeren, toevoegen, verwijderen** (E12)
+- [x] **T14. Corrigeren, toevoegen, verwijderen** (E12)
   Ook datum en duur zijn aan te passen.
 
 *Test:* na een correctie veranderen voorstel en records mee; een training met een oudere datum komt op de juiste plaats.

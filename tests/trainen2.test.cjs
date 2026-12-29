@@ -31,6 +31,6 @@ test('E2: andere sessie kiezen, ook training C met lichaamsgewicht', async () =>
 test('E7: annuleren zonder sets, en eerder afronden', async () => {
   await tik(/Squat/); await tik('Lijst'); await tik('Training annuleren'); await tik('Ja, annuleren'); await kop('Training A');
   assert.deepEqual(await opgeslagen(), []);
-  await tik(/Squat/); await set(); await set(); await kop('Kies een'); await tik('Training nu afronden'); await t.p.getByText('7 oefeningen').waitFor(); await tik('Ja, afronden'); await kop('Training B');
+  await tik(/Squat/); await set(); await set(); await kop('Kies een'); await tik('Training nu afronden'); await t.p.getByText('7 oefeningen').waitFor(); await tik('Ja, afronden'); await tik('Sluiten'); await kop('Training B');
   const [w] = await opgeslagen(); assert.equal(w.oefeningen.length, 8); assert.equal(w.oefeningen.filter((x) => x.sets.length).length, 1);
 });

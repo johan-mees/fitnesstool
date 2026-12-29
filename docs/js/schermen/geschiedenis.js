@@ -1,0 +1,59 @@
+import { h, menu, datumTekst, sessieTekst, aantal, isoLokaal } from '../ui.js';
+import { schemaVoortgang } from '../regels.js';
+
+/** Alle workouts, nieuwste eerst (E11). */
+export function geschiedenis(app) {
+  const l = app.workouts.filter((w) => w.status === 'klaar').sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
+  const delen = [];
+  for (const w of l) {
+    if (delen.at(-1)?.week !== w.week) delen.push({ week: w.week, ul: h('ul.lijst') });
+    const sets = w.oefeningen.reduce((n, x) => n + x.sets.length, 0);
+    delen.at(-1).ul.append(h('li', {}, h('button', { type: 'button', onclick: () => app.open(w) },
+      h('span', {}, h('b', {}, `Training ${w.training}`), h('small', {}, datumTekst(w.start))),
+      h('span.rechts', {}, h('b', {}, aantal(sets, 'set', 'sets')), h('small', {}, w.einde ? `${Math.round((Date.parse(w.einde) - Date.parse(w.start)) / 60000)} min` : 'duur onbekend')))));
+  }
+  return [
+    h('header', {}, h('h1', { tabindex: -1 }, 'Geschiedenis'), h('p.stil', {}, aantal(l.length, 'training', 'trainingen'))),
+    h('main', {},
+      !l.length && h('p', {}, 'Nog geen trainingen. Na je eerste training vind je ze hier terug.'),
+      delen.flatMap((d) => [h('h2', {}, `Week ${d.week}`), d.ul])),
+    h('div.onder', {}, h('button.knop', { type: 'button', onclick: () => app.toon('toevoegen') }, 'Oude training toevoegen')),
+    menu(app, 'geschiedenis'),
+  ];
+}
+
+export const datumVelden = (start, minuten, bijWijziging) => {
+  const iso = isoLokaal(new Date(start)), max = isoLokaal(new Date()).slice(0, 10);
+  const v = {
+    datum: h('input', { id: 'datum', type: 'date', max, value: iso.slice(0, 10), onchange: bijWijziging }),
+    tijd: h('input', { id: 'tijd', type: 'time', value: iso.slice(11, 16), onchange: bijWijziging }),
+    minuten: h('input', { id: 'minuten', type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: 'onbekend', value: minuten ?? '', onchange: bijWijziging }),
+  };
+  return {
+    deel: h('div.velden', {}, h('label', {}, 'Datum', v.datum), h('label', {}, 'Begonnen om', v.tijd), h('label', {}, 'Duur in minuten', v.minuten)),
+    /** { start, einde } of { fout }. */
+    lees() {
+      const d = new Date(`${v.datum.value}T${v.tijd.value}`), m = v.minuten.value.trim();
+      if (Number.isNaN(d.getTime())) return { fout: 'Vul een datum en een tijd in' };
+      if (d > new Date()) return { fout: 'De training kan niet in de toekomst liggen' };
+      if (m && !(/^\d+$/.test(m) && m >= 1 && m <= 600)) return { fout: 'Vul een duur in van 1 tot 600 minuten, of laat ze leeg' };
+      return { start: isoLokaal(d), einde: m ? isoLokaal(new Date(d.getTime() + m * 60000)) : null };
+    },
+  };
+};
+
+/** Een eerdere training achteraf invoeren (E12). */
+export function toevoegen(app) {
+  const alle = schemaVoortgang(app.workouts).sessies, eerste = alle.findIndex((s) => !s.optioneel && !s.gedaan);
+  const keuze = h('select', { id: 'sessie' }, alle.map((s, i) => h('option', { value: i, selected: i === Math.max(0, eerste) }, `${sessieTekst(s)}: training ${s.training}${s.gedaan ? ' (gedaan)' : ''}`)));
+  const velden = datumVelden(Date.now() - 3600000, null), fout = h('p.fout', { role: 'alert' });
+  const verder = () => {
+    const r = velden.lees();
+    if (r.fout) fout.textContent = r.fout; else app.voegToe(alle[keuze.value], r.start, r.einde);
+  };
+  return [
+    h('header', {}, h('div.rij', {}, h('p.stil', {}, 'Achteraf invoeren'), h('button.link', { type: 'button', onclick: app.terug }, 'Terug')), h('h1', { tabindex: -1 }, 'Training toevoegen')),
+    h('main', {}, h('label.veld', {}, 'Sessie', keuze), velden.deel, fout),
+    h('div.onder', {}, h('button.knop.hoofd', { type: 'button', onclick: verder }, 'Verder naar de sets')),
+  ];
+}

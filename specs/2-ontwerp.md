@@ -114,6 +114,12 @@ In training B vormen Dumbbell Curl en Cable Triceps Pushdown een superset. Na de
 - Trillen en scherm aan houden worden mogelijk na een tik op "Set klaar", omdat browsers dat vereisen. De app maakt geen geluid.
 - Is de rust al voorbij als je terugkomt, dan staat er "Rust voorbij" zonder laat alarm.
 
+### Corrigeren en toevoegen (E12)
+
+- Elke wijziging wordt meteen bewaard; er is geen aparte knop "Wijzigingen bewaren" zoals in de mockup.
+- Een set zonder reps telt als niet gedaan. Een training houdt minstens één set; anders moet je ze verwijderen.
+- Een toegevoegde training wordt pas bewaard zodra de eerste set is ingevuld.
+
 ### Back-up (E17, E18)
 
 - Een back-up is één bestand met alle tabellen en een versienummer. De app opent het deelscherm van Android, zodat je Google Drive kunt kiezen. Lukt delen niet, dan wordt het bestand gedownload.

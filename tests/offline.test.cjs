@@ -31,7 +31,7 @@ test('E20: een update wacht tot de workout afgerond is', async () => {
   assert.ok(await wachtend(), 'update is opgehaald');
   await t.p.waitForTimeout(800); await kop('Kies een oefening');
   assert.ok(await wachtend(), 'update wacht nog');
-  await tik('Training nu afronden'); await tik('Ja, afronden');
+  await tik('Training nu afronden'); await tik('Ja, afronden'); await kop('zit erop'); await tik('Sluiten');
   await t.p.getByRole('button', { name: 'Nieuwe versie' }).waitFor();
   assert.equal((await opgeslagen())[0].status, 'klaar');
 });

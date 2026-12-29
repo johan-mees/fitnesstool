@@ -66,3 +66,16 @@ export function oefeningLijst(oefeningen, rij) {
   }
   return uit;
 }
+
+/** Tijdstip met de eigen tijdzone, bijvoorbeeld 2026-12-29T18:02:00+01:00. */
+export function isoLokaal(d) {
+  const z = -d.getTimezoneOffset(), p = (n) => String(Math.trunc(Math.abs(n))).padStart(2, '0');
+  return new Date(d.getTime() + z * 60000).toISOString().slice(0, 19) + (z < 0 ? '-' : '+') + p(z / 60) + ':' + p(z % 60);
+}
+export const datumTekst = (iso, jaar = new Date(iso).getFullYear() !== new Date().getFullYear()) =>
+  new Date(iso).toLocaleDateString('nl-BE', { weekday: 'short', day: 'numeric', month: 'long', ...(jaar && { year: 'numeric' }) });
+export const sessieTekst = (s) => `Week ${s.week}, ${s.sessie === 4 ? 'extra sessie' : 'sessie ' + s.sessie}`;
+export const aantal = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
+
+export const menu = (app, nu) => h('nav', { 'aria-label': 'Menu' }, [['vandaag', 'Vandaag'], ['geschiedenis', 'Geschiedenis']].map(([s, t]) =>
+  h('button', { type: 'button', 'aria-current': s === nu && 'page', onclick: () => { if (s !== nu) (s === 'vandaag' ? app.terug() : app.toon(s)); } }, t)));

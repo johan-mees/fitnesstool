@@ -6,7 +6,7 @@ const { nieuw, kop, tik, set, opgeslagen, zet, oud } = t;
 test('E3, E4, E7: volledige training A in willekeurige volgorde', async () => {
   const volgorde = [/Abdominal/, /Shoulder/, /Squat/, /Curl.*10 kg/, /Lat Pulldown/, /Leg Curl/, /Pushdown/, /Liggende/];
   for (const x of volgorde) { await tik(x); await set(); await t.p.getByText('Set 2 van 2').waitFor(); await set(); await t.p.locator('h1', { hasText: /Kies een|Alles/ }).waitFor(); }
-  await kop('Alles gedaan'); await tik('Training afronden'); await kop('Training B');
+  await kop('Alles gedaan'); await tik('Training afronden'); await tik('Sluiten'); await kop('Training B');
   const [w] = await opgeslagen();
   assert.equal(w.status, 'klaar'); assert.ok(w.einde >= w.start); assert.equal('actief' in w, false);
   assert.deepEqual(w.oefeningen.map((x) => x.id), ['matrix-abdominal-crunch', 'shoulder-press', 'matrix-perfect-squat', 'dumbbell-curl', 'lat-pulldown', 'single-leg-leg-curl', 'cable-triceps-pushdown', 'matrix-supine-chest-press']);

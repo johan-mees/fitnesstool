@@ -23,7 +23,7 @@ test('E8: geen rust binnen de superset, 60 s erna, en geen rust na de laatste se
   await set(); await kop('Kies een oefening'); bijna(60, await tijd());
   for (const x of [/Hip/, /Zittende/, /Seated/, /Leg Ext/, /Lateral/, /Calf/, /Back/]) { await tik(x); await set(30); await t.p.getByText('Set 2 van 2').waitFor(); await set(30); await t.p.locator('h1', { hasText: /Kies een|Alles/ }).waitFor(); }
   await kop('Alles gedaan'); assert.equal(await rust().count(), 0);
-  await tik('Training afronden'); await kop('Training A'); assert.equal((await opgeslagen()).some((w) => 'rust' in w), false);
+  await tik('Training afronden'); await tik('Sluiten'); await kop('Training A'); assert.equal((await opgeslagen()).some((w) => 'rust' in w), false);
 });
 test('E9: trilt één keer op tijd, en niet te laat na het wisselen van app', async () => {
   await t.p.close(); t.p = await t.ctx.newPage(); await t.p.clock.install();
@@ -42,5 +42,5 @@ test('E9: scherm blijft aan tijdens de workout en daarna niet meer', async () =>
   await t.p.addInitScript(() => { window.sloten = 0; Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => { window.sloten++; return { released: false, addEventListener() {}, async release() { window.sloten--; } }; } } }); });
   await t.p.goto(t.server.url); await kop('Training A'); const sloten = () => t.p.evaluate(() => window.sloten);
   assert.equal(await sloten(), 0); await tik(/Squat/); await kop('Squat'); await set(); await t.p.getByText('Set 2 van 2').waitFor(); assert.equal(await sloten(), 1);
-  await tik('Lijst'); await tik('Training nu afronden'); await tik('Ja, afronden'); await kop('Training B'); assert.equal(await sloten(), 0);
+  await tik('Lijst'); await tik('Training nu afronden'); await tik('Ja, afronden'); await tik('Sluiten'); await kop('Training B'); assert.equal(await sloten(), 0);
 });
