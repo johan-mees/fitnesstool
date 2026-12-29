@@ -13,12 +13,13 @@ import { lijst } from './schermen/lijst.js';
 import { klaar } from './schermen/klaar.js';
 import { geschiedenis, toevoegen } from './schermen/geschiedenis.js';
 import { voortgang } from './schermen/voortgang.js';
+import { uitleg } from './schermen/uitleg.js';
 import { detail } from './schermen/detail.js';
 import { instellingen, schema, aanpassen } from './schermen/instellingen.js';
 
-const SCHERMEN = { vandaag, sessies, oefening, lijst, klaar, geschiedenis, toevoegen, detail, voortgang, instellingen, schema, aanpassen };
+const SCHERMEN = { vandaag, sessies, oefening, lijst, klaar, geschiedenis, toevoegen, detail, voortgang, instellingen, schema, aanpassen, uitleg };
 // Waar de terugknop heen gaat. Vandaag is het begin, of Lijst zolang er een workout bezig is.
-const OUDER = { sessies: 'vandaag', geschiedenis: 'vandaag', klaar: 'vandaag', toevoegen: 'geschiedenis', detail: 'geschiedenis', voortgang: 'vandaag', instellingen: 'vandaag', schema: 'instellingen', aanpassen: 'schema', oefening: 'lijst' };
+const OUDER = { sessies: 'vandaag', geschiedenis: 'vandaag', klaar: 'vandaag', toevoegen: 'geschiedenis', detail: 'geschiedenis', voortgang: 'vandaag', instellingen: 'vandaag', schema: 'instellingen', aanpassen: 'schema', uitleg: 'instellingen', oefening: 'lijst' };
 const app = {
   scherm: 'vandaag',
   workouts: [], notities: {}, aanpassingen: {},
@@ -95,7 +96,6 @@ app.start = actie(async (id) => {
     const w = { id: crypto.randomUUID(), week, sessie, training, status: 'bezig', start: nu(), einde: null, actief: id, oefeningen: [] };
     await opslag.workouts.bewaar(w);
     app.workout = w; app.gekozen = null;
-    navigator.storage?.persist?.().catch(() => {});
   } else await bewaarWorkout((w) => { w.actief = id; });
   app.corrigeer = null;
   toon('oefening');
@@ -274,6 +274,7 @@ document.addEventListener('visibilitychange', async () => {
 
 try {
   opslag = await openOpslag();
+  navigator.storage?.persist?.().catch(() => {}); // vraagt Chrome om de gegevens niet zelf op te ruimen
   await laad();
   toon(app.workout?.actief ? 'oefening' : begin());
   startTimer(() => app.workout?.rust);

@@ -21,7 +21,9 @@ export function instellingen(app) {
         h('div.rij', {}, h('button.knop', { type: 'button', onclick: () => kies.click() }, 'Terugzetten'), h('button.knop', { type: 'button', onclick: app.bewaarCsv }, 'CSV voor Excel')), kies),
       h('p.stil', {}, 'Je resultaten staan alleen op deze telefoon. Bewaar een back-up op een andere plaats, bijvoorbeeld in Google Drive.'),
       h('h2', {}, 'Schema aanpassen'),
-      h('ul.lijst', {}, Object.keys(TRAININGEN).map(rij))),
+      h('ul.lijst', {}, Object.keys(TRAININGEN).map(rij)),
+      h('h2', {}, 'Hulp'),
+      h('button.knop.hulp', { type: 'button', onclick: () => app.toon('uitleg') }, 'Zo werkt de app')),
     menu(app, 'instellingen'),
   ];
 }

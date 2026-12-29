@@ -1,0 +1,70 @@
+// Controles over alle schermen heen: offline, privacy, leesbaarheid en updates.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs'), path = require('path');
+const { execFileSync } = require('child_process');
+const { start } = require('./server.cjs');
+const t = require('./hulp.cjs');
+const { nieuw, kop, tik, offlineKlaar, set, opgeslagen, zet, oud } = t;
+const terug = async (k) => { await t.p.goBack(); await kop(k); };
+
+/** Bezoekt elk scherm en roept daar `kijk(naam)` aan. */
+async function rondgang(kijk) {
+  await zet([oud(1, 1, 'A', { 'matrix-perfect-squat': [[40, 12], [40, 12]] }, '01'), oud(1, 2, 'B', { 'leg-extension': [[52, 9]] }, '03'), oud(1, 3, 'A', { 'matrix-perfect-squat': [[45, 9]] }, '05')]);
+  await t.p.reload(); await kop('Training B'); await kijk('vandaag');
+  await tik('Andere sessie'); await kop('Kies een sessie'); await kijk('sessies'); await terug('Training B');
+  await tik('Geschiedenis'); await kop('Geschiedenis'); await kijk('geschiedenis'); await tik('Oude training'); await kop('toevoegen'); await kijk('toevoegen'); await terug('Geschiedenis');
+  await tik(/1 december/); await kop('Training A'); await kijk('detail'); await terug('Geschiedenis');
+  await tik('Voortgang'); await kop('van 36'); await kijk('voortgang');
+  await tik('Instellingen'); await kop('Instellingen'); await kijk('instellingen'); await tik('Zo werkt de app'); await kop('Zo werkt'); await kijk('uitleg'); await terug('Instellingen');
+  await tik(/Training B/); await kop('Training B'); await kijk('schema'); await tik(/Hip/); await kop('Hip'); await kijk('aanpassen'); await terug('Training B'); await terug('Instellingen');
+  const [d] = await Promise.all([t.p.waitForEvent('download'), tik('Back-up bewaren')]); assert.equal(await d.failure(), null);
+  await tik('Vandaag'); await kop('Training B'); await tik(/Leg Extension/); await kop('Leg Extension'); await kijk('oefening'); await set(); await t.p.getByText('Set 2 van 2').waitFor(); await kijk('oefening met rust');
+  await t.p.getByText('Set 1: 52 kg').click(); await t.p.getByText('Set 1 corrigeren').waitFor(); await kijk('corrigeren'); await tik('Terug'); await tik('Lijst'); await kop('Kies een oefening'); await kijk('lijst');
+  await tik('Training nu'); await t.p.locator('dialog').waitFor(); await kijk('venster'); await tik('Ja, afronden'); await kop('zit erop'); await kijk('klaar');
+}
+
+test('E19, E21: alle schermen werken zonder internet en er gaat nooit iets naar buiten', async () => {
+  const verzoeken = []; t.ctx.on('request', (r) => { if (!/^(blob|data):/.test(r.url()) && (r.method() !== 'GET' || r.postData() || !r.url().startsWith(t.server.url) || r.url().includes('?'))) verzoeken.push(`${r.method()} ${r.url()}`); });
+  await offlineKlaar(); await t.p.close(); await t.server.stop(); await nieuw(); await kop('Training A');
+  await rondgang(async () => {});
+  assert.deepEqual(verzoeken, []);
+  assert.deepEqual(await t.ctx.cookies(), []);
+  t.server = await start(path.join(t.map, 'docs'));
+});
+
+test('E23: contrast, knopgrootte en breedte op elk scherm, ook op een smalle telefoon', async () => {
+  await t.p.setViewportSize({ width: 320, height: 640 });
+  const fout = [];
+  await rondgang(async (naam) => fout.push(...(await t.p.evaluate(() => {
+    const uit = [], getallen = (c) => c.match(/[\d.]+/g).map(Number);
+    const licht = ([r, g, b]) => [r, g, b].map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const achter = (e) => { for (; e; e = e.parentElement) { const c = getallen(getComputedStyle(e).backgroundColor); if (c[3] !== 0) return c; } return [21, 23, 28]; };
+    const zicht = (e) => e.checkVisibility() && e.getBoundingClientRect().width > 0;
+    const wortel = document.querySelector('dialog') ?? document.body;
+    for (const e of wortel.querySelectorAll('*')) {
+      if (!zicht(e) || ['OPTION', 'OPTGROUP', 'SCRIPT'].includes(e.tagName)) continue;
+      const tekst = e.matches('input, select') ? 'invoer' : [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data.trim()).join('');
+      if (tekst) {
+        const s = getComputedStyle(e), a = licht(getallen(e.closest('svg') ? s.fill : s.color)), b = licht(achter(e)), c = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        if (c < 4.5) uit.push(`contrast ${c.toFixed(1)}: ${tekst}`);
+        if (!e.closest('svg') && parseFloat(s.fontSize) < 13) uit.push(`te klein: ${tekst}`);
+      }
+      if (e.matches('button, select, input:not([type=file])')) { const r = e.getBoundingClientRect(); if (r.height < 43.5 || r.width < 36) uit.push(`knop ${Math.round(r.width)}×${Math.round(r.height)}: ${e.textContent || e.id}`); }
+    }
+    if (document.documentElement.scrollWidth > innerWidth) uit.push('schuift zijwaarts');
+    return uit;
+  })).map((x) => `${naam}: ${x}`)));
+  assert.deepEqual(fout, []);
+});
+
+test('E16, E20: sluiten met een wachtende update midden in een workout verliest niets', async () => {
+  await offlineKlaar(); await t.p.reload(); await offlineKlaar();
+  await tik(/Lat Pulldown/); await set(55, 11); await t.p.getByText('Set 2 van 2').waitFor(); const was = await opgeslagen();
+  const f = path.join(t.map, 'docs/js/schermen/oefening.js');
+  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('Nog geen notitie', 'Nieuwe versie'));
+  execFileSync('node', [path.join(t.map, 'tools/versie.cjs')]);
+  await t.p.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); await r.update(); for (let i = 0; i < 50 && !r.waiting; i++) await new Promise((ok) => setTimeout(ok, 100)); if (!r.waiting) throw new Error('geen update'); });
+  await t.p.close(); await nieuw(); await t.p.getByText('Set 2 van 2').waitFor(); assert.deepEqual(await opgeslagen(), was);
+  await set(55, 10); await kop('Kies een oefening');
+});

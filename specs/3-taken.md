@@ -106,10 +106,10 @@ Deze schermen vervangen het testscherm van fase 0.
 
 ## Fase 7: afronden
 
-- [ ] **T19. Updates** (E16, E20)
+- [x] **T19. Updates** (E16, E20)
   *Test:* een update tijdens een workout wacht; bestaande resultaten blijven behouden.
-- [ ] **T20. Volledige controle** (alle eisen)
+- [x] **T20. Volledige controle** (alle eisen)
   Elke eis nalopen, inclusief leesbaarheid (E23) en geen netwerkverkeer met resultaten (E21).
-- [ ] **T21. Korte handleiding**
+- [x] **T21. Korte handleiding**
 
 **Controle in de sportzaal:** één volledige training. Opmerkingen worden nieuwe taken.

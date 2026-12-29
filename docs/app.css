@@ -147,3 +147,7 @@ main > h2:not(:first-child) { margin-top: 24px; }
 .gekozen { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; padding: 10px 14px; margin-top: 8px; border-radius: 12px; background: var(--vlak); }
 .gekozen + h2, .stil + h2 { margin-top: 24px; }
 @media (max-width: 359px) { nav button { font-size: 13px; } }
+
+.hulp { margin-top: 12px; }
+.punten { margin: 8px 0 0; padding-left: 20px; }
+.punten li { margin-bottom: 8px; }
