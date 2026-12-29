@@ -1,6 +1,6 @@
 # Ontwerp: fitnesstool
 
-Status: **concept, wacht op goedkeuring**. Hoort bij [1-eisen.md](1-eisen.md); nummers als (E3) verwijzen daarnaar.
+Status: **vastgelegd** op 29 december 2026. Hoort bij [1-eisen.md](1-eisen.md); nummers als (E3) verwijzen daarnaar.
 
 ## 1. Overzicht
 
