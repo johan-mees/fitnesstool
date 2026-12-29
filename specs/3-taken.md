@@ -86,9 +86,9 @@ Deze schermen vervangen het testscherm van fase 0.
 
 ## Fase 5: back-up en instellingen
 
-- [ ] **T15. Back-up en terugzetten** (E17)
-- [ ] **T16. CSV-export** (E18)
-- [ ] **T17. Schema aanpassen** (E22)
+- [x] **T15. Back-up en terugzetten** (E17)
+- [x] **T16. CSV-export** (E18)
+- [x] **T17. Schema aanpassen** (E22)
   Startgewicht, stap en rusttijd, met terugzetten naar de oorspronkelijke waarden.
 
 *Test:* back-up maken, alles wissen en terugzetten geeft identieke gegevens; een ongeldig bestand wijzigt niets; een schemawijziging verandert de geschiedenis niet.

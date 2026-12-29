@@ -77,5 +77,18 @@ export const datumTekst = (iso, jaar = new Date(iso).getFullYear() !== new Date(
 export const sessieTekst = (s) => `Week ${s.week}, ${s.sessie === 4 ? 'extra sessie' : 'sessie ' + s.sessie}`;
 export const aantal = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
 
-export const menu = (app, nu) => h('nav', { 'aria-label': 'Menu' }, [['vandaag', 'Vandaag'], ['geschiedenis', 'Geschiedenis']].map(([s, t]) =>
+/** Een getal met grote knoppen; lees() geeft NaN bij ongeldige invoer. */
+export function stapper({ id, label, waarde, stap, min, max, eenheid: na, geheel }) {
+  const veld = h('input', { id, type: 'text', inputmode: geheel ? 'numeric' : 'decimal', autocomplete: 'off', placeholder: '–', value: waarde === null ? '' : getal(waarde), onfocus: (e) => e.target.select() });
+  const lees = () => {
+    const n = leesGetal(veld.value);
+    return n >= min && n <= max && (!geheel || Number.isInteger(n)) ? n : NaN;
+  };
+  const wijzig = (d) => { const n = leesGetal(veld.value); veld.value = getal(Math.min(max, Math.max(min, Math.round(((n || 0) + d) * 100) / 100))); };
+  const knop = (d, t, naam) => h('button', { type: 'button', 'aria-label': `${label} ${naam}`, onclick: () => wijzig(d) }, t);
+  return { veld, lees, deel: h('div.stapper', {}, h('label', { for: id }, label),
+    h('div', {}, knop(-stap, '−', 'verlagen'), h('div', {}, veld, h('span.stil', {}, na)), knop(stap, '+', 'verhogen'))) };
+}
+
+export const menu = (app, nu) => h('nav', { 'aria-label': 'Menu' }, [['vandaag', 'Vandaag'], ['geschiedenis', 'Geschiedenis'], ['instellingen', 'Instellingen']].map(([s, t]) =>
   h('button', { type: 'button', 'aria-current': s === nu && 'page', onclick: () => { if (s !== nu) (s === 'vandaag' ? app.terug() : app.toon(s)); } }, t)));

@@ -28,6 +28,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .knop.hoofd { min-height: 62px; background: var(--geel); color: #15171c; font-size: 20px; }
 .knop.weg { background: none; color: var(--rood); }
 .onder { position: sticky; bottom: 0; padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--achtergrond); display: grid; gap: 8px; }
+.onder > * { width: 100%; }
 .balk { height: 6px; border-radius: 3px; background: #434856; margin-top: 12px; overflow: hidden; }
 .balk i { display: block; height: 100%; background: var(--geel); border-radius: 3px; }
 
@@ -125,3 +126,6 @@ main > h2:not(:first-child) { margin-top: 24px; }
 .set.licht { grid-template-columns: 48px minmax(0, 1fr) 36px; }
 .set input { margin: 0; text-align: center; }
 [aria-invalid="true"] { border-color: var(--rood) !important; }
+
+.stapel { display: grid; gap: 10px; margin: 12px 0; }
+.uitleg { margin-top: 20px; }

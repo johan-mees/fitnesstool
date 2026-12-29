@@ -14,7 +14,7 @@ test('E15: samenvatting met verhoging en record', async () => {
   await tik(/Squat/); await set(); await t.p.getByText('Set 2 van 2').waitFor(); await set(); await kop('Kies een');
   await tik('Training nu afronden'); await tik('Ja, afronden'); await kop('Training A zit erop');
   await t.p.getByText('45 → 50 kg').waitFor(); await t.p.getByText('40 → 45 kg').waitFor();
-  await tik('Bekijken of corrigeren'); await kop('Training A'); assert.equal(await t.p.inputValue(`#kg-${SQ}-2`), '45');
+  await tik('Corrigeren'); await kop('Training A'); assert.equal(await t.p.inputValue(`#kg-${SQ}-2`), '45');
   await t.p.goBack(); await kop('Geschiedenis'); await t.p.goBack(); await kop('Training B');
 });
 test('E11: nieuwste eerst, met alle sets', async () => {

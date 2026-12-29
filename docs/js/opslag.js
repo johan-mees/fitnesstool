@@ -35,7 +35,24 @@ export async function openOpslag(naam = 'fitnesstool') {
     verwijder: (k) => schrijf(tabel, (s) => belofte(s.delete(k))),
   });
 
+  /** Vervangt alles in één keer: lukt er iets niet, dan verandert er niets (E17). */
+  async function vervang({ workouts, ...rest }) {
+    const t = db.transaction(['workouts', ...Object.keys(rest)], 'readwrite', { durability: 'strict' });
+    const einde = new Promise((ok, nok) => { t.oncomplete = () => ok(); t.onabort = () => nok(t.error ?? new Error('Terugzetten afgebroken')); });
+    einde.catch(() => {});
+    try {
+      t.objectStore('workouts').clear();
+      for (const w of workouts) t.objectStore('workouts').add(w);
+      for (const [tabel, waarden] of Object.entries(rest)) {
+        t.objectStore(tabel).clear();
+        for (const [k, w] of Object.entries(waarden)) t.objectStore(tabel).add(w, k);
+      }
+    } catch (e) { try { t.abort(); } catch { /* al afgebroken */ } throw e; }
+    return einde;
+  }
+
   return {
+    vervang,
     workouts: {
       alles: () => lees('workouts', (s) => s.getAll()),
       lees: (id) => lees('workouts', (s) => s.get(id)),

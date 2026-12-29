@@ -5,6 +5,7 @@ import { oefeningenVoor } from '../schema.js';
 /** Samenvatting na een workout (E15). */
 export function klaar(app) {
   const w = app.detail, s = samenvatting(w, app.workouts, oefeningenVoor(w, app.aanpassingen));
+  const bewaard = app.laatsteBackup && Date.parse(app.laatsteBackup) >= Date.parse(w.einde);
   const cijfer = (n, een, meer) => h('div', {}, h('b', {}, String(n)), h('span.stil', {}, n === 1 ? een : meer));
   const regels = (l) => h('ul.regels', {}, l.map(([naam, waarde, stijl]) => h('li', {}, h('span', {}, naam), h(stijl ?? 'b', {}, waarde))));
   return [
@@ -17,7 +18,7 @@ export function klaar(app) {
       s.records.length > 0 && h('h2', {}, 'Nieuwe records'),
       s.records.length > 0 && regels(s.records.map((x) => [x.naam, `${getal(x.was)} → ${getal(x.nu)} kg`]))),
     h('div.onder', {},
-      h('button.knop.hoofd', { type: 'button', onclick: app.terug }, 'Sluiten'),
-      h('button.knop', { type: 'button', onclick: () => app.open(w) }, 'Bekijken of corrigeren')),
+      bewaard ? h('p.goed', { role: 'status' }, 'De back-up is gedeeld of gedownload') : h('button.knop.hoofd', { type: 'button', onclick: app.bewaarBackup }, 'Back-up bewaren'),
+      h('div.rij', {}, h('button.knop', { type: 'button', onclick: () => app.open(w) }, 'Corrigeren'), h('button.knop', { type: 'button', onclick: app.terug }, 'Sluiten'))),
   ];
 }

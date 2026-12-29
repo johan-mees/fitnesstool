@@ -1,19 +1,7 @@
-import { h, getal, leesGetal, eenheid, setTekst, setsTekst } from '../ui.js';
+import { h, getal, eenheid, setTekst, setsTekst, stapper } from '../ui.js';
 import { rustBlok } from '../timer.js';
 
 let getoond = 0;
-
-function stapper({ id, label, waarde, stap, min, max, eenheid: na, geheel }) {
-  const veld = h('input', { id, type: 'text', inputmode: geheel ? 'numeric' : 'decimal', autocomplete: 'off', placeholder: '–', value: waarde === null ? '' : getal(waarde), onfocus: (e) => e.target.select() });
-  const lees = () => {
-    const n = leesGetal(veld.value);
-    return n >= min && n <= max && (!geheel || Number.isInteger(n)) ? n : NaN;
-  };
-  const wijzig = (d) => { const n = leesGetal(veld.value); veld.value = getal(Math.min(max, Math.max(min, Math.round(((n || 0) + d) * 100) / 100))); };
-  const knop = (d, t, naam) => h('button', { type: 'button', 'aria-label': `${label} ${naam}`, onclick: () => wijzig(d) }, t);
-  return { veld, lees, deel: h('div.stapper', {}, h('label', { for: id }, label),
-    h('div', {}, knop(-stap, '−', 'verlagen'), h('div', {}, veld, h('span.stil', {}, na)), knop(stap, '+', 'verhogen'))) };
-}
 
 /** Eén set tegelijk registreren of corrigeren (E4, E5, E6, E10). */
 export function oefening(app) {

@@ -40,7 +40,8 @@ docs/                 de app
   sw.js               offline kopie en updates
   js/schema.js        het schema van 12 weken
   js/regels.js        voorstel, records, volgende sessie (alleen rekenen)
-  js/opslag.js        database, back-up, CSV
+  js/opslag.js        database
+  js/backup.js        back-up en CSV maken en controleren
   js/timer.js         rusttimer, trillen, scherm aan
   js/app.js           toestand, navigatie en acties
   js/ui.js            hulpjes voor schermen

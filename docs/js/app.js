@@ -1,10 +1,11 @@
 // Toestand, navigatie en acties. De schermen tonen alleen wat hier staat.
-import { SESSIES, oefeningenVoor } from './schema.js';
+import { SESSIES, oefeningenVoor, aanpasSleutel } from './schema.js';
 import { volgendeSessie, voorstel, inVolgorde } from './regels.js';
+import { maakBackup, leesBackup, maakCsv } from './backup.js';
 import { openOpslag } from './opslag.js';
 import { startOffline } from './offline.js';
 import { nieuweRust, verschuifRust, startTimer, houdWakker } from './timer.js';
-import { vraag, vraagTekst, meldFout, isoLokaal } from './ui.js';
+import { vraag, vraagTekst, meldFout, isoLokaal, datumTekst, aantal } from './ui.js';
 import { vandaag } from './schermen/vandaag.js';
 import { sessies } from './schermen/sessies.js';
 import { oefening } from './schermen/oefening.js';
@@ -12,10 +13,11 @@ import { lijst } from './schermen/lijst.js';
 import { klaar } from './schermen/klaar.js';
 import { geschiedenis, toevoegen } from './schermen/geschiedenis.js';
 import { detail } from './schermen/detail.js';
+import { instellingen, schema, aanpassen } from './schermen/instellingen.js';
 
-const SCHERMEN = { vandaag, sessies, oefening, lijst, klaar, geschiedenis, toevoegen, detail };
+const SCHERMEN = { vandaag, sessies, oefening, lijst, klaar, geschiedenis, toevoegen, detail, instellingen, schema, aanpassen };
 // Waar de terugknop heen gaat. Vandaag is het begin, of Lijst zolang er een workout bezig is.
-const OUDER = { sessies: 'vandaag', geschiedenis: 'vandaag', klaar: 'vandaag', toevoegen: 'geschiedenis', detail: 'geschiedenis', oefening: 'lijst' };
+const OUDER = { sessies: 'vandaag', geschiedenis: 'vandaag', klaar: 'vandaag', toevoegen: 'geschiedenis', detail: 'geschiedenis', instellingen: 'vandaag', schema: 'instellingen', aanpassen: 'schema', oefening: 'lijst' };
 const app = {
   scherm: 'vandaag',
   workouts: [], notities: {}, aanpassingen: {},
@@ -24,7 +26,8 @@ const app = {
   corrigeer: null,     // nummer van de set die aangepast wordt
   laatste: null,       // laatst bewaarde set, om meteen te corrigeren
   detail: null,        // de workout die bekeken of toegevoegd wordt
-  offline: null,
+  schemaTraining: null, schemaOefening: null,
+  laatsteBackup: null, offline: null,
 };
 let opslag, probeerUpdate = () => {};
 
@@ -209,9 +212,55 @@ app.verwijder = actie(async (w) => {
   app.terug();
 });
 
+// ---- Back-up en CSV ----
+/** Opent het deelscherm van Android, of downloadt als delen niet kan. Geeft false bij annuleren. */
+async function deel(naam, inhoud, type) {
+  const bestand = new File([inhoud], naam, { type });
+  if (navigator.canShare?.({ files: [bestand] })) {
+    try { await navigator.share({ files: [bestand] }); return true; }
+    catch (e) { if (e.name === 'AbortError') return false; console.warn('Delen lukt niet, dus downloaden', e); }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(bestand); a.download = naam; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  return true;
+}
+const vandaagIso = () => nu().slice(0, 10);
+app.bewaarBackup = actie(async () => {
+  if (!await deel(`fitnesstool-back-up-${vandaagIso()}.txt`, maakBackup(app), 'text/plain')) return;
+  app.laatsteBackup = nu();
+  await opslag.instellingen.bewaar('laatsteBackup', app.laatsteBackup);
+  toon();
+});
+app.bewaarCsv = actie(() => deel(`fitnesstool-${vandaagIso()}.csv`, maakCsv(app.workouts), 'text/csv'));
+app.zetTerug = actie(async (bestand) => {
+  let b;
+  try { b = leesBackup(await bestand.text()); }
+  catch (e) { return void await vraag('Terugzetten lukt niet', `${e.message}. Er is niets gewijzigd.`, 'Sluiten', null); }
+  const n = (l) => aantal(l.length, 'training', 'trainingen');
+  if (!await vraag('Back-up terugzetten?', `De back-up van ${datumTekst(b.gemaakt, true)} bevat ${n(b.workouts)}. Die vervangt alles wat nu in de app staat: ${n(app.workouts)}, je notities en je aanpassingen.`, 'Ja, vervangen')) return;
+  const { gemaakt, ...inhoud } = b;
+  await opslag.vervang(inhoud);
+  await opslag.instellingen.bewaar('laatsteBackup', gemaakt);
+  await laad();
+  app.gekozen = null; app.laatste = null;
+  await vraag('Back-up teruggezet', `Je hebt nu ${n(app.workouts)} in de app.`, 'Sluiten', null);
+  toon(app.workout ? begin() : 'instellingen');
+});
+
+// ---- Schema aanpassen (E22) ----
+app.toonSchema = (t) => { app.schemaTraining = t; toon('schema'); };
+app.pasAan = (id) => { app.schemaOefening = id; toon('aanpassen'); };
+app.bewaarAanpassing = actie(async (a) => {
+  const k = aanpasSleutel(app.schemaTraining, app.schemaOefening);
+  if (Object.keys(a).length) { await opslag.aanpassingen.bewaar(k, a); app.aanpassingen[k] = a; }
+  else { await opslag.aanpassingen.verwijder(k); delete app.aanpassingen[k]; }
+  app.terug();
+});
+
 // ---- Starten ----
 async function laad() {
-  [app.workouts, app.notities, app.aanpassingen] = await Promise.all([opslag.workouts.alles(), opslag.notities.alles(), opslag.aanpassingen.alles()]);
+  [app.laatsteBackup, app.workouts, app.notities, app.aanpassingen] = await Promise.all([opslag.instellingen.lees('laatsteBackup'), opslag.workouts.alles(), opslag.notities.alles(), opslag.aanpassingen.alles()]);
   app.workout = app.workouts.find((w) => w.status === 'bezig') ?? null;
 }
 // Is er intussen iets gewijzigd in een ander venster, toon dan de laatste stand.
