@@ -102,6 +102,3 @@ export function stapper({ id, label, waarde, stap, min, max, eenheid: na, geheel
   return { veld, lees, deel: h('div.stapper', {}, h('label', { for: id }, label),
     h('div', {}, knop(-stap, '−', 'verlagen'), h('div', {}, veld, h('span.stil', {}, na)), knop(stap, '+', 'verhogen'))) };
 }
-
-export const menu = (app, nu) => h('nav', { 'aria-label': 'Menu' }, [['vandaag', 'Vandaag'], ['schema', 'Schema'], ['geschiedenis', 'Geschiedenis'], ['voortgang', 'Voortgang']].map(([s, t]) =>
-  h('button', { type: 'button', 'aria-current': s === nu && 'page', onclick: () => { if (s !== nu) (s === 'vandaag' ? app.terug() : app.toon(s)); } }, t)));

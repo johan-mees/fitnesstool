@@ -1,22 +1,28 @@
 import { h } from '../ui.js';
 
 const DELEN = [
+  ['Trainen of aanpassen', [
+    'Op de startpagina kies je eerst wat je wilt doen. Geel is trainen, blauw is je programma aanpassen.',
+    'Tijdens het trainen verandert je programma nooit. Sessies en oefeningen wijzigen doe je bij Programma aanpassen.',
+    'Was je aan het trainen, dan opent de app meteen weer daar.',
+  ]],
   ['Trainen', [
-    'Open Vandaag en tik op de oefening waarmee je begint. De volgorde kies je zelf.',
+    'Kies Start training en tik op de oefening waarmee je begint. De volgorde kies je zelf.',
     'Kloppen gewicht en reps? Tik op Set klaar. Anders pas je ze eerst aan met − en +, of tik je op het getal om het in te typen.',
     'De rusttimer start vanzelf. Is de rust voorbij, dan trilt je telefoon; op een iPhone kleurt het scherm op en hoor je een kort geluid. Laat het scherm aan, want vergrendeld merk je misschien niets.',
     'Via Lijst kies je een andere oefening. Je ingevulde sets blijven staan.',
-    'Toestel bezet? Tik op Wisselen en kies een andere oefening, zolang je nog geen set gedaan hebt. Via Lijst kun je er ook één toevoegen. Dat geldt alleen voor die keer.',
+    'Toestel bezet? Tik op Wisselen en kies een andere oefening, zolang je nog geen set gedaan hebt. Via Lijst kun je er ook één toevoegen. Dat geldt alleen voor die keer, en alleen met oefeningen die je al gemaakt hebt.',
     'Alles gedaan, of eerder stoppen? Rond de training af onderaan de lijst.',
+    'Te vroeg afgerond? Tik op Training hervatten, meteen erna of via Geschiedenis. Dat kan met je laatste training, op dezelfde dag.',
   ]],
   ['Je programma volgen', [
-    'Vandaag toont de volgende open sessie. Je volgt het programma op je eigen tempo, los van de kalender.',
-    'Via Andere sessie kies je een andere, of tik je op Overslaan. Een overgeslagen sessie kun je later weer openen.',
+    'Start training opent de volgende open sessie. Je volgt het programma op je eigen tempo, los van de kalender.',
+    'Via Andere sessie of overslaan kies je een andere sessie, een losse sessie, of sla je er een over. Een overgeslagen sessie kun je later weer openen.',
     'Een losse sessie telt mee voor je gewichten en grafieken, niet voor de teller van je programma.',
     'Is je programma klaar, dan kies je: herhalen, eerst aanpassen, een nieuw programma, of later kiezen. Je gewichten lopen altijd door.',
   ]],
   ['Zelf samenstellen', [
-    'In Schema maak je oefeningen en sessies. Een oefening maak je één keer en gebruik je in zoveel sessies als je wilt.',
+    'Bij Programma aanpassen maak je oefeningen en sessies. Een oefening maak je één keer en gebruik je in zoveel sessies als je wilt.',
     'In een sessie heeft elke oefening eigen sets, reps, gewicht en rusttijd. Tik op de oefening om ze te wijzigen.',
     'Een programma zet je sessies in weken. Maak één week en kopieer ze zo vaak als nodig.',
     'Eén week anders? Kopieer de sessie, pas de kopie aan en zet die in die week.',

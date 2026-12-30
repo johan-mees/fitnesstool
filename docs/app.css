@@ -93,16 +93,26 @@ dialog .knop { background: #343843; margin-top: 8px; }
 dialog .knop.hoofd { background: var(--geel); }
 textarea { width: 100%; min-height: 92px; margin-top: 14px; padding: 12px; border: 1.5px solid #6b7284; border-radius: 12px; background: var(--achtergrond); color: inherit; font: inherit; }
 
-/* Menu */
-nav { position: sticky; bottom: 0; display: flex; background: var(--achtergrond); border-top: 1px solid var(--lijn); padding-bottom: env(safe-area-inset-bottom, 0px); }
-nav button { flex: 1 1 auto; overflow-wrap: normal; min-height: 60px; color: var(--stil); font-size: 15px; border-top: 3px solid transparent; }
-nav button[aria-current] { color: var(--geel); font-weight: 600; border-color: var(--geel); }
-.onder:has(+ nav) { bottom: calc(61px + env(safe-area-inset-bottom, 0px)); padding-bottom: 12px; }
+/* Startpagina */
+.kaart { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 100%; min-height: 104px; padding: 16px 20px; margin-top: 14px; border-radius: 18px; background: var(--vlak); text-align: left; }
+.kaart:first-child { margin-top: 6px; }
+.kaart b { font: 800 34px/1.05 "Sofia Sans Condensed", "Arial Narrow", sans-serif; }
+.kaart.geel { min-height: 148px; background: var(--geel); color: #15171c; }
+.kaart.blauw { background: #23407f; }
+.kaart.blauw span { color: #cbd7f7; }
+.lijst.ruim { margin-top: 20px; }
+
+/* Programma aanpassen heeft een eigen kleur */
+header.maak { background: #23407f; }
+.maak .stil { color: #cbd7f7; }
+.maak .link { color: #fff; }
 
 /* Training klaar en geschiedenis */
 header.feest { background: var(--geel); color: #15171c; padding-block: calc(32px + env(safe-area-inset-top, 0px)) 24px; }
 .feest h1 { font-size: 50px; }
 .feest p { margin-top: 8px; }
+.feest .rij p { margin: 0; }
+.feest .link { color: inherit; }
 .cijfers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 8px 0 20px; }
 .cijfers b { display: block; font: 800 52px/1 "Sofia Sans Condensed", "Arial Narrow", sans-serif; }
 main > h2:not(:first-child) { margin-top: 24px; }
@@ -143,7 +153,6 @@ main > h2:not(:first-child) { margin-top: 24px; }
 .grafiek .stip.nu { fill: var(--tekst); stroke: var(--blauw); stroke-width: 3; }
 .gekozen { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; padding: 10px 14px; margin-top: 8px; border-radius: 12px; background: var(--vlak); }
 .gekozen + h2, .stil + h2 { margin-top: 24px; }
-@media (max-width: 359px) { nav button { font-size: 13px; } }
 
 .hulp { margin-top: 12px; }
 .punten { margin: 8px 0 0; padding-left: 20px; }

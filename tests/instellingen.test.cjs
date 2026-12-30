@@ -17,7 +17,7 @@ test('E17: back-up op een nieuwe telefoon terugzetten geeft identieke gegevens',
   await tik('Lijst'); await tik('Training annuleren'); await tik('Ja, annuleren'); await kop('Training A');
   await naar(); await t.p.getByText('nog geen back-up').waitFor(); await t.p.goBack(); await kop('Training A');
   await tik('Schema'); await tik(/Training B/); await tik(/Hip/); await t.p.fill('#startgewicht', '35'); await tik('Bewaren'); await kop('Training B');
-  await t.p.goBack(); await kop('Schema'); await tik('Vandaag'); await naar();
+  await t.p.goBack(); await kop('Programma aanpassen'); await tik('Vandaag'); await naar();
   const b = await download('Back-up bewaren'), was = await alles(); assert.match(b.naam, /^fitnesstool-back-up-\d{4}-\d\d-\d\d\.txt$/);
   await t.p.getByText('Laatste back-up:').waitFor();
   await t.p.evaluate(() => new Promise((ok) => { indexedDB.deleteDatabase('fitnesstool').onsuccess = ok; }));
@@ -36,7 +36,7 @@ test('G3: een back-up van de eerste versie terugzetten', async () => {
   const w = { ...oud(1, 1, 'A', { [SQ]: [[40, 12], [40, 12]] }, '01'), sessie: 1 };
   const b = { app: 'fitnesstool', soort: 'back-up', versie: 1, gemaakt: '2026-12-02T10:00:00+01:00', workouts: [w, oud(1, 2, 'B', { 'leg-extension': [[52, 9]] }, '03')], notities: { [SQ]: 'stand 4' }, aanpassingen: { 'A/lat-pulldown': { startgewicht: 45 } } };
   await naar(); await kies(JSON.stringify(b)); await t.p.getByText('bevat 2 trainingen').waitFor(); await tik('Ja, vervangen'); await t.p.getByText('Back-up teruggezet').waitFor(); await sluit();
-  await t.p.goBack(); await kop('Training A'); await t.p.getByRole('button', { name: /Squat.*45 kg totaal.*\+5/ }).waitFor(); await t.p.getByRole('button', { name: /Lat Pulldown.*45 kg/ }).waitFor(); await t.p.getByText('2 van 46').waitFor();
+  await t.p.goBack(); await kop('Training A'); await t.p.getByRole('button', { name: /Squat.*45 kg totaal.*\+5/ }).waitFor(); await t.p.getByRole('button', { name: /Lat Pulldown.*45 kg/ }).waitFor(); await t.stand('2 van 46');
 });
 test('E17: delen via Android; annuleren telt niet als back-up', async () => {
   await t.p.addInitScript(() => { window.gedeeld = []; navigator.canShare = () => true; navigator.share = async (d) => { if (window.weiger) throw new DOMException('x', 'AbortError'); window.gedeeld.push(d.files[0].name); }; });
@@ -61,13 +61,13 @@ test('E27, E34: een sessie wijzigen werkt door in training en timer, niet in de 
   await t.p.fill('#stap', '2,5'); await tik('Rusttijd verlagen'); await tik('Bewaren'); await t.p.getByText('stap 2,5 kg, rust 105 s').waitFor(); await t.p.getByText('Geldt voor de 17 sessies die nog open staan').waitFor();
   await tik(/Lat Pull/); await kop('Lat'); await t.p.fill('#startgewicht', '45'); await tik('Bewaren'); await t.p.getByRole('button', { name: /Lat Pulldown.*45 kg/ }).waitFor();
   assert.deepEqual(await opgeslagen(), was);
-  await t.p.goBack(); await kop('Schema'); await tik('Vandaag');
+  await t.p.goBack(); await kop('Programma aanpassen'); await tik('Vandaag'); await kop('Training A');
   await t.p.getByRole('button', { name: /Squat.*42,5 kg.*\+2,5/ }).waitFor(); await t.p.getByRole('button', { name: /Lat Pulldown.*45 kg/ }).waitFor();
   await tik(/Squat/); await set(); await t.p.locator('.rust').waitFor(); assert.match(await t.p.textContent('.rust .tijd'), /1:4\d/);
 });
 test('E27: rusttijd 0 betekent geen timer', async () => {
   await tik('Schema'); await tik(/Training A/); await tik(/Squat/); await kop('Squat'); await t.p.fill('#rustSec', '0'); await tik('Bewaren'); await t.p.getByText('geen timer').waitFor();
-  await t.p.goBack(); await kop('Schema'); await tik('Vandaag'); await tik(/Squat/); await set(); await t.p.getByText('Set 2 van 2').waitFor(); assert.equal(await t.p.locator('.rust').count(), 0);
+  await t.p.goBack(); await kop('Programma aanpassen'); await tik('Vandaag'); await tik(/Squat/); await set(); await t.p.getByText('Set 2 van 2').waitFor(); assert.equal(await t.p.locator('.rust').count(), 0);
 });
 test('E23: instellingen passen op een smal scherm', async () => {
   await t.p.setViewportSize({ width: 320, height: 640 }); const past = async () => assert.ok(await t.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

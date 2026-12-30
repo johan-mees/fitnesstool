@@ -212,3 +212,10 @@ De resultaten in de mockups zijn verzonnen.
 | Gegevens kwijt door verlies van de telefoon of het wissen van Chrome-gegevens | Back-up aanbieden na elke workout |
 | Offline, trillen of delen werkt anders op de eigen telefoon | Eerst een kleine testversie op de telefoon, vóór de rest gebouwd wordt |
 | Andere sites onder hetzelfde GitHub-adres delen dezelfde browseropslag | Eigen namen voor database en offline kopie |
+
+## Startpagina en scheiding (fase 14)
+
+- `start` is het begin van de navigatie (`OUDER` in `app.js`), of `lijst` zolang er een workout bezig is. Er is geen menu onderaan meer; elk scherm heeft **Terug**.
+- De schermen in `AANPASSEN` krijgen een blauwe kop. Trainen starten, overslaan en weer openen bestaan daar niet.
+- Hervatten zet dezelfde workout terug op `bezig`. Wissels en toegevoegde oefeningen worden afgeleid uit wat bewaard is (`hervatWorkout` in `model.js`), dus de vorm van de gegevens verandert niet.
+- Een update wordt alleen op de startpagina geactiveerd.

@@ -19,7 +19,7 @@ function weekStand(l) {
 export function programma(app) {
   const v = app.voortgang(), weken = app.programma.weken, open = v.totaal - v.gedaan - v.overgeslagen;
   return [
-    terugKop(app, 'Programma', app.programma.naam, [`${v.gedaan} gedaan`, v.overgeslagen > 0 && `${v.overgeslagen} overgeslagen`, `${open} open`].filter(Boolean).join(', ')),
+    terugKop(app, 'Programma aanpassen', app.programma.naam, [`${v.gedaan} gedaan`, v.overgeslagen > 0 && `${v.overgeslagen} overgeslagen`, `${open} open`].filter(Boolean).join(', ')),
     h('main', {},
       weken.length ? h('ul.lijst', {}, weken.map((w, i) => {
         const l = v.plekken.filter((p) => p.week === i + 1);

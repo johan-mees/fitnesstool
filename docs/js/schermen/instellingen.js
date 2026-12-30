@@ -10,7 +10,7 @@ export function herstelKnop(app, tekst) {
 export function instellingen(app) {
   const rij = (titel, onder, doe) => h('li', {}, h('button', { type: 'button', onclick: doe }, h('span', {}, h('b', {}, titel), h('small', {}, onder)), h('b.start', {}, 'Open')));
   return [
-    h('header', {}, h('div.rij', {}, h('p.stil', {}, 'Vandaag'), h('button.link', { type: 'button', onclick: app.terug }, 'Terug')), h('h1', { tabindex: -1 }, 'Instellingen'),
+    h('header', {}, h('div.rij', {}, h('p.stil', {}, 'Startpagina'), h('button.link', { type: 'button', onclick: app.terug }, 'Terug')), h('h1', { tabindex: -1 }, 'Instellingen'),
       h(app.offline?.goed ? 'p.stil.goed' : 'p.stil', { id: 'offline' }, app.offline?.tekst ?? 'Offline gebruik wordt voorbereid…')),
     h('main', {},
       h('h2', {}, 'Back-up'),

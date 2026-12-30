@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const t = require('./hulp.cjs');
 t.zonderInternet = true; // G6: alles hieronder zonder server
-const { leeg, inhoud, nieuw, kop, tik, set, opgeslagen, zet, oud } = t;
+const { naarStart, stand, doeLos, leeg, inhoud, nieuw, kop, tik, set, opgeslagen, zet, oud } = t;
 const terug = async (k) => { await t.p.goBack(); await kop(k); };
 const tekst = (x) => t.p.getByText(x).first().waitFor();
 const venster = (x) => t.p.locator('dialog').getByText(x, { exact: true }).click();
@@ -22,22 +22,22 @@ async function begin(x = {}) {
 
 test('A1, A2, UC1: van een lege app naar een eerste training', async () => {
   await leeg(); await kop('Welkom'); assert.equal(await t.p.locator('.lijst').count(), 0); await t.p.getByRole('button', { name: 'Back-up terugzetten' }).waitFor();
-  await tik('Zelf opbouwen'); await naam('Boven'); await kop('Boven'); await tekst('nog leeg');
+  await tik(/^Programma maken/); await naam('Boven'); await kop('Boven'); await tekst('nog leeg');
   await tik('Oefening toevoegen'); await kop('Nieuwe oefening'); await t.p.fill('#naam', 'Bankdrukken'); await tik('Bewaren'); await kop('Boven'); assert.deepEqual(await rijen(), ['Bankdrukken']);
   await tik('Oefening toevoegen'); await kop('Kies een oefening'); await t.p.fill('#zoek', 'Lat'); await tekst('Niets gevonden'); await tik('Nieuwe oefening maken'); assert.equal(await t.p.inputValue('#naam'), 'Lat'); await tik('Bewaren'); await kop('Boven');
   await tik(/Bankdrukken/); await t.p.fill('#startgewicht', '40'); await t.p.fill('#sets', '1'); await tik('Bewaren'); await tekst('1 × 8–12, stap 2,5 kg, rust 90 s');
-  await tik('Nu trainen'); await kop('Boven'); await t.p.getByRole('button', { name: /Bankdrukken.*40 kg/ }).waitFor(); await t.p.getByRole('button', { name: /Lat.*kies gewicht/ }).waitFor();
-  await terug('Boven'); await tekst('Niet gepland'); await terug('Schema'); await terug('Kies een sessie'); await tik(/Boven.*Start/); await kop('Boven'); await tekst('Losse sessie');
+  await doeLos(/^Boven/); await kop('Boven'); await t.p.getByRole('button', { name: /Bankdrukken.*40 kg/ }).waitFor(); await t.p.getByRole('button', { name: /Lat.*kies gewicht/ }).waitFor();
+  await terug('Kies een sessie'); await tik(/Boven.*Kies/); await kop('Boven'); await tekst('Losse sessie');
   await tik(/Bankdrukken/); await set(); await kop('Kies een oefening'); await tik('Training nu afronden'); await tik('Ja, afronden'); await kop('Boven zit erop'); await tekst('Losse sessie'); await tik('Sluiten'); await kop('Kies een sessie');
   const [w] = await opgeslagen(); assert.deepEqual([w.plek, w.week, w.programma, w.naam], [null, null, null, 'Boven']);
   await tik('Geschiedenis'); await kop('Geschiedenis'); await tekst('Losse sessie'); await tik('Voortgang'); await kop('Voortgang'); assert.equal(await t.p.textContent('#hoogste'), '40 kg');
 });
 test('UC1: halverwege stoppen toont de volgende stap', async () => {
-  await leeg(); await tik('Zelf opbouwen'); await naam('Armen'); await kop('Armen'); await t.p.close(); await nieuw(); await kop('Bijna klaar'); await tekst('Armen heeft nog geen oefeningen'); await tik('Oefeningen toevoegen'); await kop('Armen'); await terug('Schema'); await terug('Bijna klaar');
+  await leeg(); await tik(/^Programma maken/); await naam('Armen'); await kop('Armen'); await t.p.close(); await nieuw(); await kop('Bijna klaar'); await tekst('Armen heeft nog geen oefeningen'); await tik('Schema'); await tik(/Armen/); await kop('Armen'); await terug('Programma aanpassen'); await terug('Bijna klaar');
 });
 test('A3, A4: ongeldige naam en reps worden geweigerd', async () => {
   await begin(); await tik('Schema'); await tik('Nieuwe oefening'); await t.p.fill('#naam', 'squat '); await tik('Bewaren'); await tekst('Die naam bestaat al'); await t.p.fill('#naam', ''); await tik('Bewaren'); await tekst('Vul een naam in');
-  await terug('Schema'); await tik('Nieuwe sessie'); await naam(' BOVEN'); await tekst('Die naam bestaat al'); await venster('Terug');
+  await terug('Programma aanpassen'); await tik('Nieuwe sessie'); await naam(' BOVEN'); await tekst('Die naam bestaat al'); await venster('Terug');
   await tik(/^Boven/); await kop('Boven'); await tik(/Lat/); await kop('Lat'); await t.p.fill('#min', '12'); await t.p.fill('#max', '8'); await tik('Bewaren'); await tekst('mag niet hoger zijn'); assert.equal(await t.p.getAttribute('#min', 'aria-invalid'), 'true');
   await t.p.fill('#min', '6'); await tik('Bewaren'); await tekst('2 × 6–8');
 });
@@ -46,11 +46,11 @@ test('A5: een oefening kan maar één keer in een sessie', async () => {
   await tik(/Squat/); await kop('Boven'); assert.deepEqual(await rijen(), ['Lat Pulldown', 'Shoulder Press', 'Squat']);
 });
 test('A8: een sessie zonder oefeningen is niet te starten', async () => {
-  await begin({ sessies: [...basis().sessies, { id: 'cardio', naam: 'Cardio', oefeningen: [] }] }); assert.ok(await t.p.getByRole('button', { name: /Cardio.*nog geen oefeningen/ }).isDisabled());
+  await begin({ sessies: [...basis().sessies, { id: 'cardio', naam: 'Cardio', oefeningen: [] }] }); await kop('Kies een sessie'); assert.ok(await t.p.getByRole('button', { name: /Cardio.*nog geen oefeningen/ }).isDisabled());
 });
 test('A9, D8: superset maken, doen en weer losmaken', async () => {
   await begin(); await tik('Schema'); await tik(/^Boven/); await tik(/Lat/); await kop('Lat'); await tekst('Superset: meteen verder met Shoulder Press'); await tik('Superset'); await tekst('Superset met Shoulder Press'); assert.equal(await t.p.locator('#rustSec').count(), 0);
-  await t.p.goBack(); await tekst('Superset: meteen na elkaar'); await tik('Nu trainen'); await tik(/Lat/); await set(); await kop('Shoulder Press'); assert.equal(await t.p.locator('.rust').count(), 0); await set(); await kop('Lat Pulldown'); await t.p.locator('.rust').waitFor(); await tekst('Set 2 van 2'); await set(); await kop('Shoulder Press'); assert.equal(await t.p.locator('.rust').count(), 0); await set(); await kop('Alles gedaan');
+  await t.p.goBack(); await tekst('Superset: meteen na elkaar'); await doeLos(/^Boven/); await tik(/Lat/); await set(); await kop('Shoulder Press'); assert.equal(await t.p.locator('.rust').count(), 0); await set(); await kop('Lat Pulldown'); await t.p.locator('.rust').waitFor(); await tekst('Set 2 van 2'); await set(); await kop('Shoulder Press'); assert.equal(await t.p.locator('.rust').count(), 0); await set(); await kop('Alles gedaan');
   await tik('Training afronden'); await tik('Sluiten'); await tik('Schema'); await tik(/^Boven/); await tik(/Lat/); await tik('Uit deze sessie halen'); await kop('Boven'); assert.equal(await t.p.locator('.superset').count(), 0); await ongedaan(); await t.p.locator('.superset').waitFor();
 });
 test('A10: niet bewaard formulier, ook met de terugknop van Android', async () => {
@@ -58,19 +58,19 @@ test('A10: niet bewaard formulier, ook met de terugknop van Android', async () =
   await tik('Terug'); await kop('Boven'); await tik(/Lat/); await kop('Lat'); // zonder wijziging geen vraag
   await t.p.fill('#sets', '4'); await t.p.goBack(); await tekst('Wijzigingen bewaren?'); await venster('Verder invullen'); assert.equal(await t.p.inputValue('#sets'), '4'); await kop('Lat');
   await t.p.goBack(); await venster('Niet bewaren'); await kop('Boven'); await tekst('2 × 8–12'); await tik(/Lat/); await t.p.fill('#sets', '4'); await tik('Terug'); await venster('Bewaren'); await kop('Boven'); await tekst('4 × 8–12');
-  await tik(/Lat/); await kop('Lat'); await t.p.fill('#sets', '99'); await tik('Terug'); await venster('Bewaren'); await tekst('Vul 1 tot 10 sets in'); await kop('Lat'); await t.p.goBack(); await venster('Niet bewaren'); await kop('Boven'); await terug('Schema'); await terug('Kies een sessie');
+  await tik(/Lat/); await kop('Lat'); await t.p.fill('#sets', '99'); await tik('Terug'); await venster('Bewaren'); await tekst('Vul 1 tot 10 sets in'); await kop('Lat'); await t.p.goBack(); await venster('Niet bewaren'); await kop('Boven'); await terug('Programma aanpassen'); await terug('Kies een sessie');
 });
 test('A10, E36: terug sluit eerst een open venster en laat het scherm staan', async () => {
   await begin(); await tik('Schema'); await tik(/^Boven/); await kop('Boven'); const dicht = () => t.p.locator('dialog').waitFor({ state: 'detached' });
-  await tik('Naam wijzigen'); await t.p.locator('dialog').waitFor(); await t.p.goBack(); await dicht(); await kop('Boven'); await tik('Nu trainen'); await tik(/Lat/); await kop('Lat'); await tik('Wijzig'); await t.p.locator('dialog textarea').fill('x'); await t.p.goBack(); await dicht(); await kop('Lat'); await tekst('Nog geen notitie');
+  await tik('Naam wijzigen'); await t.p.locator('dialog').waitFor(); await t.p.goBack(); await dicht(); await kop('Boven'); await doeLos(/^Boven/); await tik(/Lat/); await kop('Lat'); await tik('Wijzig'); await t.p.locator('dialog textarea').fill('x'); await t.p.goBack(); await dicht(); await kop('Lat'); await tekst('Nog geen notitie');
   await tik('Wijzig'); await t.p.locator('dialog textarea').fill('stand 4'); await venster('Bewaren'); await tekst('Notitie: stand 4'); await terug('Kies een oefening');
 });
-test('terugknop: na starten via Schema gaat één keer terug naar de lijst, en na afronden naar Vandaag', async () => {
-  await begin(); await tik('Schema'); await tik(/^Boven/); await tik('Nu trainen'); await tekst('Tik op de oefening waarmee'); await tik(/Lat/); await kop('Lat'); await t.p.waitForTimeout(100); assert.equal(await t.p.evaluate(() => history.state.diep), 1); await terug('Kies een oefening');
-  await tik(/Lat/); await set(50, 9); await tekst('Set 2 van 2'); await terug('Kies een oefening'); await tik('Training nu'); await tik('Ja, afronden'); await kop('zit erop'); await terug('Kies een sessie'); await tik('Schema'); await tik(/^Boven/); await kop('Boven'); await terug('Schema'); await terug('Kies een sessie');
+test('terugknop: na starten gaat één keer terug naar de lijst, en na afronden naar de startpagina', async () => {
+  await begin(); await doeLos(/^Boven/); await tekst('Tik op de oefening waarmee'); await tik(/Lat/); await kop('Lat'); await t.p.waitForTimeout(100); assert.equal(await t.p.evaluate(() => history.state.diep), 1); await terug('Kies een oefening');
+  await tik(/Lat/); await set(50, 9); await tekst('Set 2 van 2'); await terug('Kies een oefening'); await tik('Training nu'); await tik('Ja, afronden'); await kop('zit erop'); await terug('Kies een sessie'); await tik('Schema'); await tik(/^Boven/); await kop('Boven'); await terug('Programma aanpassen'); await terug('Kies een sessie');
 });
 test('B7, E30: een losse sessie verandert de teller niet, wel het voorstel', async () => {
-  await begin({ programma: programma(['boven', 'benen'], ['boven']) }); await kop('Boven'); await tekst('0 van 3 sessies gedaan'); await tik('Andere sessie'); await tik('Losse sessie'); await tik(/Benen/); await kop('Benen');
-  await tik(/Squat/); await set(40, 12); await tekst('Set 2 van 2'); await set(40, 12); await kop('Alles gedaan'); await tik('Training afronden'); await tik('Sluiten'); await kop('Boven'); await tekst('0 van 3 sessies gedaan'); await tekst('Week 1, sessie 1 van 2');
+  await begin({ programma: programma(['boven', 'benen'], ['boven']) }); await stand('0 van 3 sessies gedaan'); await tik('Andere sessie'); await tik('Losse sessie'); await tik(/Benen/); await kop('Benen');
+  await tik(/Squat/); await set(40, 12); await tekst('Set 2 van 2'); await set(40, 12); await kop('Alles gedaan'); await tik('Training afronden'); await tik('Sluiten'); await stand('0 van 3 sessies gedaan'); await kop('Boven'); await tekst('Week 1, sessie 1 van 2');
   await tik('Andere sessie'); await t.p.getByRole('group', { name: 'Week 1' }).getByRole('button', { name: /Benen/ }).click(); await tik('Deze sessie doen'); await t.p.getByRole('button', { name: /Squat.*45 kg.*\+5/ }).waitFor();
 });

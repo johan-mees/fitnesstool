@@ -122,11 +122,10 @@ export async function openOpslag(naam = DATABASE) {
       lees: (id) => lees('workouts', (s) => s.get(id)),
       bezig: async () => (await lees('workouts', (s) => s.getAll())).find((w) => w.status === 'bezig') ?? null,
       /** Er kan hoogstens één workout bezig zijn. Trainen wist wat ongedaan gemaakt kan worden: verder terug zou de workout beschadigen. */
-      bewaar: (w, oefening) => schrijf(['workouts', 'oefeningen', 'ongedaan'], async (t) => {
+      bewaar: (w) => schrijf(['workouts', 'ongedaan'], async (t) => {
         const s = t('workouts');
         if (w.status === 'bezig' && (await belofte(s.getAll())).some((x) => x.status === 'bezig' && x.id !== w.id)) throw new Error('Er is al een workout bezig');
         await belofte(s.put(w));
-        if (oefening) t('oefeningen').put(oefening); // gemaakt tijdens de workout
         t('ongedaan').clear();
       }),
       verwijder: (id) => schrijf('workouts', (t) => belofte(t('workouts').delete(id))),

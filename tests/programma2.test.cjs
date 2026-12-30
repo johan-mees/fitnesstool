@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const t = require('./hulp.cjs');
 t.zonderInternet = true; // G6: alles hieronder zonder server
-const { leeg, inhoud, nieuw, kop, tik, set, opgeslagen, zet, oud } = t;
+const { naarStart, stand, doeLos, leeg, inhoud, nieuw, kop, tik, set, opgeslagen, zet, oud } = t;
 const terug = async (k) => { await t.p.goBack(); await kop(k); };
 const tekst = (x) => t.p.getByText(x).first().waitFor();
 const venster = (x) => t.p.locator('dialog').getByText(x, { exact: true }).click();
@@ -30,14 +30,14 @@ test('X4, UC6: een geplande sessie overal vervangen of weghalen, en dan verwijde
   const weg = async () => { await tik('Sessie verwijderen'); await tekst('Boven kan nog niet weg'); await tekst('in week 2 en 3'); };
   await tik('Schema'); await tik(/^Boven/); await kop('Boven'); await weg(); await venster('Vervangen door een andere sessie'); await tekst('In plaats van Boven'); await terug('Boven'); await weg(); await venster('Vervangen door een andere sessie'); await tik(/Benen/); await kop('Boven'); await tekst('Boven vervangen door Benen in week 2 en 3'); assert.deepEqual(await weken(), ['boven benen', 'benen', 'benen benen']);
   await ongedaan(); assert.deepEqual(await inhoud(), was); await weg(); await venster('Overal weghalen'); await tekst('Niet gepland'); assert.deepEqual(await weken(), ['boven benen', '', 'benen']);
-  await tik('Sessie verwijderen'); await venster('Ja, verwijderen'); await kop('Schema'); await tik(/Sterker/); await tekst('Boven, Benen'); await tekst('nog geen sessies'); await terug('Schema'); await tik('Vandaag'); await tik('Andere sessie'); assert.ok(await t.p.getByRole('button', { name: /Boven.*niet meer te doen/ }).isDisabled());
+  await tik('Sessie verwijderen'); await venster('Ja, verwijderen'); await kop('Programma aanpassen'); await tik(/Sterker/); await tekst('Boven, Benen'); await tekst('nog geen sessies'); await terug('Programma aanpassen'); await tik('Vandaag'); await tik('Andere sessie'); assert.ok(await t.p.getByRole('button', { name: /Boven.*niet meer te doen/ }).isDisabled());
 });
 test('X9: een workout verwijderen opent de sessie weer, of haalt ze weg als ze niet meer bestaat', async () => {
   const p = programma(['boven', 'benen']); p.weken[0].plekken[0].overgeslagen = true;
-  await begin({ programma: p, workouts: [doe('1.1', 'boven', 'lat', '01', 1, 1), doe('1.2', 'benen', 'squat', '02', 1, 2)] }); await kop('Programma klaar'); await tik('Later kiezen'); await kop('Kies een sessie');
+  await begin({ programma: p, workouts: [doe('1.1', 'boven', 'lat', '01', 1, 1), doe('1.2', 'benen', 'squat', '02', 1, 2)] }); await kop('Programma klaar'); await tik('Later kiezen'); await kop('Losse sessie');
   const wis = async (x) => { await tik('Geschiedenis'); await tik(x); await tik('Verwijder'); };
-  await wis(/Boven/); await tekst('weer open in je programma'); await venster('Ja, verwijderen'); await kop('Geschiedenis'); assert.deepEqual(await weken(), ['boven benen']); await terug('Boven'); await tekst('1 van 2 sessies gedaan');
-  await tik('Schema'); await tik(/^Benen/); await tik('Sessie verwijderen'); await venster('Ja, verwijderen'); await kop('Schema'); const was = await inhoud(); await wis(/Benen/); await tekst('verdwijnt ook uit week 1'); await venster('Ja, verwijderen'); await kop('Geschiedenis'); assert.deepEqual(await weken(), ['boven']); await ongedaan(); assert.deepEqual(await inhoud(), was);
+  await wis(/Boven/); await tekst('weer open in je programma'); await venster('Ja, verwijderen'); await kop('Geschiedenis'); assert.deepEqual(await weken(), ['boven benen']); await terug('Boven'); await stand('1 van 2 sessies gedaan');
+  await tik('Schema'); await tik(/^Benen/); await tik('Sessie verwijderen'); await venster('Ja, verwijderen'); await kop('Programma aanpassen'); const was = await inhoud(); await wis(/Benen/); await tekst('verdwijnt ook uit week 1'); await venster('Ja, verwijderen'); await kop('Geschiedenis'); assert.deepEqual(await weken(), ['boven']); await ongedaan(); assert.deepEqual(await inhoud(), was);
 });
 test('X7, X8, X11, O1, UC10: een week of gedane sessie weghalen en terughalen', async () => {
   await begin({ programma: programma(['boven'], ['boven', 'benen'], ['benen'], ['boven', 'boven']), workouts: [doe('2.1', 'boven', 'lat', '01', 2, 1), doe('2.2', 'benen', 'squat', '02', 2, 2)] }); const was = await inhoud();
@@ -48,13 +48,13 @@ test('X7, X8, X11, O1, UC10: een week of gedane sessie weghalen en terughalen', 
 });
 test('X12, X13, O2: een programma verwijderen laat de rest staan, en is terug te halen', async () => {
   await begin({ programma: programma(['boven', 'benen'], ['boven']), workouts: [doe('1.2', 'benen', 'squat', '01', 1, 2)] }); const was = await inhoud(); await open();
-  await tik('Programma verwijderen'); await tekst('De 2 weken en de teller verdwijnen. Je workout, je oefeningen en je sessies blijven.'); await venster('Ja, verwijderen'); await kop('Schema'); assert.deepEqual(await inhoud(), { ...was, programma: null });
-  await ongedaan(); assert.deepEqual(await inhoud(), was); await tekst('1 van 3 gedaan'); await open(); await tik('Programma verwijderen'); await venster('Ja, verwijderen'); await kop('Schema');
-  await tik(/^Boven/); await tik('Sessie verwijderen'); await venster('Ja, verwijderen'); await kop('Schema'); await tik('Vandaag'); await kop('Kies een sessie'); await t.p.getByRole('button', { name: 'Programma maken' }).waitFor(); await tik('Voortgang'); await kop('Voortgang');
+  await tik('Programma verwijderen'); await tekst('De 2 weken en de teller verdwijnen. Je workout, je oefeningen en je sessies blijven.'); await venster('Ja, verwijderen'); await kop('Programma aanpassen'); assert.deepEqual(await inhoud(), { ...was, programma: null });
+  await ongedaan(); assert.deepEqual(await inhoud(), was); await tekst('1 van 3 gedaan'); await open(); await tik('Programma verwijderen'); await venster('Ja, verwijderen'); await kop('Programma aanpassen');
+  await tik(/^Boven/); await tik('Sessie verwijderen'); await venster('Ja, verwijderen'); await kop('Programma aanpassen'); await tik('Vandaag'); await kop('Kies een sessie'); await stand('Nog geen programma'); await tik('Voortgang'); await kop('Voortgang');
 });
-test('X14: zonder weken of sessies zegt Vandaag wat er moet gebeuren', async () => {
-  await begin({ programma: programma(['boven']) }); await open(1); await tik('Week verwijderen'); await venster('Ja, verwijderen'); await tekst('Je programma is nog leeg'); await terug('Schema'); await terug('Kies een sessie'); await tekst('Je programma heeft nog geen weken'); await tik('Week toevoegen'); await kop('Week 1'); await terug('Sterker'); await terug('Schema'); await terug('Kies een sessie');
-  await tekst('Je programma heeft nog geen sessies'); await tik('Sessie toevoegen'); await kop('Week 1'); await tik('Sessie toevoegen'); await tik(/Benen/); await kop('Week 1'); await terug('Sterker'); await tik('Naam wijzigen'); await naam('Rustig'); await kop('Rustig'); await terug('Schema'); await terug('Benen');
+test('X14: zonder weken of sessies zegt de startpagina wat er moet gebeuren', async () => {
+  await begin({ programma: programma(['boven']) }); await open(1); await tik('Week verwijderen'); await venster('Ja, verwijderen'); await tekst('Je programma is nog leeg'); await terug('Programma aanpassen'); await stand('Nog geen sessies gepland'); await tekst('Je programma heeft nog geen weken'); await open(); await tik('Week toevoegen'); await kop('Week 1'); await terug('Sterker'); await terug('Programma aanpassen'); await naarStart();
+  await tekst('Je programma heeft nog geen sessies'); await open(1); await tik('Sessie toevoegen'); await tik(/Benen/); await kop('Week 1'); await terug('Sterker'); await tik('Naam wijzigen'); await naam('Rustig'); await kop('Rustig'); await terug('Programma aanpassen'); await terug('Benen');
 });
 test('E28: hoogstens 52 weken en 14 sessies per week', async () => {
   await begin({ programma: programma(Array(14).fill('boven'), ...Array(50).fill(['benen'])) }); await open(1); await tik('Sessie toevoegen'); await tik(/Benen/); await tekst('Een week heeft hoogstens 14 sessies'); await venster('Sluiten'); await terug('Week 1');

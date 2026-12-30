@@ -22,6 +22,6 @@ export function sessies(app) {
     h('div.onder', {},
       h('button.knop.hoofd', { type: 'button', disabled: !nu || nu.overgeslagen, onclick: () => app.doePlek(nu) }, 'Deze sessie doen'),
       h('div.twee', {}, h('button.knop', { type: 'button', disabled: !nu || nu.gedaan || nu.overgeslagen, onclick: () => app.slaOver(nu) }, 'Overslaan'),
-        h('button.knop', { type: 'button', onclick: () => app.toon('los') }, 'Losse sessie'))),
+        h('button.knop', { type: 'button', onclick: () => app.openLos('sessies') }, 'Losse sessie'))),
   ];
 }

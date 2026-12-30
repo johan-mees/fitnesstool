@@ -10,7 +10,7 @@ export function einde(app) {
     return h('li', {}, h('span', {}, app.oefeningNaam(x)), h(x.naar > x.van ? 'b.goed' : 'b', {}, x.naar === x.van ? `${getal(x.van)} ${na}` : `${getal(x.van)} → ${getal(x.naar)} ${na}`));
   });
   return [
-    h('header.feest', {}, h('h1', { tabindex: -1 }, 'Programma klaar'), h('p', {}, p.naam)),
+    h('header.feest', {}, h('div.rij', {}, h('p', {}, p.naam), h('button.link', { type: 'button', onclick: app.terug }, 'Terug')), h('h1', { tabindex: -1 }, 'Programma klaar')),
     h('main', {},
       h('div.cijfers', {}, cijfer(p.weken.length, p.weken.length === 1 ? 'week' : 'weken'), cijfer(v.gedaan, 'gedaan'), cijfer(v.overgeslagen, 'overgeslagen')),
       vooruitgang.length > 0 && h('h2', {}, 'Je vooruitgang'), vooruitgang.length > 0 && h('ul.regels', {}, vooruitgang),

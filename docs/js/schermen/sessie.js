@@ -14,7 +14,7 @@ export function sessie(app) {
   };
   const plan = app.plan(s.id);
   return [
-    h('header', {}, h('div.rij', {}, h('p.stil', {}, 'Sessie'), h('button.link', { type: 'button', onclick: app.terug }, 'Terug')),
+    h('header', {}, h('div.rij', {}, h('p.stil', {}, 'Programma aanpassen'), h('button.link', { type: 'button', onclick: app.terug }, 'Terug')),
       h('h1', { tabindex: -1 }, s.naam),
       h('p.stil', {}, open.length ? `Nog ${open.length} keer gepland, in ${wekenTekst(open.map((p) => p.week))}` : 'Niet gepland')),
     h('main', {},
@@ -22,7 +22,6 @@ export function sessie(app) {
       vol ? oefeningLijst(plan, (x) => rij(x, plan.indexOf(x), plan)) : h('p', {}, 'Deze sessie is nog leeg. Voeg de oefeningen toe die je wilt doen.'),
       vol && h('p.stil', {}, 'Tik op een oefening om sets, reps, gewicht, rust of plaats te wijzigen.'),
       h('div.stapel.ruim', {},
-        vol && h('button.knop', { type: 'button', onclick: () => app.bereidVoor(s.id, 'sessie') }, 'Nu trainen'),
         h('div.rij', {}, h('button.knop', { type: 'button', onclick: app.hernoemSessie }, 'Naam wijzigen'), h('button.knop', { type: 'button', onclick: app.kopieerSessie }, 'Kopiëren')),
         h('button.knop.weg', { type: 'button', onclick: app.verwijderSessie }, 'Sessie verwijderen'))),
     h('div.onder', {}, h('button.knop.hoofd', { type: 'button', onclick: app.kiesOefening }, 'Oefening toevoegen'),
@@ -32,8 +31,8 @@ export function sessie(app) {
 }
 
 /** Lijst van oefeningen met een zoekveld. Wat er `al` in zit, is niet te kiezen (A5). */
-export function zoekLijst(app, al, doe, onder) {
-  const lijst = h('ul.lijst'), leeg = h('p.stil', { hidden: true }, 'Niets gevonden. Maak ze hieronder.');
+export function zoekLijst(app, al, doe, onder, geen = 'Niets gevonden. Maak ze hieronder.') {
+  const lijst = h('ul.lijst'), leeg = h('p.stil', { hidden: true }, geen);
   const vul = (zoek = '') => {
     const l = app.keuzeOefeningen().filter((o) => o.naam.toLowerCase().includes(zoek.trim().toLowerCase()));
     lijst.replaceChildren(...[...l.filter((o) => !al(o)), ...l.filter(al)].map((o) => {

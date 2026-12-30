@@ -100,12 +100,10 @@ Doel: het vaste schema wordt een gewoon programma in de database. Aan de buitenk
 - [x] **T42. Handleiding bijwerken**
 ## Fase 14: trainen en aanpassen scheiden
 
-Begint na goedkeuring van de mockups in deel 10 van de eisen.
-
-- [ ] **T44. Startpagina** (E40; S1, S5, S7–S11)
-- [ ] **T45. Trainen beperken** (E41; S3, S4)
-- [ ] **T46. Programma aanpassen** (E42; S2, S4, S6)
-- [ ] **T47. Bestaande tests, handleiding en updatecontrole bijwerken**
+- [x] **T44. Startpagina** (E40; S1, S5, S7–S11)
+- [x] **T45. Trainen beperken, en een training hervatten** (E41, E43; S3, S4, S12–S15)
+- [x] **T46. Programma aanpassen** (E42; S2, S4, S6)
+- [x] **T47. Bestaande tests, handleiding en updatecontrole bijwerken**
 
 ## Fase 15: overzetten
 

@@ -310,7 +310,7 @@ Elk scenario wordt een automatische test. *Voorbeeldgegevens:* sessie **Boven** 
 
 | Nr. | Gegeven | Als ik… | Dan… |
 |---|---|---|---|
-| A1 | Lege app | open | zie ik *Zelf opbouwen* en *Back-up terugzetten*, en geen enkele oefening |
+| A1 | Lege app | open | zie ik *Programma maken* en *Back-up terugzetten*, en geen enkele oefening |
 | A2 | Nog geen oefeningen | een sessie maak en een oefening toevoeg | maak ik de oefening ter plaatse en staat ze daarna in de sessie |
 | A3 | Oefening "Squat" bestaat | "squat " maak | weigert de app: die naam bestaat al |
 | A4 | Reps van 12 tot 8 ingevuld | bewaar | weigert de app en wijst het veld aan |
@@ -334,7 +334,7 @@ Elk scenario wordt een automatische test. *Voorbeeldgegevens:* sessie **Boven** 
 | B6 | Een overgeslagen sessie | dat ongedaan maak | wordt ze weer voorgesteld |
 | B7 | Een lopend programma | Benen los start en afrond | verandert de teller niet, en telt Squat mee in voorstel en grafiek |
 | B8 | Workout bezig | een oefening zonder sets wissel | is de sessie de volgende keer ongewijzigd |
-| B9 | Workout bezig, één set gedaan | die oefening wil wisselen | kan dat niet; een oefening toevoegen wel |
+| B9 | Workout bezig, één set gedaan | die oefening wil wisselen | kan dat niet; een bestaande oefening toevoegen wel |
 | B10 | Workout bezig | het programma wil wijzigen | kan dat niet tot de workout klaar is |
 
 ### C. Gewicht
@@ -386,7 +386,7 @@ Elk scenario wordt een automatische test. *Voorbeeldgegevens:* sessie **Boven** 
 | X11 | Een gedane geplande sessie | ze uit de week haal | blijft de workout in Geschiedenis |
 | X12 | Een programma met 11 gedane sessies | het programma verwijder | blijven 11 workouts, alle oefeningen en alle sessies |
 | X13 | Programma verwijderd | Boven verwijder | lukt dat, want ze staat in geen week meer |
-| X14 | De enige week | ze verwijder | is het programma leeg en vraagt Vandaag om een week toe te voegen |
+| X14 | De enige week | ze verwijder | is het programma leeg en zegt de startpagina dat er nog geen weken zijn |
 | X15 | Een oefening die alleen in Boven zit | eerst Boven en dan de oefening verwijder | lukt dat |
 
 ### O. Ongedaan maken
@@ -408,7 +408,7 @@ Elk scenario wordt een automatische test. *Voorbeeldgegevens:* sessie **Boven** 
 
 | Nr. | Gegeven | Als ik… | Dan… |
 |---|---|---|---|
-| F1 | Eén open sessie over | ze afrond | zie ik de samenvatting en daarna het overzicht van het programma |
+| F1 | Eén open sessie over | ze afrond | zie ik de samenvatting en daarna op de startpagina dat het programma klaar is, met de weg naar het overzicht |
 | F2 | Eén open sessie over | ze oversla | is het programma ook afgelopen |
 | F3 | Afgelopen, laatste voorstel Lat Pulldown 70 kg | **Herhalen** kies | staat alles open, de teller op 0 en het voorstel op 70 kg |
 | F4 | Afgelopen | **Aanpassen en herhalen** kies | kan ik eerst weken wijzigen; de vorige ronde blijft in Geschiedenis |
@@ -483,7 +483,7 @@ Het menu onderaan wordt **Vandaag, Schema, Geschiedenis, Voortgang**. Instelling
 
 ## 10. Trainen en aanpassen gescheiden
 
-Status: **keuzes beslist** op 30 december 2026, mockups wachten op goedkeuring. Dit deel gaat voor op de delen hierboven.
+Status: **goedgekeurd** op 30 december 2026. Dit deel gaat voor op de delen hierboven.
 
 Trainen en samenstellen lopen te veel in elkaar over. De app krijgt daarom een startpagina waar je eerst kiest wat je wilt doen.
 
@@ -500,6 +500,11 @@ Trainen en samenstellen lopen te veel in elkaar over. De app krijgt daarom een s
 **E42. Aanpassen kan alleen bij Programma aanpassen.**
 - Daar maak, wijzig en verwijder ik oefeningen, sessies, weken en programma's. Een training starten of een sessie overslaan kan daar niet.
 - Alle schermen hebben er een eigen kleur bovenaan.
+
+**E43. Ik kan een afgeronde training hervatten.**
+- Dat kan vanuit de samenvatting en vanuit Geschiedenis, alleen met mijn laatste training en op dezelfde dag.
+- Het blijft dezelfde training: de sets blijven staan en de duur loopt door vanaf het begin.
+- Net als bij het starten van een training kun je daarna niet verder terug met *Ongedaan maken*.
 
 | Trainen | Programma aanpassen |
 |---|---|
@@ -524,12 +529,16 @@ Trainen en samenstellen lopen te veel in elkaar over. De app krijgt daarom een s
 | S9 | Programma afgelopen | de app open | kan ik kiezen hoe ik verderga, een losse sessie doen of het programma aanpassen |
 | S10 | Workout afgerond | de samenvatting sluit | sta ik op de startpagina, met de volgende sessie bij Start training |
 | S11 | Om het even welk scherm | **Terug** blijf kiezen | kom ik op de startpagina |
+| S12 | Een training die ik net afgerond heb | **Training hervatten** kies | sta ik weer in dezelfde training, met al mijn sets |
+| S13 | Daarin was een oefening gewisseld of toegevoegd | hervat | staat die er nog |
+| S14 | Een training van een andere dag, of niet mijn laatste | ze open in Geschiedenis | kan ik ze corrigeren, maar niet hervatten |
+| S15 | Een hervatte training | opnieuw afrond | telt ze één keer mee in het programma |
 
 ### Wat verandert er
 
 | Eis | Wordt |
 |---|---|
-| E24 Lege app | Het welkomstscherm is de startpagina van een lege app |
+| E24 Lege app | *Zelf opbouwen* heet nu *Programma maken*. Het welkomstscherm is de startpagina van een lege app |
 | E29 Programma volgen | De eerste open sessie staat op de startpagina bij Start training |
 | E30 Losse sessie | Een losse sessie start je bij het trainen, niet vanuit het samenstellen |
 | E31 Wisselen | Een nieuwe oefening maken tijdens een workout vervalt |
@@ -542,6 +551,7 @@ Trainen en samenstellen lopen te veel in elkaar over. De app krijgt daarom een s
 | V23 | Nieuwe oefening maken tijdens een training? | Nee, alleen kiezen uit bestaande | **Beslist** |
 | V24 | Menu onderaan? | Weg; alles gaat via de startpagina | **Beslist** |
 | V25 | Waar hoort overslaan? | Bij het trainen | **Beslist** |
+| V26 | Een afgeronde training hervatten? | Ja, alleen de laatste en op dezelfde dag | **Beslist** |
 
 ### Mockups
 

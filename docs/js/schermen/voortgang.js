@@ -1,4 +1,4 @@
-import { h, menu, getal, setsTekst, datumTekst } from '../ui.js';
+import { h, getal, setsTekst, datumTekst } from '../ui.js';
 import { programmaVoortgang, oefeningVoortgang, inVolgordeVanTijd } from '../regels.js';
 import { grafiek } from '../grafiek.js';
 
@@ -41,11 +41,10 @@ export function voortgang(app) {
   if (start) toonOefening(start);
 
   return [
-    h('header', {}, h('h1', { tabindex: -1 }, s.totaal ? `${s.gedaan} van ${s.totaal} sessies` : 'Voortgang'),
-      s.totaal > 0 && h('p.stil', {}, `${app.programma.naam}${s.overgeslagen ? `, ${s.overgeslagen} overgeslagen` : ''}`),
+    h('header', {}, h('div.rij', {}, h('p.stil', {}, s.totaal ? app.programma.naam : 'Geen programma'), h('button.link', { type: 'button', onclick: app.terug }, 'Terug')), h('h1', { tabindex: -1 }, s.totaal ? `${s.gedaan} van ${s.totaal} sessies` : 'Voortgang'),
+      s.overgeslagen > 0 && h('p.stil', {}, `${s.overgeslagen} overgeslagen`),
       s.totaal > 0 && schemaDeel(s)),
     h('main', {}, start ? [h('label.veld', {}, 'Oefening', keuze), inhoud]
       : h('p', {}, 'Na je eerste training zie je hier je voortgang per oefening.')),
-    menu(app, 'voortgang'),
   ];
 }

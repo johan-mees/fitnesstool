@@ -27,8 +27,8 @@ test('E11: nieuwste eerst, met alle sets', async () => {
 test('E12, E10: correctie past het voorstel meteen aan en blijft bewaard', async () => {
   await laad([...vast(), oud(2, 1, 'B', {}, '07')]); await t.p.getByRole('button', { name: /Squat.*45 kg.*gelijk/ }).waitFor();
   await tik('Geschiedenis'); await tik(/5 december/); await vul(`reps-${SQ}-1`, 12); await vul(`reps-${SQ}-2`, 12); await bewaard();
-  await t.p.goBack(); await kop('Geschiedenis'); await tik('Vandaag'); await t.p.getByRole('button', { name: /Squat.*50 kg.*\+5/ }).waitFor();
-  await t.p.close(); await nieuw(); await t.p.getByRole('button', { name: /Squat.*50 kg.*\+5/ }).waitFor();
+  await t.p.goBack(); await kop('Geschiedenis'); await tik('Vandaag'); await kop('Training A'); await t.p.getByRole('button', { name: /Squat.*50 kg.*\+5/ }).waitFor();
+  await t.p.close(); await nieuw(); await kop('Training A'); await t.p.getByRole('button', { name: /Squat.*50 kg.*\+5/ }).waitFor();
 });
 test('E12: ongeldige invoer wijzigt niets, laatste set blijft', async () => {
   await laad(); await tik('Geschiedenis'); await tik(/3 december/);

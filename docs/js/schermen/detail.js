@@ -10,10 +10,11 @@ export function detail(app) {
   const kop = h('p', {}, datumTekst(w.start, true));
   const meld = (tekst, fout) => { status.textContent = tekst; status.className = fout ? 'fout' : 'goed'; };
   const bewaar = async (wijzig) => {
-    try { await app.bewaarDetail(wijzig); meld(app.isNieuw(app.detail) ? 'Vul bij minstens één set reps in' : 'Bewaard', false); weg.hidden = app.isNieuw(app.detail); }
+    try { await app.bewaarDetail(wijzig); meld(app.isNieuw(app.detail) ? 'Vul bij minstens één set reps in' : 'Bewaard', false); weg.hidden = app.isNieuw(app.detail); hervat.hidden = !app.kanHervatten(app.detail); }
     catch (e) { console.error(e); meld('Bewaren lukt niet. Probeer het opnieuw.', true); }
   };
   const weg = h('button.link', { type: 'button', hidden: app.isNieuw(w), onclick: () => app.verwijder(w) }, 'Verwijder');
+  const hervat = h('button.knop', { type: 'button', hidden: !app.kanHervatten(w), onclick: app.hervat }, 'Training hervatten');
 
   const minuten = w.einde ? Math.round((Date.parse(w.einde) - Date.parse(w.start)) / 60000) : null;
   const velden = datumVelden(w.start, minuten, async () => {
@@ -66,6 +67,6 @@ export function detail(app) {
       h('h1', { tabindex: -1 }, app.sessieNaam(w)),
       h('div.rij', {}, h('p.stil', {}, sessieTekst(w)), kop)),
     h('main', {}, velden.deel, h('p.stil', {}, 'Laat reps leeg bij een set die je niet deed.'), w.oefeningen.map(blok)),
-    h('div.onder', {}, status),
+    h('div.onder', {}, hervat, status),
   ];
 }

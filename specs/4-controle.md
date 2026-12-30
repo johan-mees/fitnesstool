@@ -45,3 +45,11 @@ Extra controles, eenmalig uitgevoerd:
 - Vijf oudere versies, van het vaste schema tot fase 12, zijn met een lopende workout bijgewerkt. Alle gegevens bleven gelijk.
 - 233 willekeurige wijzigingen aan een programma zijn teruggedraaid tot exact het begin.
 - Een script tikte duizenden keren willekeurig op knoppen, met rare invoer, herladen en de terugknop. Dat vond twee fouten, die nu een eigen test hebben: teruggaan terwijl er een venster openstaat, en een terugknop die niets leek te doen na het starten van een workout via Schema.
+
+## Trainen en aanpassen gescheiden (E40–E43)
+
+Uitgevoerd op 30 december 2026, na fase 14, in de testversie. Scenario's S1–S15 staan in `start.test.cjs`, S3 ook in `einde` en S4 ook in `programma`. `dekking.test.js` bewaakt nu alle 98 scenario's.
+
+- Zes oudere versies, van het vaste schema tot fase 13, zijn met een lopende workout bijgewerkt zonder verlies.
+- Willekeurig tikken, ook met Training hervatten, gaf geen fouten in de app.
+- Op de telefoon nog te controleren: of de startpagina in de sportzaal vlot genoeg werkt.

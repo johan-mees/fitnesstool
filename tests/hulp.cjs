@@ -38,8 +38,26 @@ async function nieuw() {
   p.on('console', (m) => m.type() === 'error' && fouten.push(m.text()));
   await p.goto(server.url); await p.waitForSelector('h1');
 }
-const kop = (t) => p.locator('h1', { hasText: t }).waitFor();
-const tik = (t) => p.getByRole('button', { name: t }).first().click();
+// De app opent op de startpagina. Zoekt een test iets dat daar niet staat, dan gaat de hulp eerst verder met trainen.
+// Wat de startpagina zelf doet, staat in start.test.cjs, zonder deze hulp.
+const thuis = () => p.locator('main.thuis');
+async function voorbijStart(doel) {
+  await doel.or(thuis()).first().waitFor();
+  if (await doel.count()) return;
+  await p.waitForTimeout(60);
+  if (await doel.count() || !await thuis().count()) return;
+  for (const naam of [/^Start training/, /^Kies hoe je verdergaat/]) { const k = p.getByRole('button', { name: naam }); if (await k.count()) return k.click(); }
+}
+async function kop(t) { const k = p.locator('h1', { hasText: t }); await voorbijStart(k); await k.first().waitFor(); }
+/** Terug tot de startpagina. Wacht eerst even, zoals een mens, tot de vorige tik verwerkt is. */
+async function naarStart() { await p.waitForTimeout(100); for (let i = 0; i < 8 && !await thuis().count(); i++) { if (!await p.evaluate(() => history.state?.diep)) break; const was = await p.locator('h1').textContent(); await p.goBack(); await p.waitForFunction((w) => document.querySelector('main.thuis') || document.querySelector('h1')?.textContent !== w, was); } await thuis().waitFor(); }
+const MENU = { Vandaag: null, Schema: /^Programma (aanpassen|maken)/, Geschiedenis: /^Geschiedenis/, Voortgang: /^Voortgang/, Instellingen: /^Instellingen/ };
+async function tik(t) {
+  if (t in MENU) { await naarStart(); if (MENU[t]) await p.getByRole('button', { name: MENU[t] }).click(); return; }
+  const k = p.getByRole('button', { name: t }); await voorbijStart(k); await k.first().click();
+}
+/** Controleert de teller op de startpagina. */
+async function stand(t) { await naarStart(); await p.locator('header').getByText(t).waitFor(); }
 const offlineKlaar = () => p.getByText('Klaar voor offline gebruik').waitFor();
 /** Bewaart een set zoals een mens: niet binnen de beveiliging tegen dubbel tikken. */
 async function set(gewicht, reps) {
@@ -60,4 +78,6 @@ Object.defineProperties(t, Object.fromEntries(Object.entries({
 /** Wat er in de database staat, zonder de stappen om terug te gaan. */
 const inhoud = () => p.evaluate(async (u) => { const o = await (await import(u)).openOpslag(); const r = { workouts: await o.workouts.alles(), oefeningen: await o.oefeningen.alles(), sessies: await o.sessies.alles(), programma: await o.programma.lees() }; o.sluit(); return r; }, server.url + 'js/opslag.js');
 const leeg = async () => { await p.close(); await vul(true); await nieuw(); };
-Object.assign(t, { inhoud, leeg, nieuw, kop, tik, offlineKlaar, set, opgeslagen, zet, oud });
+/** Van de startpagina naar een losse sessie. */
+async function doeLos(naam) { await naarStart(); const k = p.getByRole('button', { name: /^Losse sessie/ }); await (await k.count() ? k : p.getByRole('button', { name: /^Start training/ })).click(); await p.getByRole('button', { name: naam }).click(); }
+Object.assign(t, { naarStart, stand, doeLos, inhoud, leeg, nieuw, kop, tik, offlineKlaar, set, opgeslagen, zet, oud });

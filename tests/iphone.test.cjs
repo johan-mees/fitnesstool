@@ -42,13 +42,13 @@ test('E36: invoervelden zijn groot genoeg om niet in te zoomen, en het icoon klo
   const maat = await t.p.evaluate(async () => { const i = new Image(); i.src = document.querySelector('[rel=apple-touch-icon]').href; await i.decode(); return i.naturalWidth; }); assert.equal(maat, 180);
 });
 test('G5, UC12: een back-up van Android klopt op een nieuwe iPhone, en omgekeerd', async () => {
-  await zet([oud(1, 1, 'A', { 'matrix-perfect-squat': [[40, 12], [42.5, 9]] }, '01')]); await t.p.reload(); await kop('Training B'); await tik('Schema'); await tik('Nieuwe oefening'); await t.p.fill('#naam', 'Kabel; "zwaar" ë'); await t.p.fill('#notitie', 'stand 4'); await tik('Bewaren'); await kop('Schema'); await tik('Vandaag');
+  await zet([oud(1, 1, 'A', { 'matrix-perfect-squat': [[40, 12], [42.5, 9]] }, '01')]); await t.p.reload(); await kop('Training B'); await tik('Schema'); await tik('Nieuwe oefening'); await t.p.fill('#naam', 'Kabel; "zwaar" ë'); await t.p.fill('#notitie', 'stand 4'); await tik('Bewaren'); await kop('Programma aanpassen'); await tik('Vandaag');
   const was = await inhoud(), android = t.p;
   const bewaar = async (p) => { await p.getByRole('button', { name: 'Instellingen' }).click(); const [d] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Back-up bewaren' }).click()]); return d.path(); };
   const bestand = await bewaar(android), ctx = await android.context().browser().newContext({ ...devices['iPhone 13'], defaultBrowserType: undefined, locale: 'nl-BE' }); ctx.setDefaultTimeout(5000);
   try {
     const p = await ctx.newPage(); await p.addInitScript(() => { delete Navigator.prototype.vibrate; Object.defineProperty(navigator, 'standalone', { value: true }); });
-    await p.goto(t.server.url); await p.locator('h1', { hasText: 'Welkom' }).waitFor(); await p.setInputFiles('#herstel', bestand); await p.getByRole('button', { name: 'Ja, vervangen' }).click(); await p.getByRole('button', { name: 'Sluiten' }).click(); await p.locator('h1', { hasText: 'Training B' }).waitFor();
+    await p.goto(t.server.url); await p.locator('h1', { hasText: 'Welkom' }).waitFor(); await p.setInputFiles('#herstel', bestand); await p.getByRole('button', { name: 'Ja, vervangen' }).click(); await p.getByRole('button', { name: 'Sluiten' }).click(); await p.getByRole('button', { name: /^Start training/ }).click(); await p.locator('h1', { hasText: 'Training B' }).waitFor();
     t.p = p; assert.deepEqual(await inhoud(), was); await tik(/Hip Abduction/); await kop('Hip'); await set(30, 12); await p.getByText('Set 2 van 2').waitFor(); await tik('Lijst'); await tik('Training nu'); await tik('Ja, afronden'); await kop('zit erop'); await tik('Sluiten'); const later = await inhoud(), terug = await bewaar(p);
     t.p = android; await android.setInputFiles('#herstel', terug); await tik('Ja, vervangen'); await tik('Sluiten'); assert.deepEqual(await inhoud(), later); assert.equal(later.workouts.length, 2);
   } finally { t.p = android; await ctx.close(); }

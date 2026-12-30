@@ -28,7 +28,7 @@ const tabellen = () => t.p.evaluate(() => new Promise((ok) => { const v = indexe
 
 test('G1: workouts, voorstellen, notities en aanpassingen blijven', async () => {
   await oudeDatabase([...vast(), doel(oud(2, 1, 'B', {}, '07'))]); await kop('Training A'); await t.p.getByText('Week 2, sessie 2').waitFor();
-  await t.p.getByRole('button', { name: /Squat.*45 kg totaal.*gelijk/ }).waitFor(); await t.p.getByRole('button', { name: /Lat Pulldown.*45 kg.*start/ }).waitFor(); await t.p.getByText('4 van 46 sessies gedaan').waitFor();
+  await t.p.getByRole('button', { name: /Squat.*45 kg totaal.*gelijk/ }).waitFor(); await t.p.getByRole('button', { name: /Lat Pulldown.*45 kg.*start/ }).waitFor(); await t.stand('4 van 46 sessies gedaan'); await kop('Training A');
   const l = await opgeslagen(); assert.deepEqual(l.map((w) => [w.id, w.start, w.einde]), [...vast(), oud(2, 1, 'B', {}, '07')].map((w) => [w.id, w.start, w.einde])); assert.deepEqual(l[0].oefeningen[0].sets, vast()[0].oefeningen[0].sets);
   const x = await tabellen(); assert.deepEqual([x.versie, x.n], [3, ['instellingen', 'oefeningen', 'ongedaan', 'programma', 'sessies', 'workouts']]);
   await tik(/Squat/); await t.p.getByText('Notitie: stand 4').waitFor(); await t.p.getByText('Vorige keer: 45 kg × 9').waitFor();

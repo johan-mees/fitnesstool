@@ -18,6 +18,7 @@ export function klaar(app) {
       s.records.length > 0 && regels(s.records.map((x) => [app.oefeningNaam(x), `${getal(x.was)} → ${getal(x.nu)} kg`]))),
     h('div.onder', {},
       bewaard ? h('p.goed', { role: 'status' }, 'De back-up is gedeeld of gedownload') : h('button.knop.hoofd', { type: 'button', onclick: app.bewaarBackup }, 'Back-up bewaren'),
+      app.kanHervatten(w) && h('button.knop', { type: 'button', onclick: app.hervat }, 'Training hervatten'),
       h('div.rij', {}, h('button.knop', { type: 'button', onclick: () => app.open(w) }, 'Corrigeren'), h('button.knop', { type: 'button', onclick: app.terug }, 'Sluiten'))),
   ];
 }

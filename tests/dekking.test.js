@@ -5,11 +5,11 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const lees = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
 test('elk scenario heeft een test', () => {
-  const scenarios = [...lees('../specs/5-eisen-samenstellen.md').matchAll(/^\| ([A-GXO]\d+) \| /gm)].map((m) => m[1]);
+  const scenarios = [...lees('../specs/5-eisen-samenstellen.md').matchAll(/^\| ([A-GXOS]\d+) \| /gm)].map((m) => m[1]);
   const titels = readdirSync(new URL('.', import.meta.url)).filter((f) => f.includes('.test.')).flatMap((f) => [...lees(f).matchAll(/^test\('((?:[^'\\]|\\.)*)'/gm)].map((m) => m[1])).join('\n')
     + '\n' + lees('./programma2.test.cjs').match(/t\.zonderInternet = true; \/\/ G6/)?.[0];
-  const gedekt = new Set([...titels.matchAll(/\b([A-GXO]\d+)\b/g)].map((m) => m[1]));
-  for (const [, l, a, b] of titels.matchAll(/\b([A-GXO])(\d+) tot [A-GXO](\d+)\b/g)) for (let i = +a; i <= +b; i++) gedekt.add(l + i);
-  assert.equal(scenarios.length, 83);
+  const gedekt = new Set([...titels.matchAll(/\b([A-GXOS]\d+)\b/g)].map((m) => m[1]));
+  for (const [, l, a, b] of titels.matchAll(/\b([A-GXOS])(\d+) tot [A-GXOS](\d+)\b/g)) for (let i = +a; i <= +b; i++) gedekt.add(l + i);
+  assert.equal(scenarios.length, 98);
   assert.deepEqual(scenarios.filter((s) => !gedekt.has(s)), []);
 });

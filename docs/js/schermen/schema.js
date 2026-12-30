@@ -1,4 +1,4 @@
-import { h, menu, aantal } from '../ui.js';
+import { h, aantal } from '../ui.js';
 import { oefeningRij } from './sessie.js';
 
 const kop = (titel, knop, doe) => h('div.rij.kop', {}, h('h2', {}, titel), h('button.link', { type: 'button', onclick: doe }, knop));
@@ -13,7 +13,7 @@ export function schema(app) {
       h('span.rechts', {}, h('small', {}, n ? `nog ${n} keer gepland` : 'niet gepland'))));
   };
   return [
-    h('header', {}, h('h1', { tabindex: -1 }, 'Schema')),
+    h('header', {}, h('div.rij', {}, h('p.stil', {}, 'Wat je gedaan hebt, verandert niet'), h('button.link', { type: 'button', onclick: app.terug }, 'Klaar')), h('h1', { tabindex: -1 }, 'Programma aanpassen')),
     h('main', {},
       app.programma ? h('h2', {}, 'Programma') : kop('Programma', 'Programma maken', app.maakProgramma),
       app.programma ? h('ul.lijst', {}, h('li', {}, h('button', { type: 'button', onclick: () => app.toon('programma') },
@@ -27,6 +27,5 @@ export function schema(app) {
         const in_ = app.sessiesMet(o.id);
         return oefeningRij(o, () => app.openOefening(o.id), h('small', {}, !in_.length ? 'in geen sessie' : in_.length === 1 ? in_[0].naam : `${in_.length} sessies`));
       })) : h('p.stil', {}, 'Hier komen de oefeningen die je maakt.')),
-    menu(app, 'schema'),
   ];
 }

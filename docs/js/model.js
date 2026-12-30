@@ -82,6 +82,15 @@ export function oefeningenVoor(sessie, oefeningen) {
 }
 /** Wat er van een oefening in de workout bewaard wordt. Latere wijzigingen veranderen dat niet (E34). */
 export const uitvoering = ({ id, naam, sets, min, max, stap, eenheid, voor }, gedaan = []) => ({ id, naam, ...(voor && { voor }), doel: { sets, min, max, stap, eenheid }, sets: gedaan });
+/** Zet een afgeronde workout weer op bezig (E43). Wat gewisseld of toegevoegd was, wordt teruggevonden uit wat bewaard is. */
+export function hervatWorkout(w, sessie) {
+  const plan = new Set((sessie?.oefeningen ?? []).map((x) => x.id)), wissels = {}, extra = [];
+  for (const x of w.oefeningen) {
+    if (plan.has(x.id)) continue;
+    if (x.voor && plan.has(x.voor)) wissels[x.voor] = x.id; else extra.push(x.id);
+  }
+  return { ...w, status: 'bezig', einde: null, actief: null, rust: null, oefeningen: w.oefeningen.filter((x) => x.sets.length), ...(Object.keys(wissels).length && { wissels }), ...(extra.length && { extra }) };
+}
 /**
  * De oefeningen van een lopende workout: `wissels` is { oude id: nieuwe id } en `extra` een lijst id's (E31).
  * Een andere oefening neemt sets, reps, rusttijd en superset over. Zonder `sessie` geldt voor het gewicht de laatste keer, zonder verhoging.

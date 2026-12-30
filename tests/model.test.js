@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nieuwProgramma, voegWeekToe, kopieerWeek, haalWeekWeg, verplaatsWeek, voegPlekToe, verplaatsPlek, haalPlekkenWeg, vervangSessie, zetOvergeslagen, voegOefeningToe, haalOefeningWeg, verplaats, koppel, maakLos, kanKoppelen, wekenTekst, oefeningFout, sessieFout, programmaFout, oefeningenVoor, plekken, EENHEDEN } from '../docs/js/model.js';
+import { hervatWorkout, nieuwProgramma, voegWeekToe, kopieerWeek, haalWeekWeg, verplaatsWeek, voegPlekToe, verplaatsPlek, haalPlekkenWeg, vervangSessie, zetOvergeslagen, voegOefeningToe, haalOefeningWeg, verplaats, koppel, maakLos, kanKoppelen, wekenTekst, oefeningFout, sessieFout, programmaFout, oefeningenVoor, plekken, EENHEDEN } from '../docs/js/model.js';
 const oefs = [{ id: 'lat', naam: 'Lat Pulldown', eenheid: 'kg', perKant: false }, { id: 'press', naam: 'Shoulder Press', eenheid: 'kg/kant', perKant: false }, { id: 'weg', naam: 'Oud', eenheid: 'kg', perKant: false, verwijderd: true }];
 const rij = (x = {}) => ({ id: 'lat', sets: 2, min: 8, max: 12, startgewicht: 50, stap: 5, rustSec: 90, superset: false, ...x });
 const sessie = (oefeningen, x = {}) => ({ id: 's', naam: 'Boven', oefeningen, ...x });
@@ -68,4 +68,11 @@ test('E28: het programma wijzigen laat het origineel heel en houdt elke plek uni
   stap((x) => zetOvergeslagen(x, k(0, 1), true), 'ab-a'); stap((x) => kopieerWeek(x, w(0), 2), 'ab-a aba aba'); stap((x) => vervangSessie(x, [k(1, 0), k(2, 2)], 'c'), 'ab-a cba abc');
   stap((x) => verplaatsPlek(x, k(1, 0), 1), 'ab-a bca abc'); stap((x) => verplaatsPlek(x, k(1, 0), -1), 'ab-a bca abc'); stap((x) => verplaatsWeek(x, w(2), -1), 'ab-a abc bca'); stap((x) => verplaatsWeek(x, w(2), 1), 'ab-a abc bca');
   stap((x) => haalPlekkenWeg(x, [k(0, 1), k(2, 0)]), 'aa abc ca'); stap((x) => haalWeekWeg(x, w(1)), 'aa ca'); stap((x) => kopieerWeek(x, w(1), 1, (s) => s !== 'c'), 'aa ca a'); stap(voegWeekToe, 'aa ca a ');
+});
+test('E43, S13: hervatten vindt wissels en extra oefeningen terug, zonder dubbels als de sessie intussen wijzigde', () => {
+  const w = { id: 'w', status: 'klaar', einde: 'x', oefeningen: [{ id: 'dips', voor: 'lat', sets: [1] }, { id: 'row', sets: [1] }, { id: 'press', sets: [] }] };
+  const r = hervatWorkout(w, sessie([rij(), rij({ id: 'press' })]));
+  assert.deepEqual([r.status, r.einde, r.actief, r.rust, r.wissels, r.extra, r.oefeningen.map((x) => x.id)], ['bezig', null, null, null, { lat: 'dips' }, ['row'], ['dips', 'row']]);
+  const na = hervatWorkout(w, sessie([rij(), rij({ id: 'dips' })])); assert.deepEqual([na.wissels, na.extra], [undefined, ['row', 'press']]);
+  assert.equal(w.status, 'klaar');
 });

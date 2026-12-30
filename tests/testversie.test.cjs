@@ -19,7 +19,7 @@ test('T22: echte app en testversie naast elkaar, ook bij een update en offline',
   await t.p.goto(t.server.url); await kop('Welkom'); await vul(t.p, t.server.url); await t.p.reload(); await offlineKlaar(); await tik(/Lat Pulldown/); await set(51); await t.p.getByText('Set 2 van 2').waitFor();
   assert.equal(await t.p.evaluate(() => document.documentElement.classList.contains('test')), false);
   const echt = t.p, proef = t.p = await t.ctx.newPage();
-  await proef.goto(testUrl); await kop('Welkom'); await vul(proef, testUrl); await proef.reload(); await kop('Training A'); await offlineKlaar(); assert.equal(await proef.title(), 'Fitness TEST');
+  await proef.goto(testUrl); await kop('Welkom'); await vul(proef, testUrl); await proef.reload(); await offlineKlaar(); assert.equal(await proef.title(), 'Fitness TEST');
   assert.equal(await proef.evaluate(() => getComputedStyle(document.body, '::after').content), '"TEST"');
   // Met hetzelfde id ziet Chrome de testversie als de echte app en biedt het geen installatie aan.
   const kenmerk = async (p) => (await (await t.ctx.newCDPSession(p)).send('Page.getAppManifest')).manifest.id;
@@ -29,8 +29,8 @@ test('T22: echte app en testversie naast elkaar, ook bij een update en offline',
   assert.deepEqual([await sets(proef, 'fitnesstool'), await sets(proef, 'fitnessapp')], [[51], [33]]);
   // De testversie wordt bijgewerkt en geactiveerd: de kopie van de echte app blijft.
   await proef.evaluate(() => new Promise((ok) => { const v = indexedDB.open('fitnessapp'); v.onsuccess = () => { const x = v.result.transaction('workouts', 'readwrite'); x.objectStore('workouts').clear(); x.oncomplete = () => { v.result.close(); ok(); }; }; }));
-  const f = path.join(t.map, 'docs/js/schermen/vandaag.js'); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('Andere sessie', 'Nieuwe versie')); maak();
-  await proef.reload(); await proef.getByRole('button', { name: 'Nieuwe versie' }).waitFor();
+  const f = path.join(t.map, 'docs/js/schermen/start.js'); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('grafiek per oefening', 'Nieuwe versie')); maak();
+  await proef.reload(); await proef.getByRole('button', { name: /Nieuwe versie/ }).waitFor();
   assert.deepEqual((await staat(proef)).kopie, ['fitnessapp-test', 'fitnesstool-app']); assert.deepEqual(await sets(proef, 'fitnesstool'), [51]);
   // Zonder internet opent elk adres zijn eigen app.
   const url = t.server.url; await t.server.stop();

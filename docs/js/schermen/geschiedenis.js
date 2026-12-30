@@ -1,4 +1,4 @@
-import { h, menu, datumTekst, sessieTekst, aantal, isoLokaal } from '../ui.js';
+import { h, datumTekst, sessieTekst, aantal, isoLokaal } from '../ui.js';
 
 /** Alle workouts, nieuwste eerst (E11). */
 export function geschiedenis(app) {
@@ -14,12 +14,11 @@ export function geschiedenis(app) {
       h('span.rechts', {}, h('b', {}, aantal(sets, 'set', 'sets')), h('small', {}, w.einde ? `${Math.round((Date.parse(w.einde) - Date.parse(w.start)) / 60000)} min` : 'duur onbekend')))));
   }
   return [
-    h('header', {}, h('h1', { tabindex: -1 }, 'Geschiedenis'), h('p.stil', {}, aantal(l.length, 'training', 'trainingen'))),
+    h('header', {}, h('div.rij', {}, h('p.stil', {}, aantal(l.length, 'training', 'trainingen')), h('button.link', { type: 'button', onclick: app.terug }, 'Terug')), h('h1', { tabindex: -1 }, 'Geschiedenis')),
     h('main', {},
       !l.length && h('p', {}, 'Nog geen trainingen. Na je eerste training vind je ze hier terug.'),
       delen.flatMap((d) => [h('h2', {}, d.week ? `Week ${d.week}` : 'Losse sessie'), d.ul])),
     app.keuzeSessies().some((s) => s.oefeningen.length) && h('div.onder', {}, h('button.knop', { type: 'button', onclick: () => app.toon('toevoegen') }, 'Oude training toevoegen')),
-    menu(app, 'geschiedenis'),
   ];
 }
 
