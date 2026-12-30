@@ -13,3 +13,9 @@ test('elk scenario heeft een test', () => {
   assert.equal(scenarios.length, 98);
   assert.deepEqual(scenarios.filter((s) => !gedekt.has(s)), []);
 });
+test('elk scenario van voortgang (P) heeft een test', () => {
+  const scenarios = [...lees('../specs/7-eisen-voortgang.md').matchAll(/^\| (P\d+) \| /gm)].map((m) => m[1]);
+  const titels = ['./voortgang2.test.cjs', './regels.test.js'].flatMap((f) => [...lees(f).matchAll(/^test\('((?:[^'\\]|\\.)*)'/gm)].map((m) => m[1])).join('\n');
+  assert.equal(scenarios.length, 16);
+  assert.deepEqual(scenarios.filter((s) => !new RegExp(`\\b${s}\\b`).test(titels)), []);
+});

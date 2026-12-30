@@ -23,7 +23,7 @@ test('E20: een update wacht tot de workout afgerond is', async () => {
   await offlineKlaar(); await t.p.reload(); await offlineKlaar();
   await tik(/Lat Pulldown/); await set(); await set(); await kop('Kies een oefening');
   const f = path.join(t.map, 'docs/js/schermen/start.js');
-  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('grafiek per oefening', 'Nieuwe versie'));
+  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('grafieken, records en kalender', 'Nieuwe versie'));
   execFileSync('node', [path.join(t.map, 'tools/versie.cjs')]);
   await t.p.reload();
   const wachtend = () => t.p.evaluate(async () => !!(await navigator.serviceWorker.getRegistration()).waiting);

@@ -53,3 +53,10 @@ Uitgevoerd op 30 december 2026, na fase 14, in de testversie. Scenario's S1–S1
 - Zes oudere versies, van het vaste schema tot fase 13, zijn met een lopende workout bijgewerkt zonder verlies.
 - Willekeurig tikken, ook met Training hervatten, gaf geen fouten in de app.
 - Op de telefoon nog te controleren: of de startpagina in de sportzaal vlot genoeg werkt.
+
+## Voortgang uitgebreid (E44–E47)
+
+Uitgevoerd op 30 december 2026, na fase 15, in de testversie. Scenario's P1–P16 staan in `voortgang2.test.cjs` en `regels.test.js`; `dekking.test.js` bewaakt ze.
+
+- De gegevens zijn niet gewijzigd: alles wordt berekend uit de bewaarde sets.
+- Op de telefoon nog te controleren: of de kalender en de groepen kloppen met echte trainingen, en of alles goed werkt op een iPhone.

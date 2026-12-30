@@ -26,16 +26,19 @@ export function grafiek(punten, titel, kies) {
   const straal = punten.length > 20 ? 4 : 5;
   const kruis = svg('line', { class: 'kruis', y1: BOVEN - 6, y2: H - ONDER });
   const stippen = punten.map((p, i) => svg('circle', { class: 'stip', cx: x(i), cy: y(p.waarde), r: straal }));
-  const weken = [];
+  // De laatste datum staat er altijd; de andere waar er plaats is.
+  const datum = (p) => new Date(p.start).toLocaleDateString('nl-BE', { day: 'numeric', month: 'short' }), slot = datum(punten.at(-1));
+  const data = [svg('text', { x: B, y: H - 8, 'text-anchor': 'end' }, slot)];
   let vorige = -Infinity;
-  punten.forEach((p, i) => {
-    if (p.week === punten[i - 1]?.week || x(i) - vorige < 40) return;
+  punten.slice(0, -1).forEach((p, i) => {
+    const t = datum(p);
+    if (x(i) - vorige < 62 || B - x(i) < 82 || t === slot) return;
     vorige = x(i);
-    weken.push(svg('text', { x: x(i), y: H - 8, 'text-anchor': 'middle' }, `wk ${p.week}`));
+    data.push(svg('text', { x: x(i), y: H - 8, 'text-anchor': 'middle' }, t));
   });
   const e = svg('svg', { class: 'grafiek', viewBox: `0 0 ${B} ${H}`, role: 'img', 'aria-label': titel, tabindex: 0 },
     ...lijnen.flatMap((w) => [svg('line', { class: 'raster', x1: LINKS, x2: B, y1: y(w), y2: y(w) }), svg('text', { x: 0, y: y(w) + 4 }, getal(w))]),
-    ...weken, kruis, svg('polyline', { class: 'lijn', points: punten.map((p, i) => `${x(i)},${y(p.waarde)}`).join(' ') }), ...stippen);
+    ...data, kruis, svg('polyline', { class: 'lijn', points: punten.map((p, i) => `${x(i)},${y(p.waarde)}`).join(' ') }), ...stippen);
 
   let nu = -1;
   const wijs = (i) => {

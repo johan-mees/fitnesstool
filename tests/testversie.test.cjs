@@ -29,7 +29,7 @@ test('T22: echte app en testversie naast elkaar, ook bij een update en offline',
   assert.deepEqual([await sets(proef, 'fitnesstool'), await sets(proef, 'fitnessapp')], [[51], [33]]);
   // De testversie wordt bijgewerkt en geactiveerd: de kopie van de echte app blijft.
   await proef.evaluate(() => new Promise((ok) => { const v = indexedDB.open('fitnessapp'); v.onsuccess = () => { const x = v.result.transaction('workouts', 'readwrite'); x.objectStore('workouts').clear(); x.oncomplete = () => { v.result.close(); ok(); }; }; }));
-  const f = path.join(t.map, 'docs/js/schermen/start.js'); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('grafiek per oefening', 'Nieuwe versie')); maak();
+  const f = path.join(t.map, 'docs/js/schermen/start.js'); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('grafieken, records en kalender', 'Nieuwe versie')); maak();
   await proef.reload(); await proef.getByRole('button', { name: /Nieuwe versie/ }).waitFor();
   assert.deepEqual((await staat(proef)).kopie, ['fitnessapp-test', 'fitnesstool-app']); assert.deepEqual(await sets(proef, 'fitnesstool'), [51]);
   // Zonder internet opent elk adres zijn eigen app.

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { oefeningenVoor } from '../docs/js/model.js';
 import { zetOm, zetWorkoutOm } from '../docs/js/omzetten.js';
-import { volgendePlek, voorstel, inVolgorde, programmaVoortgang, oefeningVoortgang, samenvatting } from '../docs/js/regels.js';
+import { volgendePlek, voorstel, inVolgorde, programmaVoortgang, oefeningVoortgang, oefeningStand, records, schat, halveKilo, samenvatting } from '../docs/js/regels.js';
 
 const SQ = 'matrix-perfect-squat', CURL = 'dumbbell-curl';
 const schema = (aanpassingen = {}) => zetOm({ workouts: [], notities: {}, aanpassingen });
@@ -101,4 +101,24 @@ test('E15 en E12: samenvatting, ook na een correctie', () => {
 test('E14: lichaamsgewicht telt in reps', () => {
   const v = oefeningVoortgang([w(3, 4, 'C', 1, { 'knee-raise': [[null, 10], [null, 8]] }), w(4, 4, 'C', 2, { 'knee-raise': [[null, 12]] })], 'knee-raise', true);
   assert.deepEqual([v.punten.map((p) => p.waarde), v.hoogste, v.verschil], [[10, 12], 12, 2]);
+});
+
+const reeks = (...l) => l.map((sets, i) => w(1, 1, 'A', i + 1, { [SQ]: sets }));
+test('P1, P3, E44: geschatte 1RM volgens Epley, pas bij het tonen afgerond', () => {
+  assert.deepEqual([[40, 8], [40, 11], [40, 12], [60, 1]].map(([gewicht, reps]) => halveKilo(schat({ gewicht, reps }))), [50.5, 54.5, 56, 60]);
+  assert.equal(schat({ gewicht: null, reps: 10 }), null);
+  // Eén rep meer telt ook bij een licht gewicht.
+  assert.ok(schat({ gewicht: 5, reps: 12 }) > schat({ gewicht: 5, reps: 11 }));
+});
+test('P5, P6, P7, E45: stil, vooruit of te vroeg', () => {
+  const groep = (...l) => oefeningStand(reeks(...l.map((r) => [[40, r]])), SQ).groep;
+  assert.equal(groep(), 'niet'); assert.equal(groep(8, 9, 10), 'vroeg');
+  assert.equal(groep(8, 10, 10, 9, 10), 'stil'); assert.equal(groep(8, 10, 10, 9, 11), 'vooruit'); assert.equal(groep(8, 9, 9, 9), 'vooruit'); assert.equal(groep(8, 11, 9, 9, 9), 'stil');
+  const v = oefeningStand(reeks([[40, 8]], [[40, 12]], [[45, 12]], [[42.5, 8]]), SQ);
+  assert.deepEqual([v.keer, v.van, v.naar, Math.round((v.beste / v.eerste - 1) * 100)], [4, 40, 42.5, 24]);
+});
+test('P9, E46: records met de eerste datum, en bij het gewicht de meeste reps', () => {
+  const l = reeks([[40, 12], [50, 6]], [[50, 8]], [[50, 8], [30, 12]]), r = records(l, SQ);
+  assert.deepEqual([r.gewicht.start, r.gewicht.set.reps, r.schatting.start, r.reps.start, r.reps.set.gewicht], [l[1].start, 8, l[1].start, l[0].start, 40]);
+  assert.equal(records([], SQ).gewicht, null);
 });

@@ -141,6 +141,23 @@ main > h2:not(:first-child) { margin-top: 24px; }
 .weken i { display: block; height: 13px; border-radius: 3px; margin-bottom: 4px; background: #434856; }
 .weken i.gedaan { background: var(--geel); }
 .weken i.over { background: none; border: 1.5px solid #6b7182; }
+.kalender .rij { justify-content: space-between; }
+.kalender .rij button { width: 48px; min-height: 48px; color: var(--blauw); font-size: 26px; }
+.kalender .rij button:disabled { color: var(--stil); cursor: default; }
+.dagen { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px 0; margin-bottom: 10px; text-align: center; }
+.dagen small { color: var(--stil); font-size: 13px; }
+.dagen span, .dagen button { display: grid; place-items: center; width: 100%; max-width: 44px; aspect-ratio: 1; margin: 0 auto; border-radius: 50%; color: var(--stil); font-size: 15px; }
+.dagen button { background: var(--geel); color: #15171c; font-weight: 700; }
+.dagen .nu { box-shadow: inset 0 0 0 2px var(--tekst); }
+.dagen button.nu { box-shadow: inset 0 0 0 2px var(--tekst), inset 0 0 0 4px #15171c; }
+/* Op een smalle telefoon blijven de dagen groot genoeg om op te tikken. */
+@media (max-width: 350px) { .dagen { margin-inline: -14px; } }
+.wissel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 4px 0 16px; border-radius: 14px; background: var(--vlak); }
+.wissel button { min-height: 46px; border-radius: 11px; color: var(--stil); font-weight: 600; }
+.wissel [aria-pressed="true"] { background: #434956; color: var(--tekst); }
+.regels.records li { align-items: center; }
+.regels.records li b { font: 800 26px/1 "Sofia Sans Condensed", "Arial Narrow", sans-serif; }
+.records small { color: var(--stil); font-size: 15px; }
 .top { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 12px; }
 .top .groot { font-size: 52px; }
 .top .goed { font-weight: 600; }

@@ -15,7 +15,7 @@ async function rondgang(kijk) {
   await tik('Andere sessie'); await kop('Kies een sessie'); await kijk('sessies'); await terug('Training B');
   await tik('Geschiedenis'); await kop('Geschiedenis'); await kijk('geschiedenis'); await tik('Oude training'); await kop('toevoegen'); await kijk('toevoegen'); await terug('Geschiedenis');
   await tik(/1 december/); await kop('Training A'); await kijk('detail'); await terug('Geschiedenis');
-  await tik('Voortgang'); await kop('van 46'); await kijk('voortgang'); await tik('Vandaag'); await kop('Training B');
+  await tik('Voortgang'); await kop('van 46'); await kijk('voortgang'); await t.p.locator('main .lijst button').first().click(); await t.p.locator('#hoogste').waitFor(); await kijk('voortgang van een oefening'); await tik('Vandaag'); await kop('Training B');
   await tik('Instellingen'); await kop('Instellingen'); await kijk('instellingen'); await tik('Zo werkt de app'); await kop('Zo werkt'); await kijk('uitleg'); await terug('Instellingen');
   await tik(/Ongedaan/); await kop('Ongedaan'); await kijk('ongedaan leeg'); await terug('Instellingen');
   const [d] = await Promise.all([t.p.waitForEvent('download'), tik('Back-up bewaren')]); assert.equal(await d.failure(), null);

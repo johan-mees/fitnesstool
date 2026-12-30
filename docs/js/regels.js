@@ -62,11 +62,31 @@ export function oefeningVoortgang(workouts, id, opReps = false) {
   const punten = klaar(workouts).flatMap((w) => {
     const oef = w.oefeningen.find((x) => x.id === id), sets = oef?.sets ?? [];
     const waarde = !opReps ? hoogste(oef) : sets.length ? Math.max(...sets.map((s) => s.reps)) : null;
-    return waarde === null ? [] : [{ start: w.start, week: w.week, sessie: w.sessie, naam: w.naam, sets, waarde }];
+    return waarde === null ? [] : [{ start: w.start, week: w.week, sessie: w.sessie, naam: w.naam, sets, waarde, schatting: opReps ? null : Math.max(...sets.map(schat).filter((x) => x !== null)) }];
   });
   if (!punten.length) return { punten, hoogste: null, verschil: null };
   const top = Math.max(...punten.map((p) => p.waarde));
   return { punten, hoogste: top, verschil: rond(top - punten[0].waarde) };
+}
+
+/** Geschatte 1RM van een set volgens Epley (E44), of null zonder gewicht. Pas bij het tonen afronden: anders verdwijnt vooruitgang bij lichte gewichten. */
+export const schat = ({ gewicht, reps }) => (typeof gewicht !== 'number' ? null : reps <= 1 ? gewicht : rond(gewicht * (1 + reps / 30)));
+export const halveKilo = (n) => Math.round(n * 2) / 2;
+/** Gaat een oefening vooruit (E45)? Vanaf 4 keer: was een van de laatste 3 keer beter dan alles daarvoor? */
+export function oefeningStand(workouts, id, opReps = false) {
+  const { punten } = oefeningVoortgang(workouts, id, opReps), w = punten.map((p) => (opReps ? p.waarde : p.schatting)), keer = w.length;
+  if (!keer) return { keer, groep: 'niet' };
+  const groep = keer < 4 ? 'vroeg' : Math.max(...w.slice(-3)) > Math.max(...w.slice(0, -3)) ? 'vooruit' : 'stil';
+  return { keer, groep, van: punten[0].waarde, naar: punten.at(-1).waarde, eerste: w[0], beste: Math.max(...w) };
+}
+/** Records van een oefening (E46). Bij gelijke waarden telt de eerste keer; bij het gewicht gaan eerst de meeste reps voor. */
+export function records(workouts, id, opReps = false) {
+  const alle = oefeningVoortgang(workouts, id, opReps).punten.flatMap((p) => p.sets.filter((s) => opReps || typeof s.gewicht === 'number').map((set) => ({ set, start: p.start, waarde: schat(set) })));
+  const beste = (beter) => alle.reduce((a, b) => (a && !beter(b, a) ? a : b), null);
+  return {
+    gewicht: opReps ? null : beste((b, a) => b.set.gewicht > a.set.gewicht || (b.set.gewicht === a.set.gewicht && b.set.reps > a.set.reps)),
+    schatting: opReps ? null : beste((b, a) => b.waarde > a.waarde), reps: beste((b, a) => b.set.reps > a.set.reps),
+  };
 }
 
 /** Is elke geplande sessie gedaan of overgeslagen? Een programma zonder sessies is niet afgelopen maar leeg (E33). */

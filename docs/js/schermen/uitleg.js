@@ -30,6 +30,12 @@ const DELEN = [
     'Wat je gedaan hebt, verandert nooit als je een sessie wijzigt.',
     'Iets verwijderen kan zodra niets anders het nog nodig heeft. Je resultaten blijven altijd bestaan.',
   ]],
+  ['Voortgang bekijken', [
+    'De kalender toont op welke dagen je trainde. Tik op een gele dag om die training te openen.',
+    'Je oefeningen staan in groepen. Staat stil betekent: de laatste 3 keer niet beter dan daarvoor. Dat kan pas vanaf 4 keer.',
+    'Tik op een oefening voor de grafiek, je records en alle sets.',
+    'De geschatte 1RM is het gewicht dat je één keer zou kunnen tillen. De app schat dat uit je gewicht en reps, zodat ook extra reps zichtbaar worden. Test het niet zonder begeleiding.',
+  ]],
   ['Vergist?', [
     'Na elke wijziging staat onderaan Ongedaan maken. Verder terug kan bij Instellingen, tot 20 wijzigingen, maar niet verder dan je laatste workout.',
     'Tijdens de training: tik op Corrigeer bij de set.',

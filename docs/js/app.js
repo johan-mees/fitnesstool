@@ -16,7 +16,7 @@ import { oefening } from './schermen/oefening.js';
 import { lijst } from './schermen/lijst.js';
 import { klaar } from './schermen/klaar.js';
 import { geschiedenis, toevoegen } from './schermen/geschiedenis.js';
-import { voortgang } from './schermen/voortgang.js';
+import { voortgang, oefvoortgang } from './schermen/voortgang.js';
 import { installeren } from './schermen/installeren.js';
 import { uitleg } from './schermen/uitleg.js';
 import { detail } from './schermen/detail.js';
@@ -30,9 +30,9 @@ import { einde } from './schermen/einde.js';
 import { ongedaan } from './schermen/ongedaan.js';
 import { los, voorbereiden } from './schermen/los.js';
 
-const SCHERMEN = { start, vandaag, sessies, oefening, lijst, klaar, geschiedenis, toevoegen, detail, voortgang, instellingen, schema, programma, week, weekkopie, weekkies, sessie, kies, doel, oefeningform, ongedaan, wissel, einde, los, voorbereiden, uitleg, installeren };
+const SCHERMEN = { start, vandaag, sessies, oefening, lijst, klaar, geschiedenis, toevoegen, detail, voortgang, oefvoortgang, instellingen, schema, programma, week, weekkopie, weekkies, sessie, kies, doel, oefeningform, ongedaan, wissel, einde, los, voorbereiden, uitleg, installeren };
 // Waar de terugknop heen gaat. De startpagina is het begin, of Lijst zolang er een workout bezig is.
-const OUDER = { vandaag: 'start', sessies: () => (app.nu() ? 'vandaag' : 'start'), geschiedenis: 'start', klaar: 'start', toevoegen: 'geschiedenis', detail: 'geschiedenis', voortgang: 'start', instellingen: 'start', uitleg: () => (app.isLeeg() ? 'start' : 'instellingen'), ongedaan: 'instellingen', oefening: 'lijst',
+const OUDER = { vandaag: 'start', sessies: () => (app.nu() ? 'vandaag' : 'start'), geschiedenis: 'start', klaar: 'start', toevoegen: 'geschiedenis', detail: () => app.detailVan, voortgang: 'start', oefvoortgang: 'voortgang', instellingen: 'start', uitleg: () => (app.isLeeg() ? 'start' : 'instellingen'), ongedaan: 'instellingen', oefening: 'lijst',
   schema: 'start', programma: 'schema', week: 'programma', weekkopie: 'week', weekkies: () => (app.kiesVoor.soort === 'overal' ? 'sessie' : 'week'), sessie: () => app.sessieVan, kies: 'sessie', doel: 'sessie', oefeningform: () => (app.formVan === 'kies' && !app.keuzeOefeningen().length ? 'sessie' : app.formVan), wissel: () => app.wisselVan, einde: 'start', los: () => app.losUit, voorbereiden: 'los' };
 // Programma aanpassen heeft een eigen kleur (E42).
 const AANPASSEN = ['schema', 'programma', 'week', 'weekkopie', 'weekkies', 'sessie', 'kies', 'doel', 'oefeningform'];
@@ -46,7 +46,9 @@ const app = {
   corrigeer: null,     // nummer van de set die aangepast wordt
   laatste: null,       // laatst bewaarde set, om meteen te corrigeren
   detail: null,        // de workout die bekeken of toegevoegd wordt
-  voortgangOefening: null, 
+  detailVan: 'geschiedenis', // of 'voortgang': geopend vanuit de kalender
+  voortgangOefening: null, voortgangSoort: '1rm', // de bekeken oefening, en wat haar grafiek toont: '1rm' of 'gewicht'
+  maand: null, rol: 0, // de maand in de kalender, en hoever Voortgang gescrold was
   sessieId: null, oefeningId: null, weekId: null, // wat in Schema open staat
   sessieVan: 'schema', // of 'weekkies': een nieuwe sessie die meteen in een week komt
   kiesVoor: null,      // waarvoor je een sessie kiest: { soort: 'toevoegen' | 'vervangen' | 'overal', plek?, sessie? }
@@ -105,7 +107,8 @@ function pad(scherm) {
   return p.at(-1) === begin() ? p : [begin()];
 }
 export function toon(scherm = app.scherm) {
-  const nieuw = scherm !== app.scherm;
+  const nieuw = scherm !== app.scherm, was = app.scherm;
+  if (nieuw && was === 'voortgang') app.rol = scrollY;
   app.scherm = scherm;
   app.form = null;
   // De balk met Ongedaan maken blijft staan tot je naar een ander scherm gaat.
@@ -116,7 +119,8 @@ export function toon(scherm = app.scherm) {
   document.querySelector('#app > header').classList.toggle('maak', maak);
   document.querySelector('meta[name=theme-color]').content = maak ? '#23407f' : '#23262e';
   toonMelding();
-  if (nieuw) { scrollTo(0, 0); document.querySelector('h1')?.focus({ preventScroll: true }); }
+  // Terug uit een oefening of training: verder waar je in de lange lijst was.
+  if (nieuw) { scrollTo(0, scherm === 'voortgang' && ['oefvoortgang', 'detail'].includes(was) ? app.rol : 0); document.querySelector('h1')?.focus({ preventScroll: true }); }
   const hoort = pad(scherm).length - 1;
   for (let d = diep() + 1; d <= hoort; d++) history.pushState({ diep: d }, '');
   // Staat dit scherm hoger dan het vorige, zoals bij het starten van een workout, dan vervallen de plaatsen ertussen. Anders lijkt de terugknop niets te doen.
@@ -149,6 +153,7 @@ app.verlaat = async (doe) => {
   if (k === 'nee') { app.form = null; doe(); }
 };
 app.terug = () => app.verlaat(() => { const p = pad(app.scherm); terugNaar(p[1] ?? p[0]); });
+history.scrollRestoration = 'manual'; // de app zet het scherm zelf op de juiste plaats
 addEventListener('popstate', () => {
   if (ruimtOp) { ruimtOp = false; if (diep() === pad(app.scherm).length - 1) return; }
   const p = pad(app.scherm);
@@ -331,7 +336,9 @@ app.hervat = actie(async () => {
 });
 
 // ---- Geschiedenis ----
-app.open = (w) => { app.detail = w; app.detailSleutel = crypto.randomUUID(); toon('detail'); };
+app.openVoortgang = () => { app.maand = null; toon('voortgang'); };
+app.openEvolutie = (id) => { app.voortgangOefening = id; app.voortgangSoort = '1rm'; toon('oefvoortgang'); };
+app.open = (w, van = 'geschiedenis') => { app.detail = w; app.detailVan = van; app.detailSleutel = crypto.randomUUID(); toon('detail'); };
 const workoutTekst = (w) => `${app.sessieNaam(w)} van ${datumTekst(w.start)}`;
 /** Een oude training wordt pas bewaard als er minstens één set is ingevuld (E12). */
 app.voegToe = ({ sessie, week, nr, plek }, start, einde) => {
@@ -460,7 +467,8 @@ function geldigScherm() {
   if (app.scherm === 'sessies') { app.keuze = null; if (!app.voortgang().totaal) return 'start'; }
   if (app.scherm === 'doel' && !s.oefeningen.some((x) => x.id === app.oefeningId)) return 'sessie';
   if (app.scherm === 'oefeningform' && app.oefeningId && (!o || o.verwijderd)) return 'schema';
-  if (app.scherm === 'detail') { app.detail = app.workouts.find((w) => w.id === app.detail.id); if (!app.detail) return 'geschiedenis'; app.detailSleutel = crypto.randomUUID(); }
+  if (app.scherm === 'oefvoortgang' && !app.oefeningen.has(app.voortgangOefening)) return 'voortgang';
+  if (app.scherm === 'detail') { app.detail = app.workouts.find((w) => w.id === app.detail.id); if (!app.detail) return app.detailVan; app.detailSleutel = crypto.randomUUID(); }
   return app.scherm;
 }
 app.maakOngedaan = actie(async () => {

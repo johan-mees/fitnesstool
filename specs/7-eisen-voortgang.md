@@ -1,6 +1,6 @@
 # Eisen: voortgang uitbreiden
 
-Status: **voorstel** van 30 december 2026, wacht op goedkeuring. Er is nog niets gebouwd.
+Status: **goedgekeurd** op 30 december 2026.
 
 ## 1. Doel
 
@@ -16,14 +16,14 @@ Alles wordt berekend uit de sets die al bewaard zijn. Oude trainingen tellen dus
 ## 3. Eisen
 
 **E44. Ik zie mijn geschatte 1RM per oefening.**
-- Formule van Epley: gewicht × (1 + reps ÷ 30), afgerond op 0,5 kg. Bij 1 rep is het gewoon het gewicht. Voorbeeld: 40 kg × 12 geeft 56 kg.
+- Formule van Epley: gewicht × (1 + reps ÷ 30), getoond op 0,5 kg. Vergelijken gebeurt zonder die afronding, anders blijft een extra rep bij lichte gewichten onzichtbaar. Bij 1 rep is het gewoon het gewicht. Voorbeeld: 40 kg × 12 geeft 56 kg.
 - Er staat altijd bij dat het een schatting is. Boven 12 reps wordt ze minder nauwkeurig; de app rekent ze wel mee, want het gaat om de trend.
 - De grafiek toont eerst de schatting. Met één tik zie ik het gewicht, zoals nu.
 - Bij een oefening op lichaamsgewicht toont de app reps, zonder schatting en zonder keuze.
 - De eenheid blijft die van de oefening, zoals kg/been.
 
 **E45. Ik zie al mijn oefeningen in één overzicht.**
-- Per oefening staan het hoogste gewicht van de eerste en van de laatste keer, en het verschil in geschatte 1RM in procent. Zo zijn oefeningen onderling te vergelijken. Bij lichaamsgewicht staat er het verschil in reps.
+- Per oefening staan het hoogste gewicht van de eerste en van de laatste keer, en hoeveel procent mijn beste geschatte 1RM hoger ligt dan die van de eerste keer. Zo zijn oefeningen onderling te vergelijken. Bij lichaamsgewicht staat er het verschil in reps.
 - Oefeningen staan in groepen: **Staat stil**, **Gaat vooruit**, **Nog te vroeg** en **Nog niet gedaan**.
 - *Staat stil* betekent: in de laatste 3 keer geen betere schatting dan daarvoor. *Nog te vroeg* betekent: minder dan 4 keer gedaan. Wat overblijft, gaat vooruit.
 - Tikken opent de oefening op een eigen scherm. Dat vervangt de keuzelijst.
@@ -76,8 +76,8 @@ Totaal volume, spierherstel, een totaalscore, lichaamsmaten en sets per spiergro
 
 | Nr. | Vraag | Voorstel | Status |
 |---|---|---|---|
-| V27 | Wat toont de grafiek eerst? | De geschatte 1RM | Open |
-| V28 | Wanneer staat een oefening stil? | 3 keer na elkaar geen betere schatting | Open |
+| V27 | Wat toont de grafiek eerst? | De geschatte 1RM | **Beslist** |
+| V28 | Wanneer staat een oefening stil? | 3 keer na elkaar geen betere schatting | **Beslist** |
 
 ## 8. Mockups
 
@@ -87,9 +87,9 @@ Alle schermen samen: [mockups.html](mockups/voortgang/mockups.html). De gegevens
 ![Eén oefening](mockups/voortgang/2-oefening.png)
 ![Bijzondere gevallen](mockups/voortgang/3-gevallen.png)
 
-## 9. Taken na goedkeuring
+## 9. Taken (fase 15)
 
-- [ ] **T48. Berekeningen** (E44–E47; P1–P13), met tests zonder scherm
-- [ ] **T49. Voortgang met kalender en overzicht** (E45, E47; P5–P8, P11–P14)
-- [ ] **T50. Scherm per oefening** (E44, E46; P1–P4, P9, P10, P15)
-- [ ] **T51. Handleiding, controle van alle schermen en update** (P16)
+- [x] **T48. Berekeningen** (E44–E47; P1–P13), met tests zonder scherm
+- [x] **T49. Voortgang met kalender en overzicht** (E45, E47; P5–P8, P11–P14)
+- [x] **T50. Scherm per oefening** (E44, E46; P1–P4, P9, P10, P15)
+- [x] **T51. Handleiding, controle van alle schermen en update** (P16)

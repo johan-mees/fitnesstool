@@ -30,7 +30,7 @@ test('A1, A2, UC1: van een lege app naar een eerste training', async () => {
   await terug('Kies een sessie'); await tik(/Boven.*Kies/); await kop('Boven'); await tekst('Losse sessie');
   await tik(/Bankdrukken/); await set(); await kop('Kies een oefening'); await tik('Training nu afronden'); await tik('Ja, afronden'); await kop('Boven zit erop'); await tekst('Losse sessie'); await tik('Sluiten'); await kop('Kies een sessie');
   const [w] = await opgeslagen(); assert.deepEqual([w.plek, w.week, w.programma, w.naam], [null, null, null, 'Boven']);
-  await tik('Geschiedenis'); await kop('Geschiedenis'); await tekst('Losse sessie'); await tik('Voortgang'); await kop('Voortgang'); assert.equal(await t.p.textContent('#hoogste'), '40 kg');
+  await tik('Geschiedenis'); await kop('Geschiedenis'); await tekst('Losse sessie'); await tik('Voortgang'); await kop('Voortgang'); await tik(/40 kg/); await tik('Gewicht'); assert.equal(await t.p.textContent('#hoogste'), '40 kg');
 });
 test('UC1: halverwege stoppen toont de volgende stap', async () => {
   await leeg(); await tik(/^Programma maken/); await naam('Armen'); await kop('Armen'); await t.p.close(); await nieuw(); await kop('Bijna klaar'); await tekst('Armen heeft nog geen oefeningen'); await tik('Schema'); await tik(/Armen/); await kop('Armen'); await terug('Programma aanpassen'); await terug('Bijna klaar');

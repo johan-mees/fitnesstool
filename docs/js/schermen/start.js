@@ -25,7 +25,7 @@ export function start(app) {
     h('main.thuis', {}, train, kaart('blauw', kan ? 'Programma aanpassen' : 'Programma maken', pas, () => app.toon('schema')),
       h('ul.lijst.ruim', {},
         rij('Geschiedenis', aantal(app.workouts.filter((w) => w.status === 'klaar').length, 'training', 'trainingen'), () => app.toon('geschiedenis')),
-        rij('Voortgang', 'grafiek per oefening', () => app.toon('voortgang')),
+        rij('Voortgang', 'grafieken, records en kalender', app.openVoortgang),
         rij('Instellingen', 'back-up, ongedaan maken, handleiding', () => app.toon('instellingen'))),
       offline(app)),
   ];

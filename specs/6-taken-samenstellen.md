@@ -105,7 +105,11 @@ Doel: het vaste schema wordt een gewoon programma in de database. Aan de buitenk
 - [x] **T46. Programma aanpassen** (E42; S2, S4, S6)
 - [x] **T47. Bestaande tests, handleiding en updatecontrole bijwerken**
 
-## Fase 15: overzetten
+## Fase 15: voortgang uitbreiden
+
+Eisen, scenario's en taken T48 tot T51 staan in [7-eisen-voortgang.md](7-eisen-voortgang.md).
+
+## Fase 16: overzetten
 
 - [ ] **T43. Overzetten naar de echte app**
   1. *Gebruiker:* maak een back-up van de echte app.

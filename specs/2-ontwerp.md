@@ -219,3 +219,10 @@ De resultaten in de mockups zijn verzonnen.
 - De schermen in `AANPASSEN` krijgen een blauwe kop. Trainen starten, overslaan en weer openen bestaan daar niet.
 - Hervatten zet dezelfde workout terug op `bezig`. Wissels en toegevoegde oefeningen worden afgeleid uit wat bewaard is (`hervatWorkout` in `model.js`), dus de vorm van de gegevens verandert niet.
 - Een update wordt alleen op de startpagina geactiveerd.
+
+## Voortgang (fase 15)
+
+- `schat`, `oefeningStand` en `records` in `regels.js` rekenen; `voortgang.js` toont het overzicht (`voortgang`) en één oefening (`oefvoortgang`).
+- Schattingen worden pas bij het tonen afgerond, zodat één rep meer ook bij lichte gewichten telt.
+- `detailVan` onthoudt of een training vanuit Geschiedenis of vanuit de kalender geopend is, zodat Terug klopt.
+- De as van de grafiek toont datums in plaats van weken, want losse sessies hebben geen week.
