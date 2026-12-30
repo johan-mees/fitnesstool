@@ -1,128 +1,150 @@
 # Eisen: zelf je programma samenstellen
 
-Status: **concept**, wacht op antwoord op de vragen in deel 8. Er wordt niets gebouwd voordat dit document is goedgekeurd.
+Status: **concept**. Er wordt niets gebouwd voordat dit document is goedgekeurd. Deel 8 toont wat beslist is en wat nog open staat.
 
 Dit document vult [de bestaande eisen](1-eisen.md) (E1–E23) aan. Deel 7 toont welke daarvan veranderen.
 
 ## 1. Doel
 
-Elke gebruiker bouwt zelf een programma op, vanaf een lege app of vanuit een bestaand schema. Alles wat je kunt maken, kun je ook corrigeren en verwijderen, zonder dat er ooit resultaten verloren gaan of fout worden.
+Elke gebruiker bouwt zelf een programma op, vanaf een lege app. Alles wat je kunt maken, kun je ook corrigeren en verwijderen, zonder dat er resultaten verloren gaan of fout worden.
 
-**Twee soorten gebruikers**
-
-| Gebruiker | Begint met | Verwacht |
+| Gebruiker | Toestel | Begint met |
 |---|---|---|
-| **Nieuwe gebruiker** | Een lege app | Stap voor stap een eigen programma opbouwen, en snel een eerste training kunnen doen |
-| **Bestaande gebruiker** | Het schema van 12 weken en eigen resultaten | Na de update werkt alles verder, zonder iets opnieuw in te voeren |
+| **Nieuwe gebruiker** | iPhone | Een lege app, zonder voorbeeldschema |
+| **Bestaande gebruiker** | Android | Het eigen schema van 12 weken en de eigen resultaten, die na de update gewoon blijven |
 
-Elke gebruiker heeft de app op een eigen telefoon, met eigen gegevens. De bestaande gebruiker heeft Android, de nieuwe een iPhone. Er komen geen accounts.
+Elke gebruiker heeft de app op een eigen telefoon, met eigen gegevens. Er komen geen accounts.
 
 ## 2. Model
 
 ```
-Programma          "Krachtschema"                         één tegelijk
- └─ Week           week 1, week 2, …                      1 tot 52
-     └─ Sessie     verwijst naar één training             1 tot 14 per week
-         Training  "A"                                    herbruikbaar in veel sessies
-          └─ Regel oefening + sets, reps, gewicht, rust   1 tot 30 per training
-              Oefening  "Lat Pulldown", kg                herbruikbaar in veel trainingen
+Oefening   →   Sessie                     →   Week              →   Programma
+Lat Pulldown   Bovenlichaam                   Week 1                "Sterker in 8 weken"
+in kg          Lat Pulldown 2 × 8–12, 90 s    Bovenlichaam          week 1 tot 8
+               Shoulder Press 2 × 6–10, 90 s  Benen
+                                              Bovenlichaam
 ```
 
-| Begrip | Velden | Verplicht | Regels |
+- Je maakt een **oefening** één keer en gebruikt ze in zoveel sessies als je wilt.
+- Je maakt een **sessie** één keer en zet ze in zoveel weken als je wilt, ook meer dan eens in dezelfde week.
+- Het woord "training" verdwijnt als aparte bouwsteen. De huidige training A, B en C worden sessie A, B en C.
+
+### Begrippen
+
+| Begrip | Betekenis |
+|---|---|
+| **Oefening** | Wat je doet, met een eenheid |
+| **Sessie** | Een lijst oefeningen, met per oefening sets, reps, gewicht en rusttijd |
+| **Week** | Een geordende lijst sessies. "Week 3" is de derde week van het programma, geen kalenderweek |
+| **Geplande sessie** | Eén plaats in een week, met status open, gedaan of overgeslagen |
+| **Programma** | Eén of meer weken. Er is één programma tegelijk |
+| **Ronde** | Eén keer het programma doorlopen |
+| **Workout** | Een sessie die je echt gedaan hebt, met datum en resultaten |
+
+### Velden
+
+| Wat | Veld | Verplicht | Regels |
 |---|---|---|---|
-| **Oefening** | naam | ja | 1–60 tekens, uniek (hoofdletters tellen niet) |
+| **Oefening** | naam | ja | 1–60 tekens, uniek (hoofdletters en spaties vooraan of achteraan tellen niet) |
 | | eenheid | ja | kg, kg/kant, kg/hand, kg/arm, kg/been, kg totaal of lichaamsgewicht |
 | | reps per kant | nee | aan of uit, standaard uit |
 | | notitie | nee | bijvoorbeeld "stoel op stand 4" |
-| **Training** | naam | ja | 1–30 tekens, uniek |
-| | regels | nee | geordend; een oefening staat hoogstens één keer in een training |
-| **Regel** | sets | ja | 1–10, standaard 2 |
+| **Sessie** | naam | ja | 1–30 tekens, uniek |
+| | oefeningen | nee | 0–30, geordend; elke oefening hoogstens één keer |
+| **Oefening in een sessie** | sets | ja | 1–10, standaard 2 |
 | | reps van–tot | ja | 1–100, "van" is niet hoger dan "tot", standaard 8–12 |
 | | startgewicht | nee | 0–500 kg; leeg betekent: zelf kiezen bij de eerste keer |
-| | stap | ja | 0–50 kg, standaard 2,5; 0 betekent: nooit automatisch verhogen |
+| | stap | ja | 0–50 kg, standaard 2,5; 0 betekent: nooit een verhoging voorstellen |
 | | rusttijd | ja | 0–600 seconden, standaard 90; 0 betekent: geen timer |
-| | superset | nee | gekoppeld aan de volgende regel, telkens twee oefeningen |
+| | superset | nee | gekoppeld aan de volgende oefening, telkens twee |
 | **Programma** | naam | ja | 1–30 tekens |
-| | weken | nee | geordend |
-| **Sessie** | training | ja | |
-| | status | – | open, gedaan of overgeslagen |
+| | weken | ja | 1–52, met per week 0–14 geplande sessies |
 
 Bij lichaamsgewicht zijn er geen startgewicht en stap.
-
-**Workout** blijft wat het is: een training die je echt gedaan hebt. Een workout bewaart een eigen kopie van de doelen van dat moment.
 
 ## 3. Eisen
 
 ### Beginnen
 
 **E24. Een nieuwe gebruiker begint met een lege app.**
-- Bij de eerste start kiest de gebruiker uit: *Zelf opbouwen*, *Voorbeeldschema gebruiken* of *Back-up terugzetten*.
-- *Zelf opbouwen* toont geen oefeningen, trainingen of programma die de gebruiker niet zelf gemaakt heeft.
+- Bij de eerste start kiest de gebruiker *Zelf opbouwen* of *Back-up terugzetten*.
+- De app bevat geen oefeningen, sessies of programma die de gebruiker niet zelf gemaakt heeft.
 - Elk leeg scherm zegt wat de volgende stap is en heeft daar één knop voor.
 
 **E25. Een bestaande gebruiker merkt geen onderbreking.**
 - Het huidige schema wordt automatisch een gewoon programma, met alle eigen aanpassingen en notities.
-- Alle workouts blijven gelijk, en voorstellen en records blijven dezelfde. Een lopende workout gaat verder.
+- Alle workouts, voorstellen en records blijven gelijk. Een lopende workout gaat verder.
 - Lukt de omzetting niet, dan blijven de oude gegevens onaangeroerd.
 - Oude back-ups kunnen nog altijd teruggezet worden.
 
-### Oefeningen
+### Opbouwen
 
 **E26. Ik beheer mijn eigen oefeningen.**
 - Ik kan een oefening maken, bekijken, wijzigen en verwijderen.
-- Bij elke oefening zie ik in welke trainingen ze zit.
-- Tijdens het samenstellen van een training kan ik meteen een nieuwe oefening maken, zonder mijn werk te verliezen.
+- Bij elke oefening zie ik in welke sessies ze zit.
 
-### Trainingen
-
-**E27. Ik stel mijn eigen trainingen samen.**
-- Ik kan een training maken, bekijken, wijzigen, kopiëren en verwijderen.
+**E27. Ik stel mijn eigen sessies samen.**
+- Ik kan een sessie maken, bekijken, wijzigen, kopiëren en verwijderen.
 - Ik kan oefeningen toevoegen, weghalen en van plaats veranderen.
-- Per oefening bepaal ik sets, reps, startgewicht, stap en rusttijd. Dezelfde oefening kan in een andere training andere waarden hebben.
-- Ik kan twee opeenvolgende oefeningen als superset koppelen en weer loskoppelen. Haal ik één ervan weg of verplaats ik ze, dan vervalt de koppeling.
-
-### Programma
+- Ontbreekt een oefening, dan maak ik ze ter plaatse, zonder mijn werk te verliezen.
+- Dezelfde oefening kan in een andere sessie andere sets, reps, gewicht en rusttijd hebben.
+- Ik kan twee opeenvolgende oefeningen als superset koppelen en weer loskoppelen.
+- Bij elke sessie zie ik in welke weken ze staat.
 
 **E28. Ik stel mijn eigen programma samen.**
-- Ik bepaal zelf het aantal weken, en per week het aantal sessies en welke training het is.
+- Ik bepaal zelf het aantal weken, en zet in elke week de sessies die ik eerder gemaakt heb.
+- Ontbreekt een sessie, dan maak ik ze ter plaatse.
 - Ik kan een week toevoegen, kopiëren, wijzigen en verwijderen, ook als het programma al loopt.
-- Een sessie kan alleen een training bevatten met minstens één oefening.
-
-**E29. Ik kan een sessie overslaan.**
-- Een overgeslagen sessie wordt niet meer voorgesteld en telt niet als gedaan.
-- Ik kan het overslaan ongedaan maken.
-
-**E30. Ik kan een nieuw programma beginnen.**
-- Ik begin leeg of met een kopie van het huidige programma. In een kopie staan alle sessies weer open.
-- De app vraagt eerst bevestiging. Oefeningen, trainingen en geschiedenis blijven bestaan.
-- Het vorige programma verdwijnt als plan. De workouts eruit blijven in de geschiedenis.
+- Alleen een sessie met minstens één oefening kan in een week.
 
 ### Trainen
 
-**E31. Ik kan trainen zonder programma.**
-- Ik kan elke training met minstens één oefening los starten, dus ook zonder programma of buiten het programma om.
-- Een losse training telt mee voor voorstellen, records en grafieken, maar niet als sessie van het programma.
+**E29. Ik volg het programma op mijn eigen tempo.**
+- De app stelt de eerste open geplande sessie voor. Ik mag een andere kiezen.
+- Een gemiste sessie blijft open tot ik ze doe of **overslaan** kies. Overslaan kan ik ongedaan maken.
+- Het programma hangt niet aan de kalender: na een pauze ga ik verder waar ik was.
 
-**E32. Ik kan tijdens een workout een oefening wisselen of toevoegen.**
-- Dat geldt alleen voor deze keer; de training zelf verandert niet.
-- Ik kan alleen wisselen zolang er van die oefening nog geen set bewaard is.
+**E30. Ik kan een losse sessie doen.**
+- Ik kan elke sessie met minstens één oefening starten zonder programma of buiten het programma om.
+- Een losse sessie telt mee voor voorstellen, records en grafieken, maar niet voor de teller van het programma.
+
+**E31. Ik kan tijdens een workout een oefening wisselen of toevoegen.**
+- Dat geldt alleen voor deze keer; de sessie zelf verandert niet.
+- Wisselen kan zolang er van die oefening nog geen set bewaard is.
 - De nieuwe oefening neemt sets, reps en rusttijd over van de oefening die ze vervangt. Een toegevoegde oefening krijgt de standaardwaarden.
+
+**E32. De app stelt een verhoging voor als ik mijn doel haal.**
+- Haal ik in **alle** geplande sets het hoogste aantal reps, dan is het voorstel de volgende keer het vorige gewicht plus de stap.
+- In elk ander geval blijft het voorstel gelijk. De app stelt nooit zelf een lager gewicht voor.
+- Ik kan het voorstel altijd aanpassen. De regels staan in deel 4.
+
+### Einde van het programma
+
+**E33. Aan het einde kies ik zelf hoe het verdergaat.**
+- Het programma is afgelopen als elke geplande sessie gedaan of overgeslagen is.
+- De app toont dan een overzicht: gedane en overgeslagen sessies, en de vooruitgang per oefening.
+- Daarna kan ik kiezen:
+
+| Keuze | Wat er gebeurt |
+|---|---|
+| **Herhalen** | Hetzelfde programma, alles weer open, verder met mijn laatste gewichten |
+| **Aanpassen en herhalen** | Zoals herhalen, maar ik wijzig eerst de weken |
+| **Nieuw programma** | Ik begin met een leeg programma; mijn oefeningen en sessies blijven bestaan |
+| **Later kiezen** | Ik doe losse sessies zolang ik wil |
+
+- Dezelfde keuzes heb ik ook halverwege, na een bevestiging.
+- Geschiedenis en grafieken lopen altijd door. De teller begint opnieuw bij 0.
 
 ### Wijzigen en verwijderen
 
-**E33. Wijzigen verandert nooit mijn resultaten.**
+**E34. Wijzigen verandert nooit mijn resultaten.**
 - Gewichten, reps, datums en doelen van gedane workouts blijven zoals ze waren.
-- De regels in deel 4 gelden altijd.
 
-**E34. Verwijderen kan alleen als er niets kapotgaat.**
+**E35. Verwijderen kan alleen als er niets kapotgaat.**
 - Is iets nog in gebruik, dan weigert de app. Ze zegt waar het gebruikt wordt en hoe ik verder kan.
-- Kan het wel, dan vraagt de app altijd eerst bevestiging en zegt ze wat er verdwijnt en wat blijft.
+- Kan het wel, dan vraagt de app eerst bevestiging en zegt ze wat er verdwijnt en wat blijft.
 
-**E35. Alles zit in de back-up.**
-- Een back-up bevat ook oefeningen, trainingen en programma.
-- Een back-up waarin verwijzingen niet kloppen, wordt geweigerd en wijzigt niets.
-
-### iPhone
+### Overal
 
 **E36. De app werkt ook op een iPhone.**
 - Alles werkt zoals op Android, ook offline, behalve wat hieronder staat. De iPhone heeft minstens iOS 18.4.
@@ -132,171 +154,270 @@ Bij lichaamsgewicht zijn er geen startgewicht en stap.
 - **Back-up** gaat via het deelmenu, bijvoorbeeld naar Bestanden of iCloud Drive. Een back-up van Android werkt op iPhone en omgekeerd.
 - Bij het invullen zoomt het scherm niet in, en het icoon op het beginscherm klopt.
 
+**E37. Alles zit in de back-up.**
+- Een back-up bevat ook oefeningen, sessies en programma.
+- Een back-up waarin verwijzingen niet kloppen, wordt geweigerd en wijzigt niets.
+
 ## 4. Regels
+
+### Welk gewicht stelt de app voor?
+
+De app neemt het eerste wat van toepassing is:
+
+1. **Deze oefening eerder gedaan in dezelfde sessie:** het gewicht van de laatste keer, plus de stap als het doel gehaald is. Verschilde het gewicht per set, dan telt het laagste.
+2. **Nog niet gedaan in deze sessie, wel een startgewicht:** het startgewicht.
+3. **Geen startgewicht, wel gedaan in een andere sessie:** het gewicht van de laatste keer daar, zonder verhoging.
+4. **Nog nooit gedaan:** leeg; ik vul zelf een gewicht in.
+
+Voorbeeld met doel 2 × 8–12 en stap 5 kg, vorige keer 50 kg:
+
+| Gedaan | Volgend voorstel | Waarom |
+|---|---|---|
+| 12 en 12 | **55 kg** | Doel gehaald in alle sets |
+| 13 en 12 | **55 kg** | Meer mag ook |
+| 12 en 10 | 50 kg | Set 2 haalt 12 niet |
+| 12, set 2 niet gedaan | 50 kg | Niet alle sets gedaan |
+| 12 op 50 kg en 12 op 45 kg | **50 kg** | Laagste gewicht (45) plus stap |
+
+- Of het doel gehaald is, wordt bekeken met het doel van **toen**, ook als de sessie intussen gewijzigd is.
+- Een **kopie van een sessie** krijgt als startgewicht het huidige voorstel van het origineel. Zo begin je niet opnieuw van onderaf.
+- Bij een **gewisselde of toegevoegde** oefening gelden stap 3 en 4.
 
 ### Verwijderen
 
 | Wat | Situatie | Wat de app doet |
 |---|---|---|
-| **Oefening** | Zit in een training | **Weigert** en toont die trainingen |
-| | Zit in geen training, wel in de geschiedenis | Vraagt bevestiging. De oefening verdwijnt uit de keuzelijst; resultaten en grafiek blijven |
+| **Oefening** | Zit in een sessie | **Weigert** en toont die sessies |
+| | In geen sessie, wel in de geschiedenis | Vraagt bevestiging. Verdwijnt uit de keuzelijst; resultaten en grafiek blijven |
 | | Nergens gebruikt | Vraagt bevestiging en wist ze helemaal |
-| **Oefening uit een training halen** | Andere oefeningen blijven over | Mag; de geschiedenis blijft |
-| | Laatste oefening, en de training staat in een open of overgeslagen sessie | **Weigert** en zegt waarom |
-| **Training** | Staat in een open of overgeslagen sessie | **Weigert** en toont die weken |
-| | Alleen in gedane sessies of losse workouts | Vraagt bevestiging. De training verdwijnt uit de keuzelijst; workouts blijven |
+| **Oefening uit een sessie halen** | Er blijven oefeningen over | Mag |
+| | Laatste oefening van een sessie die nog open staat in een week | **Weigert** en zegt waarom |
+| **Sessie** | Staat open of overgeslagen in een week | **Weigert**, toont die weken en biedt aan om ze daar te vervangen of weg te halen |
+| | Alleen gedaan | Vraagt bevestiging. Verdwijnt uit de keuzelijst; workouts blijven |
 | | Nergens gebruikt | Vraagt bevestiging en wist ze helemaal |
-| **Sessie** | Open of overgeslagen | Mag |
+| **Geplande sessie uit een week halen** | Open of overgeslagen | Mag |
 | | Gedaan | **Weigert**: verwijder eerst de workout in Geschiedenis |
 | **Week** | Geen gedane sessies in deze of een latere week | Vraagt bevestiging; latere weken schuiven op |
-| | Wel gedane sessies in deze of een latere week | **Weigert**; de open sessies kun je wel weghalen of overslaan |
-| **Workout** | Afgerond | Vraagt bevestiging. De sessie staat daarna weer open, tenzij een andere workout ze ook dekt |
-| **Programma** | Altijd | Alleen te vervangen via "Nieuw programma" (E30) |
+| | Wel gedane sessies in deze of een latere week | **Weigert**; open sessies kun je wel weghalen of overslaan |
+| | De enige week | **Weigert**; een programma heeft minstens één week |
+| **Workout** | Afgerond | Vraagt bevestiging. De geplande sessie staat daarna weer open |
+| **Programma** | | Vervangen via E33 |
 
 ### Wijzigen
 
 | Wat | Gevolg |
 |---|---|
-| Naam van een oefening of training | Verandert overal, ook in de geschiedenis. Het blijft dezelfde oefening |
-| Eenheid of "reps per kant" van een oefening | Alleen als er nog geen resultaten zijn. Anders zou de grafiek kilo's per hand en totaal door elkaar halen; maak dan een nieuwe oefening |
-| Sets, reps, stap of rusttijd | Geldt vanaf de volgende workout, in alle sessies met die training |
-| Startgewicht | Telt alleen zolang je de oefening nog niet gedaan hebt in die training |
-| Volgorde in een training | De volgende keer stelt de app de nieuwe volgorde voor, in plaats van die van de vorige keer |
-| Training van een sessie | Alleen bij een open of overgeslagen sessie |
+| Naam van een oefening of sessie | Verandert overal, ook in de geschiedenis |
+| Eenheid of "reps per kant" | Alleen als er nog geen resultaten zijn. Anders haalt de grafiek kilo's per hand en totaal door elkaar; maak dan een nieuwe oefening |
+| Inhoud van een sessie | Geldt vanaf de volgende keer, in **alle** weken waar ze nog open staat |
+| Startgewicht | Telt alleen zolang de oefening nog niet gedaan is in die sessie |
+| Volgorde in een sessie | De nieuwe volgorde wordt voorgesteld, in plaats van die van de vorige keer |
+| Eén week anders dan de rest | Kopieer de sessie, pas de kopie aan en zet die in die week |
+| Sessie in een week vervangen | Alleen bij open of overgeslagen |
+| Superset | Haal je één van de twee weg of verplaats je ze, dan vervalt de koppeling |
 
 ### Algemeen
 
-- **Tijdens een workout** kun je oefeningen, trainingen en programma niet wijzigen. Wat je dan ziet, verandert dus nooit onder je handen.
-- **Verwijderde naam opnieuw gebruiken:** maak je een oefening met de naam van een verwijderde oefening die nog in je geschiedenis zit, dan vraagt de app of je die wilt terughalen. Zo loopt je grafiek door.
+- **Tijdens een workout** kun je oefeningen, sessies en programma niet wijzigen.
+- **Verwijderde naam opnieuw gebruiken:** heeft een verwijderde oefening nog resultaten, dan vraagt de app of je die oefening wilt terughalen.
 - **Niet bewaard:** verlaat je een formulier met wijzigingen, dan vraagt de app of je ze wilt bewaren.
-- **Gewichtsvoorstel:** blijft gelden per oefening binnen dezelfde training (E10). Bij een gewisselde of toegevoegde oefening is de basis de laatste keer dat je ze deed, in welke training ook, zonder verhoging.
-- **Volgende sessie:** de eerste open sessie, in de volgorde van het programma.
+- **Oude workout toevoegen:** kan bij een geplande sessie of als losse sessie.
 
 ## 5. Use cases
 
-### UC1. Vanaf nul een eerste training doen
+### UC1. Een eerste sessie maken en doen
 *Nieuwe gebruiker, lege app.*
-1. Kiest **Zelf opbouwen**. De app vraagt om een eerste training te maken.
-2. Typt de naam "Bovenlichaam" en tikt op **Oefening toevoegen**.
-3. Er zijn nog geen oefeningen, dus het formulier voor een nieuwe oefening opent. Vult "Bankdrukken" en "kg" in.
-4. De oefening staat in de training met standaardwaarden (2 sets, 8–12 reps, 90 s). Past ze aan waar nodig.
-5. Voegt nog oefeningen toe en bewaart.
-6. Kiest **Nu trainen** (E31), of **Programma maken** (UC2).
+1. Kiest **Zelf opbouwen**, dan **Sessie maken**, en typt "Bovenlichaam".
+2. Tikt op **Oefening toevoegen**. Er is er nog geen, dus het formulier voor een nieuwe oefening opent: "Bankdrukken", kg.
+3. De oefening staat in de sessie met standaardwaarden en wordt aangepast waar nodig.
+4. Voegt nog oefeningen toe en bewaart.
+5. Kiest **Nu trainen** of **Programma maken** (UC2).
 
-*Anders:* stopt halverwege → wat bewaard is, blijft; Vandaag toont de volgende stap.
+*Anders:* stopt halverwege → wat bewaard is, blijft, en Vandaag toont de volgende stap.
 
 ### UC2. Een programma maken
-1. Kiest **Programma maken** en geeft een naam.
-2. Week 1 staat klaar. Tikt op **Sessie toevoegen** en kiest een training. Herhaalt dit per sessie.
-3. Tikt op **Week kopiëren** en kiest hoeveel keer.
-4. Past weken aan die anders moeten zijn en bewaart. Vandaag toont week 1, sessie 1.
+1. Maakt eerst de sessies "Bovenlichaam" en "Benen" (UC1).
+2. Kiest **Programma maken** en geeft een naam. Week 1 staat klaar.
+3. Voegt aan week 1 sessies toe uit de eigen lijst: Bovenlichaam, Benen, Bovenlichaam.
+4. Kopieert week 1 naar week 2 tot 8.
+5. Past week 8 aan en bewaart. Vandaag toont week 1, Bovenlichaam.
 
-*Anders:* er is nog geen training met een oefening → de app stuurt naar UC1.
+*Anders:* een sessie ontbreekt → **Nieuwe sessie** vanuit de week, daarna terug naar dezelfde week.
 
-### UC3. Een lopend programma aanpassen
-1. Opent **Schema**, kiest training A en verandert Lat Pulldown van 2 naar 3 sets.
-2. De app meldt: "Geldt vanaf je volgende training A."
+### UC3. Een sessie halverwege aanpassen
+1. Zet in Bovenlichaam de Lat Pulldown van 2 op 3 sets.
+2. De app meldt: "Geldt voor de 9 sessies die nog open staan."
 3. Gedane workouts tonen nog altijd 2 sets.
 
-### UC4. Een oefening verwijderen die nog gebruikt wordt
-1. Tikt bij Dumbbell Curl op **Verwijderen**.
-2. De app weigert: "Deze oefening zit in training A en B. Haal ze daar eerst uit." Beide trainingen zijn aan te tikken.
-3. Haalt de oefening uit beide trainingen en probeert opnieuw.
-4. De app vraagt: "Dumbbell Curl verwijderen? Je 14 resultaten blijven in je geschiedenis."
+### UC4. Alleen in week 5 iets anders doen
+1. Kopieert Bovenlichaam naar "Bovenlichaam licht" en verlaagt de sets.
+2. Vervangt in week 5 Bovenlichaam door de kopie. De andere weken blijven gelijk.
 
-### UC5. Een training vervangen door een andere
-1. Wil training C kwijt. De app weigert: "Staat nog in week 5 tot 12."
-2. Kiest in dat venster **Vervangen in alle open sessies** en kiest training D, of **Overal weghalen**.
-3. Daarna kan training C verwijderd worden.
+### UC5. Een oefening verwijderen die nog gebruikt wordt
+1. De app weigert: "Zit in Bovenlichaam en Armen. Haal ze daar eerst uit." Beide zijn aan te tikken.
+2. Haalt ze uit beide sessies en probeert opnieuw.
+3. De app vraagt: "Dumbbell Curl verwijderen? Je 14 resultaten blijven in je geschiedenis."
 
-### UC6. Een typfout herstellen
-1. Opent de oefening "Lat Puldown" en verbetert de naam.
-2. De naam is overal verbeterd. Resultaten, records en grafiek blijven.
+### UC6. Een sessie verwijderen die nog gepland staat
+1. De app weigert: "Staat nog open in week 5 tot 8."
+2. Kiest **Vervangen door** een andere sessie of **Overal weghalen**.
+3. Daarna lukt verwijderen.
 
-### UC7. Een toestel is bezet
+### UC7. Een sessie missen
+1. Opent de lijst met geplande sessies en kiest **Overslaan**.
+2. Vandaag toont de volgende open sessie.
+
+### UC8. Een toestel is bezet
 1. Tikt tijdens de workout bij Leg Extension op **Wisselen** en kiest Leg Press.
-2. Doet de sets. De volgende keer staat Leg Extension er weer.
+2. De volgende keer staat Leg Extension er weer.
 
-### UC8. Een sessie missen
-1. Tikt op Vandaag op **Andere sessie**, en bij de gemiste sessie op **Overslaan**.
-2. Vandaag toont de volgende open sessie. Voortgang telt de sessie als overgeslagen.
-
-### UC9. Programma afgelopen
-1. Vandaag meldt dat alle sessies gedaan of overgeslagen zijn.
-2. Kiest **Nieuw programma**, met een kopie of leeg. De teller begint opnieuw; de grafieken lopen door.
+### UC9. Het programma is afgelopen
+1. Rondt de laatste sessie af en ziet het overzicht.
+2. Kiest **Herhalen**. De teller staat op 0; de gewichten gaan verder waar ze waren.
 
 ### UC10. Nieuwe telefoon
 1. Installeert de app en kiest **Back-up terugzetten**.
-2. Oefeningen, trainingen, programma en resultaten zijn terug.
+2. Oefeningen, sessies, programma en resultaten zijn terug.
 
 ## 6. Scenario's
 
-Elk scenario wordt een automatische test.
+Elk scenario wordt een automatische test. *Voorbeeldgegevens:* sessie **Boven** (Lat Pulldown 2 × 8–12, 50 kg, stap 5; Shoulder Press 2 × 6–10) en sessie **Benen** (Squat 2 × 8–12, 40 kg, stap 5).
+
+### A. Opbouwen
 
 | Nr. | Gegeven | Als ik… | Dan… |
 |---|---|---|---|
-| S1 | Een lege app | open | zie ik drie keuzes en geen enkele oefening |
-| S2 | Resultaten en aanpassingen uit de huidige versie | bijwerk | zijn alle workouts, voorstellen en records gelijk |
-| S3 | Een lopende workout uit de huidige versie | bijwerk | ga ik verder bij dezelfde set |
-| S4 | Een back-up uit de huidige versie | terugzet | klopt alles en is het schema een gewoon programma |
-| S5 | Oefening "Squat" bestaat | "squat " maak | weigert de app: die naam bestaat al |
-| S6 | Oefening in training A en B | verwijder | weigert de app en noemt A en B |
-| S7 | Oefening met 5 resultaten, in geen training | verwijder | verdwijnt ze uit de keuzelijst en blijven 5 resultaten en de grafiek |
-| S8 | Daarna | een oefening met dezelfde naam maak | biedt de app aan de oude terug te halen |
-| S9 | Oefening met resultaten in kg/hand | de eenheid wijzig | weigert de app en legt uit waarom |
-| S10 | Oefening zonder resultaten | de eenheid wijzig | lukt dat |
-| S11 | Oefening met resultaten | de naam wijzig | staat de nieuwe naam ook in Geschiedenis en Voortgang |
-| S12 | Training A gepland in week 4 | verwijder | weigert de app en noemt week 4 |
-| S13 | Training A alleen in gedane sessies | verwijder | blijven de workouts zichtbaar met naam en sets |
-| S14 | Training met één oefening, gepland | die oefening weghaal | weigert de app |
-| S15 | Training zonder oefeningen | in een week zet of start | is dat niet mogelijk en staat erbij waarom |
-| S16 | Training A van 2 naar 3 sets gewijzigd | een oude workout open | toont die nog 2 sets als doel |
-| S17 | Alle reps gehaald bij doel 2 sets, daarna 3 sets ingesteld | het voorstel bekijk | is er een verhoging: het oude doel telt |
-| S18 | Dezelfde oefening in A en B met andere reps | training B start | gelden de waarden en het voorstel van B |
-| S19 | Superset van twee oefeningen | één ervan weghaal | is de andere weer een gewone oefening |
-| S20 | Week 2 gedaan, week 5 open | week 5 verwijder | lukt dat en schuift week 6 op |
-| S21 | Een gedane sessie in week 6 | week 5 verwijder | weigert de app |
-| S22 | Week 3 half gedaan | een sessie toevoeg | komt ze achteraan in week 3 te staan |
-| S23 | Een gedane sessie | de workout verwijder | staat de sessie weer open |
-| S24 | Een overgeslagen sessie | het overslaan ongedaan maak | wordt ze weer voorgesteld |
-| S25 | Geen programma | training A los start en afrond | staat ze in Geschiedenis als losse training |
-| S26 | Workout bezig | een oefening wissel | is training A de volgende keer ongewijzigd |
-| S27 | Workout bezig, één set van een oefening gedaan | die oefening wil wisselen | kan dat niet; toevoegen wel |
-| S28 | Programma halverwege | een kopie als nieuw programma begin | staan alle sessies open en blijft de geschiedenis |
-| S29 | Reps van 12 tot 8 ingevuld | bewaar | weigert de app en wijst het veld aan |
-| S30 | Een formulier met wijzigingen | op de terugknop tik | vraagt de app of ik wil bewaren |
-| S31 | Een back-up met een sessie zonder bestaande training | terugzet | weigert de app en wijzigt niets |
-| S32 | Vliegtuigstand | alles hierboven doe | werkt alles |
-| S33 | iPhone, app geopend in Safari | nog niet geïnstalleerd heb | zie ik hoe ik ze op mijn beginscherm zet |
-| S34 | iPhone, scherm aan, rust loopt af | kijk | kleurt het scherm op en klinkt er een kort geluid, tenzij ik dat uitzette |
-| S35 | Een back-up van Android | op iPhone terugzet | klopt alles |
+| A1 | Lege app | open | zie ik *Zelf opbouwen* en *Back-up terugzetten*, en geen enkele oefening |
+| A2 | Nog geen oefeningen | een sessie maak en een oefening toevoeg | maak ik de oefening ter plaatse en staat ze daarna in de sessie |
+| A3 | Oefening "Squat" bestaat | "squat " maak | weigert de app: die naam bestaat al |
+| A4 | Reps van 12 tot 8 ingevuld | bewaar | weigert de app en wijst het veld aan |
+| A5 | Lat Pulldown staat al in Boven | ze nog eens toevoeg | is ze niet te kiezen, met de reden erbij |
+| A6 | Boven bestaat | ze twee keer in week 1 zet | staan er twee geplande sessies, die ik apart kan doen |
+| A7 | Week 1 heeft 3 sessies | week 1 zeven keer kopieer | heb ik 8 weken en 24 geplande sessies |
+| A8 | Een sessie zonder oefeningen | in een week zet of start | kan dat niet, met de reden erbij |
+| A9 | Twee opeenvolgende oefeningen | als superset koppel | gaat de app tijdens de workout meteen van de ene naar de andere |
+| A10 | Een formulier met wijzigingen | teruggaan kies | vraagt de app of ik wil bewaren |
+| A11 | Geen programma | Vandaag open | zie ik mijn sessies om los te starten, en **Programma maken** |
 
-S33 tot S35 worden ook op een echte iPhone nagekeken: de automatische tests draaien in Chrome.
+### B. Trainen
+
+| Nr. | Gegeven | Als ik… | Dan… |
+|---|---|---|---|
+| B1 | Week 1: Boven, Benen, Boven | Vandaag open | stelt de app Boven voor |
+| B2 | Hetzelfde | eerst Benen doe | is Benen gedaan en blijft Boven het voorstel |
+| B3 | Laatste workout was 3 weken geleden | open | gaat de app verder bij dezelfde open sessie |
+| B4 | Een gemiste sessie | niets doe | blijft ze open en blijft ze het voorstel |
+| B5 | Een gemiste sessie | ze oversla | stelt de app de volgende voor en telt ze niet als gedaan |
+| B6 | Een overgeslagen sessie | dat ongedaan maak | wordt ze weer voorgesteld |
+| B7 | Een lopend programma | Benen los start en afrond | verandert de teller niet, en telt Squat mee in voorstel en grafiek |
+| B8 | Workout bezig | een oefening zonder sets wissel | is de sessie de volgende keer ongewijzigd |
+| B9 | Workout bezig, één set gedaan | die oefening wil wisselen | kan dat niet; een oefening toevoegen wel |
+| B10 | Workout bezig | het programma wil wijzigen | kan dat niet tot de workout klaar is |
+
+### C. Gewicht
+
+| Nr. | Gegeven | Als ik… | Dan is het voorstel… |
+|---|---|---|---|
+| C1 | Lat Pulldown nog nooit gedaan | Boven start | 50 kg (startgewicht) |
+| C2 | Vorige keer 50 kg × 12 en 12 | Boven weer start | 55 kg |
+| C3 | Vorige keer 50 kg × 12 en 10 | Boven weer start | 50 kg |
+| C4 | Drie keer na elkaar het doel niet gehaald | Boven weer start | nog altijd 50 kg; ik kan zelf verlagen |
+| C5 | Ik verlaagde zelf naar 45 kg en deed 12 en 12 | Boven weer start | 50 kg |
+| C6 | Stap staat op 0, doel gehaald | Boven weer start | 50 kg |
+| C7 | Doel gehaald met 2 sets, daarna 3 sets ingesteld | Boven weer start | 55 kg: het doel van toen telt |
+| C8 | Lat Pulldown staat in Boven (55 kg) en in Rug (startgewicht 40) | Rug voor het eerst start | 40 kg |
+| C9 | Hetzelfde, maar Rug heeft geen startgewicht | Rug voor het eerst start | 55 kg, zonder verhoging |
+| C10 | Voorstel in Boven is 55 kg | Boven kopieer en de kopie start | 55 kg |
+| C11 | Een oefening met lichaamsgewicht, doel gehaald | ze weer doe | geen gewicht; de app toont de reps van de vorige keer |
+
+### D. Wijzigen
+
+| Nr. | Gegeven | Als ik… | Dan… |
+|---|---|---|---|
+| D1 | Boven 3 keer gedaan, 9 keer open | van 2 naar 3 sets ga | geldt dat voor de 9 open sessies; de 3 workouts tonen 2 sets |
+| D2 | Boven in elke week | in week 5 een kopie zet | verandert alleen week 5 |
+| D3 | Een oefening met resultaten | de naam wijzig | staat de nieuwe naam ook in Geschiedenis en Voortgang |
+| D4 | Een oefening met resultaten in kg/hand | de eenheid wijzig | weigert de app en legt uit waarom |
+| D5 | Een oefening zonder resultaten | de eenheid wijzig | lukt dat |
+| D6 | Week 3 half gedaan | een sessie toevoeg | komt ze achteraan in week 3 |
+| D7 | Een gedane geplande sessie | ze door een andere wil vervangen | weigert de app |
+| D8 | Een superset van twee | één ervan weghaal | is de andere weer een gewone oefening |
+| D9 | De volgorde in Boven gewijzigd | Boven start | zie ik de nieuwe volgorde |
+| D10 | Een oude workout gecorrigeerd | de oefening weer doe | rekent het voorstel met de correctie |
+
+### X. Verwijderen
+
+| Nr. | Gegeven | Als ik… | Dan… |
+|---|---|---|---|
+| X1 | Oefening in Boven en Rug | ze verwijder | weigert de app en noemt beide sessies |
+| X2 | Oefening in geen sessie, 5 resultaten | ze verwijder | verdwijnt ze uit de keuzelijst; resultaten en grafiek blijven |
+| X3 | Daarna | een oefening met dezelfde naam maak | biedt de app aan de oude terug te halen |
+| X4 | Boven staat open in week 5 tot 8 | Boven verwijder | weigert de app en biedt vervangen of weghalen aan |
+| X5 | Boven alleen nog gedaan | Boven verwijder | blijven de workouts zichtbaar met naam en sets |
+| X6 | Benen heeft één oefening en staat open | die oefening weghaal | weigert de app |
+| X7 | Week 2 gedaan, week 5 open | week 5 verwijder | lukt dat en wordt week 6 week 5 |
+| X8 | Een gedane sessie in week 6 | week 5 verwijder | weigert de app |
+| X9 | Een gedane geplande sessie | de workout verwijder | staat ze weer open |
+| X10 | Om het even wat | verwijder en dan annuleer | is er niets veranderd |
+
+### F. Einde van het programma
+
+| Nr. | Gegeven | Als ik… | Dan… |
+|---|---|---|---|
+| F1 | Eén open sessie over | ze afrond | zie ik de samenvatting en daarna het overzicht van het programma |
+| F2 | Eén open sessie over | ze oversla | is het programma ook afgelopen |
+| F3 | Afgelopen, laatste voorstel Lat Pulldown 70 kg | **Herhalen** kies | staat alles open, de teller op 0 en het voorstel op 70 kg |
+| F4 | Afgelopen | **Aanpassen en herhalen** kies | kan ik eerst weken wijzigen; de vorige ronde blijft in Geschiedenis |
+| F5 | Afgelopen | **Nieuw programma** kies | begin ik met één lege week, met al mijn oefeningen en sessies |
+| F6 | Afgelopen | **Later kiezen** kies | kan ik losse sessies doen en de keuze later maken |
+| F7 | Halverwege | een nieuw programma begin | vraagt de app bevestiging en blijven mijn workouts bestaan |
+| F8 | Afgelopen | een week toevoeg | loopt het programma weer verder met die week |
+
+### G. Opslag en toestel
+
+| Nr. | Gegeven | Als ik… | Dan… |
+|---|---|---|---|
+| G1 | Resultaten en aanpassingen uit de huidige versie | bijwerk | zijn alle workouts, voorstellen en records gelijk |
+| G2 | Een lopende workout uit de huidige versie | bijwerk | ga ik verder bij dezelfde set |
+| G3 | Een back-up uit de huidige versie | terugzet | klopt alles en is het schema een gewoon programma |
+| G4 | Een back-up met een week die naar een onbekende sessie verwijst | terugzet | weigert de app en wijzigt niets |
+| G5 | Een back-up van Android | op iPhone terugzet | klopt alles |
+| G6 | Vliegtuigstand | alles hierboven doe | werkt alles |
+| G7 | iPhone, geopend in Safari | nog niet geïnstalleerd heb | zie ik hoe ik de app op mijn beginscherm zet |
+| G8 | iPhone, scherm aan | de rust laat aflopen | kleurt het scherm op en klinkt een kort geluid, tenzij dat uit staat |
+
+G5 tot G8 worden ook op een echte iPhone nagekeken: de automatische tests draaien in Chrome.
 
 ## 7. Gevolgen voor bestaande eisen
 
 | Eis | Wordt |
 |---|---|
-| E1 Vast schema | Het schema van 12 weken is een voorbeeld dat je kunt kiezen en wijzigen |
-| E2 Volgende sessie | Slaat ook overgeslagen sessies over. Zonder programma toont Vandaag de lijst met trainingen |
-| E3 Volgorde | De app stelt de volgorde van de vorige keer voor, tenzij je de training daarna zelf herschikt hebt |
-| E10 Voorstel | Aangevuld voor gewisselde en toegevoegde oefeningen |
-| E12 Oude training toevoegen | Kan ook als losse training |
-| E13 Voortgang | "x van y sessies" volgt het eigen programma, met overgeslagen sessies apart |
+| E1 Vast schema | Alleen nog het eigen programma van de bestaande gebruiker. Nieuwe gebruikers zien het niet |
+| E2 Volgende sessie | Vervangen door E29. Zonder programma toont Vandaag de eigen sessies |
+| E3 Volgorde | Volgorde van de vorige keer, tenzij de sessie daarna herschikt is |
 | E9 Rusttimer | Op iPhone schermkleur en geluid in plaats van trillen |
+| E10 Voorstel | Vervangen door E32 en de regels in deel 4 |
+| E12 Oude training toevoegen | Kan ook als losse sessie |
+| E13 Voortgang | "x van y sessies" volgt het eigen programma, met overgeslagen sessies apart |
 | E17 Back-up | Nieuwe versie; oude back-ups blijven bruikbaar |
 | E22 Schema aanpassen | Vervangen door E26–E28. "Terug naar het schema" verdwijnt |
 
-**Niet in deze uitbreiding:** meerdere programma's tegelijk, meerdere gebruikers op één telefoon, een schema delen met iemand anders, opwarmsets, oefeningen op tijd en automatische lichtere weken.
+**Niet in deze uitbreiding:** een voorbeeldschema, vaste blokken binnen een sessie, meerdere programma's tegelijk, meerdere gebruikers op één telefoon, een programma delen, opwarmsets, oefeningen op tijd en automatisch verlagen of lichtere weken.
 
-## 8. Vragen
+## 8. Beslissingen en open vragen
 
-| Nr. | Vraag | Voorstel |
-|---|---|---|
-| V7 | Heeft elke gebruiker een eigen telefoon, en welke? | **Beslist:** eigen telefoon, één Android en één iPhone (E36) |
-| V8 | Moet een lege app een lijst met bekende oefeningen aanbieden? | Nee, je typt ze zelf. Wie wil, kiest het voorbeeldschema |
-| V9 | Verdwijnt "extra sessie" en komt "overslaan" in de plaats? | Ja. Het huidige schema telt dan 46 sessies in plaats van 36 + 10 |
-| V10 | Mag je trainen zonder programma? | Ja, dan kan een nieuwe gebruiker meteen beginnen |
-| V11 | Moet je supersets zelf kunnen maken? | Ja, met twee oefeningen; training B gebruikt er al een |
-| V12 | Mag je een oefening wisselen of toevoegen tijdens een workout? | Ja, alleen voor die keer |
-| V13 | Geluid op iPhone na de rust? | Ja, kort en uit te zetten |
+| Nr. | Vraag | Antwoord | Status |
+|---|---|---|---|
+| V7 | Eigen telefoon per gebruiker? | Ja: één Android en één iPhone | **Beslist** |
+| V8 | Voorbeeldschema voor een nieuwe gebruiker? | Nee, de app begint leeg | **Beslist** |
+| V9 | "Overslaan" in plaats van "extra sessie"? | Ja; het huidige schema telt dan 46 sessies in plaats van 36 + 10 | Voorstel |
+| V10 | Losse sessies zonder programma? | Ja | Voorstel |
+| V11 | Zelf supersets maken? | Ja, telkens twee oefeningen | Voorstel |
+| V12 | Oefening wisselen of toevoegen tijdens een workout? | Ja, alleen voor die keer | Voorstel |
+| V13 | Geluid op iPhone na de rust? | Ja, kort en uit te zetten | Voorstel |
+| V14 | Sessies los definiëren en in weken zetten? | Ja | **Beslist** |
+| V15 | Een extra niveau (blokken) binnen een sessie? | Nee | Voorstel |
+| V16 | Weken aan de kalender koppelen? | Nee, op eigen tempo | Voorstel |
+| V17 | Gewicht automatisch verlagen als het doel niet lukt? | Nee, zelf doen | Voorstel |
+| V18 | Eigen gewicht per sessie voor dezelfde oefening? | Ja | Voorstel |
+| V19 | Keuzes aan het einde van het programma? | Herhalen, aanpassen en herhalen, nieuw, later kiezen | Voorstel |
