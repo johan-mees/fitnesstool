@@ -19,6 +19,9 @@ test('T22: echte app en testversie naast elkaar, ook bij een update en offline',
   const echt = t.p, proef = t.p = await t.ctx.newPage();
   await proef.goto(testUrl); await kop('Training A'); await offlineKlaar(); assert.equal(await proef.title(), 'Fitness TEST');
   assert.equal(await proef.evaluate(() => getComputedStyle(document.body, '::after').content), '"TEST"');
+  // Met hetzelfde id ziet Chrome de testversie als de echte app en biedt het geen installatie aan.
+  const kenmerk = async (p) => (await (await t.ctx.newCDPSession(p)).send('Page.getAppManifest')).manifest.id;
+  const ids = [await kenmerk(echt), await kenmerk(proef)]; assert.ok(ids[0] && ids[1] && ids[0] !== ids[1], ids.join(' en '));
   await tik(/Lat Pulldown/); await set(33); await t.p.getByText('Set 2 van 2').waitFor();
   assert.deepEqual(await staat(proef), { db: ['fitnessapp', 'fitnesstool'], kopie: ['fitnessapp-test', 'fitnesstool-app'] });
   assert.deepEqual([await sets(proef, 'fitnesstool'), await sets(proef, 'fitnessapp')], [[51], [33]]);

@@ -27,6 +27,7 @@ const vervang = (bestand, ...paren) => {
   fs.writeFileSync(f, s);
 };
 vervang('sw.js', ["PREFIX = 'fitnesstool-app-'", "PREFIX = 'fitnessapp-test-'"]);
-vervang('manifest.webmanifest', ['"name": "Fitnesstool"', '"name": "Fitness TEST"'], ['"short_name": "Fitness"', '"short_name": "Fitness TEST"']);
+// Chrome leest id vanaf het begin van het adres: './' geeft dus voor beide apps hetzelfde. Met een eigen id zijn ze naast elkaar te installeren.
+vervang('manifest.webmanifest', ['"id": "./"', '"id": "/fitnessapp/"'], ['"name": "Fitnesstool"', '"name": "Fitness TEST"'], ['"short_name": "Fitness"', '"short_name": "Fitness TEST"']);
 vervang('index.html', ['<title>Fitnesstool', '<title>Fitness TEST'], ['app-title" content="Fitness"', 'app-title" content="Fitness TEST"']);
 execFileSync('node', [path.join(__dirname, 'versie.cjs'), docs], { stdio: 'inherit' });
