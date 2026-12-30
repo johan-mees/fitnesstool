@@ -31,12 +31,12 @@ export function vandaag(app) {
       h('p', {}, v.gedaan + v.overgeslagen === v.totaal && !app.gekozen ? 'Je programma is afgelopen. Je kunt een sessie herhalen.' : 'Tik op de oefening waarmee je begint')),
     h('main', {}, oefeningKeuze(app),
       h('p.stil', {}, `${v.gedaan} van ${v.totaal} sessies gedaan${v.overgeslagen ? `, ${v.overgeslagen} overgeslagen` : ''}`), offline(app)),
-    h('div.onder', {}, h('button.knop', { type: 'button', onclick: () => app.toon('sessies') }, 'Andere sessie')),
+    h('div.onder', {}, h('button.knop', { type: 'button', onclick: () => app.openKeuze() }, 'Andere sessie')),
     menu(app, 'vandaag'),
   ];
 }
 
-const STAPPEN = [['Maak een sessie', 'Kies oefeningen, sets, reps en gewicht'], ['Train meteen', 'De app onthoudt je gewichten en stelt een verhoging voor']];
+const STAPPEN = [['Maak een sessie', 'Kies oefeningen, sets, reps en gewicht'], ['Train meteen, of maak een programma', 'Zet je sessies in weken']];
 function welkom(app) {
   return [
     h('header', {}, h('h1', { tabindex: -1 }, 'Welkom'), h('p.stil', {}, 'De app is nog leeg. Je bouwt alles zelf op.')),
@@ -46,10 +46,16 @@ function welkom(app) {
 }
 function zonderProgramma(app) {
   const l = app.keuzeSessies(), klaar = l.some((s) => s.oefeningen.length);
-  const [tekst, knop, doe] = klaar ? [] : l.length ? [`${l[0].naam} heeft nog geen oefeningen. Voeg ze toe, dan kun je trainen.`, 'Oefeningen toevoegen', () => app.openSessie(l[0].id)]
+  let [tekst, knop, doe] = klaar ? [] : l.length ? [`${l[0].naam} heeft nog geen oefeningen. Voeg ze toe, dan kun je trainen.`, 'Oefeningen toevoegen', () => app.openSessie(l[0].id)]
     : ['Je hebt nog geen sessie. Maak er één om te kunnen trainen.', 'Sessie maken', app.nieuweSessie];
+  const p = app.programma;
+  // Met een leeg programma is de volgende stap een week of een sessie erin (X14); een losse sessie kan altijd.
+  if (klaar) [tekst, knop, doe] = !p ? [null, 'Programma maken', app.maakProgramma]
+    : !p.weken.length ? ['Je programma heeft nog geen weken.', 'Week toevoegen', app.voegWeekToe]
+    : app.voortgang().totaal ? ['Je programma is afgelopen.', 'Naar je programma', () => app.toon('programma')]
+    : ['Je programma heeft nog geen sessies.', 'Sessie toevoegen', () => app.openWeek(p.weken[0].id)];
   return [
-    h('header', {}, h('div.rij', {}, h('p.stil', {}, 'Geen programma'), instellingen(app)), h('h1', { tabindex: -1 }, klaar ? 'Kies een sessie' : 'Bijna klaar')),
+    h('header', {}, h('div.rij', {}, h('p.stil', {}, p ? p.naam : 'Geen programma'), instellingen(app)), h('h1', { tabindex: -1 }, klaar ? 'Kies een sessie' : 'Bijna klaar'), klaar && tekst && h('p', {}, tekst)),
     h('main', {}, klaar ? sessieLijst(app, 'vandaag') : h('p', {}, tekst), offline(app)),
     knop && h('div.onder', {}, h('button.knop.hoofd', { type: 'button', onclick: doe }, knop)),
     menu(app, 'vandaag'),

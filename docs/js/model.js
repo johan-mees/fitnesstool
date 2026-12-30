@@ -119,3 +119,24 @@ export function wekenTekst(weken) {
   const l = reeksen.flatMap(([a, b]) => (b === a ? [`${a}`] : b === a + 1 ? [`${a}`, `${b}`] : [`${a} tot ${b}`]));
   return `week ${l.length > 1 ? `${l.slice(0, -1).join(', ')} en ${l.at(-1)}` : l[0]}`;
 }
+
+// ---- Een programma wijzigen. Ook hier blijft het oude programma ongemoeid. ----
+const nieuwId = () => crypto.randomUUID();
+const metWeken = (p, doe) => { const l = structuredClone(p.weken); return { ...p, weken: doe(l) ?? l }; };
+const schuif = (l, i, richting) => { const j = i + richting; if (i >= 0 && l[j]) [l[i], l[j]] = [l[j], l[i]]; };
+const nieuweWeek = (sessies = []) => ({ id: nieuwId(), plekken: sessies.map((sessie) => ({ id: nieuwId(), sessie })) });
+
+export const nieuwProgramma = (naam) => ({ id: nieuwId(), naam, weken: [nieuweWeek()] });
+export const voegWeekToe = (p) => metWeken(p, (l) => { l.push(nieuweWeek()); });
+/** Zet `keer` kopieën achteraan. Alles in een kopie staat open; `magMee(sessieId)` laat verwijderde of lege sessies weg. */
+export const kopieerWeek = (p, id, keer, magMee = () => true) => metWeken(p, (l) => {
+  const sessies = l[plaats(l, id)].plekken.map((x) => x.sessie).filter(magMee);
+  for (let i = 0; i < keer; i++) l.push(nieuweWeek(sessies));
+});
+export const haalWeekWeg = (p, id) => metWeken(p, (l) => l.filter((w) => w.id !== id));
+export const verplaatsWeek = (p, id, richting) => metWeken(p, (l) => schuif(l, plaats(l, id), richting));
+export const voegPlekToe = (p, weekId, sessie) => metWeken(p, (l) => { l[plaats(l, weekId)].plekken.push({ id: nieuwId(), sessie }); });
+export const verplaatsPlek = (p, id, richting) => metWeken(p, (l) => { for (const w of l) schuif(w.plekken, plaats(w.plekken, id), richting); });
+export const haalPlekkenWeg = (p, ids) => metWeken(p, (l) => { for (const w of l) w.plekken = w.plekken.filter((x) => !ids.includes(x.id)); });
+export const vervangSessie = (p, ids, sessie) => metWeken(p, (l) => { for (const w of l) for (const x of w.plekken) if (ids.includes(x.id)) x.sessie = sessie; });
+export const zetOvergeslagen = (p, id, aan) => metWeken(p, (l) => { for (const w of l) for (const x of w.plekken) if (x.id === id) { if (aan) x.overgeslagen = true; else delete x.overgeslagen; } });

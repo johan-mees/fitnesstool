@@ -25,7 +25,9 @@ export function sessie(app) {
         vol && h('button.knop', { type: 'button', onclick: () => app.bereidVoor(s.id, 'sessie') }, 'Nu trainen'),
         h('div.rij', {}, h('button.knop', { type: 'button', onclick: app.hernoemSessie }, 'Naam wijzigen'), h('button.knop', { type: 'button', onclick: app.kopieerSessie }, 'Kopiëren')),
         h('button.knop.weg', { type: 'button', onclick: app.verwijderSessie }, 'Sessie verwijderen'))),
-    h('div.onder', {}, h('button.knop.hoofd', { type: 'button', onclick: app.kiesOefening }, 'Oefening toevoegen')),
+    h('div.onder', {}, h('button.knop.hoofd', { type: 'button', onclick: app.kiesOefening }, 'Oefening toevoegen'),
+      // Gemaakt vanuit een week: meteen erin zetten.
+      app.sessieVan === 'weekkies' && vol && h('button.knop', { type: 'button', onclick: () => app.kiesSessie(s.id) }, `In week ${app.weekNr()} zetten`)),
   ];
 }
 

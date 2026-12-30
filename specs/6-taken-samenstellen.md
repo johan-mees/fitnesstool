@@ -75,9 +75,9 @@ Doel: het vaste schema wordt een gewoon programma in de database. Aan de buitenk
 
 ## Fase 11: weken en programma
 
-- [ ] **T35. Programma en weken** (E28, E34; A6, A7, A8, D1, D2, D6, D7, O1, O2, O6)
-- [ ] **T36. Verwijderen in een programma** (E35; X4, X5, X6, X7, X8, X11, X12, X13, X14)
-- [ ] **T37. Programma volgen en overslaan** (E29; B1–B7, X9)
+- [x] **T35. Programma en weken** (E28, E34; A6, A7, A8, D1, D2, D6, D7, O1, O2, O6)
+- [x] **T36. Verwijderen in een programma** (E35; X4, X5, X6, X7, X8, X11, X12, X13, X14)
+- [x] **T37. Programma volgen en overslaan** (E29; B1–B7, X9)
   Voortgang toont "x van y sessies" van het eigen programma.
 
 **Controle op beide telefoons**

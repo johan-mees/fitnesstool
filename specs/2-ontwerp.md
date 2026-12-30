@@ -138,6 +138,12 @@ Het vooraf ingevulde aantal reps is de bovengrens. Vanaf de tweede set neemt de 
 - Correcties aan één workout vormen samen één stap, zolang ze open blijft.
 - De eerste keer dat een workout bewaard wordt, vervallen alle stappen. Terwijl een workout loopt, weigert de database elke andere wijziging.
 
+### Programma en weken (E28, E29, E35)
+
+- Weken en geplande sessies hebben een eigen id. Het weeknummer volgt uit de plaats, dus latere weken schuiven vanzelf op.
+- Een gekopieerde week komt achteraan en staat helemaal open. Verwijderde of lege sessies gaan niet mee.
+- Verwijder je een workout, dan staat de geplande sessie weer open. Bestaat die sessie niet meer of is ze leeg, dan verdwijnt ze uit de week.
+
 ### Superset (E3)
 
 Twee opeenvolgende oefeningen kunnen gekoppeld zijn. Na de eerste opent meteen de tweede, zonder rust. De rusttijd van de tweede start daarna, en dan ga je verder met de volgende set van de eerste.

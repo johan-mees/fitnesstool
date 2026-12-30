@@ -11,6 +11,8 @@ const DELEN = [
   ['Zelf samenstellen', [
     'In Schema maak je oefeningen en sessies. Een oefening maak je één keer en gebruik je in zoveel sessies als je wilt.',
     'In een sessie heeft elke oefening eigen sets, reps, gewicht en rusttijd. Tik op de oefening om ze te wijzigen.',
+    'Een programma zet je sessies in weken. Maak één week en kopieer ze zo vaak als nodig. Je volgt het op je eigen tempo, los van de kalender.',
+    'Een sessie gemist? Ze blijft open staan. Wil je ze niet meer doen, kies dan Andere sessie en Overslaan.',
     'Wat je gedaan hebt, verandert nooit als je een sessie wijzigt.',
     'Iets verwijderen kan zodra niets anders het nog nodig heeft. Je resultaten blijven altijd bestaan.',
   ]],

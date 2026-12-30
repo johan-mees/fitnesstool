@@ -24,7 +24,7 @@ test('E6: notitie komt terug en blijft gewone tekst', async () => {
 });
 test('E2: andere sessie kiezen, ook training C met lichaamsgewicht', async () => {
   await tik('Andere sessie'); await kop('Kies een sessie');
-  await t.p.getByRole('group', { name: 'Week 3' }).getByRole('button', { name: /Training C/ }).click(); await kop('Training C');
+  await t.p.getByRole('group', { name: 'Week 3' }).getByRole('button', { name: /Training C/ }).click(); await tik('Deze sessie doen'); await kop('Training C');
   await tik(/Knee Raise/); assert.equal(await t.p.locator('#gewicht').count(), 0); await set(undefined, 14);
   assert.equal((await opgeslagen())[0].oefeningen[0].sets[0].gewicht, null);
 });

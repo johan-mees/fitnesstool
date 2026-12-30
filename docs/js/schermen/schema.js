@@ -15,8 +15,11 @@ export function schema(app) {
   return [
     h('header', {}, h('h1', { tabindex: -1 }, 'Schema')),
     h('main', {},
-      app.programma && h('h2', {}, 'Programma'),
-      app.programma && h('ul.regels', {}, h('li', {}, h('span', {}, app.programma.naam), h('b', {}, `${v.gedaan} van ${v.totaal} gedaan`))),
+      app.programma ? h('h2', {}, 'Programma') : kop('Programma', 'Programma maken', app.maakProgramma),
+      app.programma ? h('ul.lijst', {}, h('li', {}, h('button', { type: 'button', onclick: () => app.toon('programma') },
+        h('span', {}, h('b', {}, app.programma.naam), h('small', {}, `${aantal(app.programma.weken.length, 'week', 'weken')}, ${aantal(v.totaal, 'sessie', 'sessies')}`)),
+        h('span.rechts', {}, h('b.start', {}, 'Open'), h('small', {}, `${v.gedaan} van ${v.totaal} gedaan`)))))
+        : h('p.stil', {}, 'Een programma zet je sessies in weken. Je kunt ook zonder.'),
       kop('Sessies', 'Nieuwe sessie', app.nieuweSessie),
       sessies.length ? h('ul.lijst', {}, sessies.map(sessieRij)) : h('p.stil', {}, 'Een sessie is een lijst oefeningen die je na elkaar doet. Maak er eerst één.'),
       kop('Oefeningen', 'Nieuwe oefening', () => app.openOefening(null)),

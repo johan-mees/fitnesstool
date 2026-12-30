@@ -4,6 +4,6 @@
   "type": "module",
   "scripts": {
     "versie": "node tools/versie.cjs",
-    "test": "node tools/versie.cjs --controle && node --test tests/*.test.cjs tests/*.test.js"
+    "test": "node tools/versie.cjs --controle && node --test --test-concurrency=6 tests/*.test.cjs tests/*.test.js"
   }
 }

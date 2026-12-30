@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { voegOefeningToe, haalOefeningWeg, verplaats, koppel, maakLos, kanKoppelen, wekenTekst, oefeningFout, sessieFout, programmaFout, oefeningenVoor, plekken, EENHEDEN } from '../docs/js/model.js';
+import { nieuwProgramma, voegWeekToe, kopieerWeek, haalWeekWeg, verplaatsWeek, voegPlekToe, verplaatsPlek, haalPlekkenWeg, vervangSessie, zetOvergeslagen, voegOefeningToe, haalOefeningWeg, verplaats, koppel, maakLos, kanKoppelen, wekenTekst, oefeningFout, sessieFout, programmaFout, oefeningenVoor, plekken, EENHEDEN } from '../docs/js/model.js';
 const oefs = [{ id: 'lat', naam: 'Lat Pulldown', eenheid: 'kg', perKant: false }, { id: 'press', naam: 'Shoulder Press', eenheid: 'kg/kant', perKant: false }, { id: 'weg', naam: 'Oud', eenheid: 'kg', perKant: false, verwijderd: true }];
 const rij = (x = {}) => ({ id: 'lat', sets: 2, min: 8, max: 12, startgewicht: 50, stap: 5, rustSec: 90, superset: false, ...x });
 const sessie = (oefeningen, x = {}) => ({ id: 's', naam: 'Boven', oefeningen, ...x });
@@ -58,3 +58,14 @@ test('E27, D8: verplaatsen, weghalen en koppelen houden supersets heel', () => {
   assert.equal(na('a b', (s) => voegOefeningToe(s, alle[2])), 'a b c');
 });
 test('weken in woorden', () => { assert.deepEqual([[4], [5, 4], [4, 5, 6, 8], [1, 3, 5]].map(wekenTekst), ['week 4', 'week 4 en 5', 'week 4 tot 6 en 8', 'week 1, 3 en 5']); });
+
+test('E28: het programma wijzigen laat het origineel heel en houdt elke plek uniek', () => {
+  const tekst = (p) => p.weken.map((w) => w.plekken.map((x) => x.sessie + (x.overgeslagen ? '-' : '')).join('')).join(' ');
+  let p = nieuwProgramma('P'); assert.equal(tekst(p), '');
+  const stap = (doe, uit) => { const kopie = structuredClone(p), r = doe(p); assert.deepEqual(p, kopie); const ids = r.weken.flatMap((w) => [w.id, ...w.plekken.map((x) => x.id)]); assert.equal(new Set(ids).size, ids.length); p = r; assert.equal(tekst(p), uit); };
+  const w = (i) => p.weken[i].id, k = (i, j) => p.weken[i].plekken[j].id;
+  for (const [s, uit] of [['a', 'a'], ['b', 'ab'], ['a', 'aba']]) stap((x) => voegPlekToe(x, w(0), s), uit);
+  stap((x) => zetOvergeslagen(x, k(0, 1), true), 'ab-a'); stap((x) => kopieerWeek(x, w(0), 2), 'ab-a aba aba'); stap((x) => vervangSessie(x, [k(1, 0), k(2, 2)], 'c'), 'ab-a cba abc');
+  stap((x) => verplaatsPlek(x, k(1, 0), 1), 'ab-a bca abc'); stap((x) => verplaatsPlek(x, k(1, 0), -1), 'ab-a bca abc'); stap((x) => verplaatsWeek(x, w(2), -1), 'ab-a abc bca'); stap((x) => verplaatsWeek(x, w(2), 1), 'ab-a abc bca');
+  stap((x) => haalPlekkenWeg(x, [k(0, 1), k(2, 0)]), 'aa abc ca'); stap((x) => haalWeekWeg(x, w(1)), 'aa ca'); stap((x) => kopieerWeek(x, w(1), 1, (s) => s !== 'c'), 'aa ca a'); stap(voegWeekToe, 'aa ca a ');
+});
