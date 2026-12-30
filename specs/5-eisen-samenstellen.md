@@ -15,7 +15,7 @@ Elke gebruiker bouwt zelf een programma op, vanaf een lege app of vanuit een bes
 | **Nieuwe gebruiker** | Een lege app | Stap voor stap een eigen programma opbouwen, en snel een eerste training kunnen doen |
 | **Bestaande gebruiker** | Het schema van 12 weken en eigen resultaten | Na de update werkt alles verder, zonder iets opnieuw in te voeren |
 
-Elke gebruiker heeft de app op een eigen telefoon, met eigen gegevens. Er komen geen accounts.
+Elke gebruiker heeft de app op een eigen telefoon, met eigen gegevens. De bestaande gebruiker heeft Android, de nieuwe een iPhone. Er komen geen accounts.
 
 ## 2. Model
 
@@ -121,6 +121,16 @@ Bij lichaamsgewicht zijn er geen startgewicht en stap.
 **E35. Alles zit in de back-up.**
 - Een back-up bevat ook oefeningen, trainingen en programma.
 - Een back-up waarin verwijzingen niet kloppen, wordt geweigerd en wijzigt niets.
+
+### iPhone
+
+**E36. De app werkt ook op een iPhone.**
+- Alles werkt zoals op Android, ook offline, behalve wat hieronder staat. De iPhone heeft minstens iOS 18.4.
+- **Installeren** gaat via Safari: Deel, Zet op beginscherm. Wie de app in Safari opent zonder te installeren, krijgt die uitleg te zien voordat er gegevens worden ingevoerd.
+- **Einde van de rust:** een iPhone laat webapps niet trillen. Daarom kleurt het hele scherm op, en klinkt er een kort geluid dat je kunt uitzetten. In de stille stand is er mogelijk geen geluid. Op Android blijft het bij trillen.
+- **Terug** kan op elk scherm met een knop, want een iPhone heeft geen terugknop.
+- **Back-up** gaat via het deelmenu, bijvoorbeeld naar Bestanden of iCloud Drive. Een back-up van Android werkt op iPhone en omgekeerd.
+- Bij het invullen zoomt het scherm niet in, en het icoon op het beginscherm klopt.
 
 ## 4. Regels
 
@@ -257,6 +267,11 @@ Elk scenario wordt een automatische test.
 | S30 | Een formulier met wijzigingen | op de terugknop tik | vraagt de app of ik wil bewaren |
 | S31 | Een back-up met een sessie zonder bestaande training | terugzet | weigert de app en wijzigt niets |
 | S32 | Vliegtuigstand | alles hierboven doe | werkt alles |
+| S33 | iPhone, app geopend in Safari | nog niet geïnstalleerd heb | zie ik hoe ik ze op mijn beginscherm zet |
+| S34 | iPhone, scherm aan, rust loopt af | kijk | kleurt het scherm op en klinkt er een kort geluid, tenzij ik dat uitzette |
+| S35 | Een back-up van Android | op iPhone terugzet | klopt alles |
+
+S33 tot S35 worden ook op een echte iPhone nagekeken: de automatische tests draaien in Chrome.
 
 ## 7. Gevolgen voor bestaande eisen
 
@@ -268,6 +283,7 @@ Elk scenario wordt een automatische test.
 | E10 Voorstel | Aangevuld voor gewisselde en toegevoegde oefeningen |
 | E12 Oude training toevoegen | Kan ook als losse training |
 | E13 Voortgang | "x van y sessies" volgt het eigen programma, met overgeslagen sessies apart |
+| E9 Rusttimer | Op iPhone schermkleur en geluid in plaats van trillen |
 | E17 Back-up | Nieuwe versie; oude back-ups blijven bruikbaar |
 | E22 Schema aanpassen | Vervangen door E26–E28. "Terug naar het schema" verdwijnt |
 
@@ -277,9 +293,10 @@ Elk scenario wordt een automatische test.
 
 | Nr. | Vraag | Voorstel |
 |---|---|---|
-| V7 | Heeft elke gebruiker een eigen telefoon, en is dat Android? | Ja, eigen Android-telefoon |
+| V7 | Heeft elke gebruiker een eigen telefoon, en welke? | **Beslist:** eigen telefoon, één Android en één iPhone (E36) |
 | V8 | Moet een lege app een lijst met bekende oefeningen aanbieden? | Nee, je typt ze zelf. Wie wil, kiest het voorbeeldschema |
 | V9 | Verdwijnt "extra sessie" en komt "overslaan" in de plaats? | Ja. Het huidige schema telt dan 46 sessies in plaats van 36 + 10 |
 | V10 | Mag je trainen zonder programma? | Ja, dan kan een nieuwe gebruiker meteen beginnen |
 | V11 | Moet je supersets zelf kunnen maken? | Ja, met twee oefeningen; training B gebruikt er al een |
 | V12 | Mag je een oefening wisselen of toevoegen tijdens een workout? | Ja, alleen voor die keer |
+| V13 | Geluid op iPhone na de rust? | Ja, kort en uit te zetten |
