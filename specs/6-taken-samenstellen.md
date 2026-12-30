@@ -122,6 +122,10 @@ Eisen, scenario's en taken T52 tot T55 staan in [8-eisen-uitvoering.md](8-eisen-
   4. *Gebruiker:* installeer op iPhone de echte app en zet daar de back-up van de testversie terug.
   5. De testversie mag weg, of blijft staan voor latere uitbreidingen.
 
+## Fase 18: tijdens een training naar de startpagina
+
+Eisen, scenario's en taken T56 tot T58 staan in [9-eisen-tussendoor.md](9-eisen-tussendoor.md).
+
 ## Risico's
 
 | Risico | Wat we doen |

@@ -1,10 +1,20 @@
-import { h, getal, leesGetal, datumTekst, sessieTekst, oordeel } from '../ui.js';
+import { h, getal, leesGetal, datumTekst, sessieTekst, setsTekst, vormTekst, oordeel } from '../ui.js';
 import { repsTekst, zetUitvoering } from '../model.js';
 import { voorstel } from '../regels.js';
 import { datumVelden } from './geschiedenis.js';
 
+/** Tijdens een training is een oude training alleen te lezen (E54). */
+const lezen = (app, w) => [
+  h('header', {}, h('div.rij', {}, h('p.stil', {}, datumTekst(w.start, true)), h('button.link', { type: 'button', onclick: app.terug }, 'Terug')),
+    h('h1', { tabindex: -1 }, app.sessieNaam(w)), h('p.stil', {}, sessieTekst(w))),
+  h('main', {}, h('p.melding.let', {}, 'Je bent aan het trainen. Corrigeren kan zodra je training klaar is.'),
+    h('ul.regels.uitleg', {}, w.oefeningen.map((x) => h('li', {}, h('span', {}, app.oefeningNaam(x), app.metUitvoering && x.uitvoering && h('small.stil', {}, `Uitvoering: ${vormTekst(x.uitvoering).slice(2)}`)),
+      h('b', {}, x.sets.length ? setsTekst(x.sets) : 'niet gedaan'))))),
+];
+
 /** Eén workout bekijken, corrigeren of achteraf invullen; alles wordt meteen bewaard (E11, E12). */
 export function detail(app) {
+  if (app.workout) return lezen(app, app.detail);
   const w = app.detail, plan = app.plan(w.sessie);
   const status = h('p.stil', { role: 'status' }, app.isNieuw(w) ? 'Wordt bewaard zodra je de eerste set invult' : 'Wijzigingen worden meteen bewaard');
   const kop = h('p', {}, datumTekst(w.start, true));

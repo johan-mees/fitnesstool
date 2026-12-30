@@ -81,7 +81,7 @@ test('S12, S15, E43: een afgeronde training hervatten en opnieuw afronden telt Ã
   await t.p.close(); await nieuw(); await kop('Kies een oefening'); await tik(/Lat.*Ga verder/); await tekst('Set 2 van 2'); assert.equal(await t.p.inputValue('#gewicht'), '50'); await set(50, 12); await kop('Kies een oefening');
   await rondAf(); await tik('Sluiten'); await thuis(); await tekst('Klaar: 1 gedaan'); const l = await opgeslagen(); assert.deepEqual([l.length, l[0].oefeningen.map((x) => x.sets.length)], [1, [2, 0]]);
   // Ook via Geschiedenis, na een correctie die nog bewaard wordt.
-  await tik(/^Geschiedenis/); await tik(/Boven/); await kop('Boven'); await t.p.fill('#reps-press-1', '7'); await tik('Training hervatten'); await kop('Kies een oefening'); await tekst('3 van 4 sets gedaan'); assert.equal(await t.p.evaluate(() => history.state?.diep ?? 0), 0);
+  await tik(/^Geschiedenis/); await tik(/Boven/); await kop('Boven'); await t.p.fill('#reps-press-1', '7'); await tik('Training hervatten'); await kop('Kies een oefening'); await tekst('3 van 4 sets gedaan'); assert.equal(await t.p.evaluate(() => history.state?.diep ?? 0), 1);
 });
 test('S13: wat gewisseld of toegevoegd was, blijft na hervatten', async () => {
   const b = basis(); b.oefeningen.push(O('dips', 'Dips', 'lichaamsgewicht'), O('row', 'Roeien')); await begin({ ...b, programma: programma(['boven', 'benen']) }); await kaart('Start training'); await tik(/Lat/); await tik('Wisselen'); await tik(/Dips/); await kop('Dips'); await set(undefined, 9); await tekst('Set 2 van 2'); await tik('Lijst');

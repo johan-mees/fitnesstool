@@ -18,7 +18,7 @@ export function geschiedenis(app) {
     h('main', {},
       !l.length && h('p', {}, 'Nog geen trainingen. Na je eerste training vind je ze hier terug.'),
       delen.flatMap((d) => [h('h2', {}, d.week ? `Week ${d.week}` : 'Losse sessie'), d.ul])),
-    app.keuzeSessies().some((s) => s.oefeningen.length) && h('div.onder', {}, h('button.knop', { type: 'button', onclick: () => app.toon('toevoegen') }, 'Oude training toevoegen')),
+    !app.workout && app.keuzeSessies().some((s) => s.oefeningen.length) && h('div.onder', {}, h('button.knop', { type: 'button', onclick: () => app.toon('toevoegen') }, 'Oude training toevoegen')),
   ];
 }
 

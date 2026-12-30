@@ -5,6 +5,8 @@ const DELEN = [
     'Op de startpagina kies je eerst wat je wilt doen. Geel is trainen, blauw is je programma aanpassen.',
     'Tijdens het trainen verandert je programma nooit. Sessies en oefeningen wijzigen doe je bij Programma aanpassen.',
     'Was je aan het trainen, dan opent de app meteen weer daar.',
+    'Tijdens het trainen kun je via Lijst naar de startpagina, bijvoorbeeld om je voortgang te bekijken. Je training loopt door; tik op Verder trainen om terug te gaan. Had je nog geen set gedaan, dan vervalt ze vanzelf.',
+    'Je programma aanpassen of een oude training corrigeren kan zodra je training klaar is.',
   ]],
   ['Trainen', [
     'Kies Start training en tik op de oefening waarmee je begint. De volgorde kies je zelf.',

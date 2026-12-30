@@ -66,7 +66,7 @@ test('A10, E36: terug sluit eerst een open venster en laat het scherm staan', as
   await tik('Wijzig'); await t.p.locator('dialog textarea').fill('stand 4'); await venster('Bewaren'); await tekst('Notitie: stand 4'); await terug('Kies een oefening');
 });
 test('terugknop: na starten gaat één keer terug naar de lijst, en na afronden naar de startpagina', async () => {
-  await begin(); await doeLos(/^Boven/); await tekst('Tik op de oefening waarmee'); await tik(/Lat/); await kop('Lat'); await t.p.waitForTimeout(100); assert.equal(await t.p.evaluate(() => history.state.diep), 1); await terug('Kies een oefening');
+  await begin(); await doeLos(/^Boven/); await tekst('Tik op de oefening waarmee'); await tik(/Lat/); await kop('Lat'); await t.p.waitForTimeout(100); assert.equal(await t.p.evaluate(() => history.state.diep), 2); await terug('Kies een oefening');
   await tik(/Lat/); await set(50, 9); await tekst('Set 2 van 2'); await terug('Kies een oefening'); await tik('Training nu'); await tik('Ja, afronden'); await kop('zit erop'); await terug('Kies een sessie'); await tik('Schema'); await tik(/^Boven/); await kop('Boven'); await terug('Programma aanpassen'); await terug('Kies een sessie');
 });
 test('B7, E30: een losse sessie verandert de teller niet, wel het voorstel', async () => {

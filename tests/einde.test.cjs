@@ -68,7 +68,7 @@ test('F2, F6, F8: overslaan beëindigt ook; later kiezen, losse sessie, en een w
 });
 test('F4: aanpassen en herhalen laat de vorige ronde in Geschiedenis', async () => {
   const s = basis().sessies; s[1].verwijderd = true; await begin({ sessies: s, programma: programma(['boven', 'benen']), workouts: [doe('1.1', 'boven', 'lat', '01', 1, 1), doe('1.2', 'benen', 'squat', '02', 1, 2)] });
-  await kop('Programma klaar'); await tik('Aanpassen en herhalen'); await kop('Sterker'); await tekst('0 gedaan, 1 open'); assert.deepEqual(await weken(), ['boven'], 'een verwijderde sessie gaat niet mee'); await tik(/^Week 1 /); await tik('Sessie toevoegen'); await tik(/Boven/); assert.deepEqual(await weken(), ['boven boven']);
+  await kop('Programma klaar'); await tik('Aanpassen en herhalen'); await kop('Sterker'); await tekst('0 gedaan, 1 open'); assert.deepEqual(await weken(), ['boven'], 'een verwijderde sessie gaat niet mee'); await tik(/^Week 1 /); await tik('Sessie toevoegen'); await tik(/Boven/); await kop('Week 1'); assert.deepEqual(await weken(), ['boven boven']);
   await terug('Sterker'); await terug('Programma aanpassen'); await tik('Geschiedenis'); await kop('Geschiedenis'); assert.equal(await t.p.locator('main .lijst li').count(), 2); await terug('Boven'); await stand('0 van 2');
 });
 test('F5, F7: een nieuw programma, aan het einde en halverwege', async () => {

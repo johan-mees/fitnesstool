@@ -25,3 +25,9 @@ test('elk scenario van uitvoering (U) heeft een test', () => {
   assert.equal(scenarios.length, 16);
   assert.deepEqual(scenarios.filter((s) => !new RegExp(`\\b${s}\\b`).test(titels)), []);
 });
+test('elk scenario van tussendoor (H) heeft een test', () => {
+  const scenarios = [...lees('../specs/9-eisen-tussendoor.md').matchAll(/^\| (H\d+) \| /gm)].map((m) => m[1]);
+  const titels = [...lees('./tussendoor.test.cjs').matchAll(/^test\('((?:[^'\\]|\\.)*)'/gm)].map((m) => m[1]).join('\n');
+  assert.equal(scenarios.length, 15);
+  assert.deepEqual(scenarios.filter((s) => !new RegExp(`\\b${s}\\b`).test(titels)), []);
+});

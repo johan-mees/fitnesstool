@@ -1,9 +1,9 @@
 import { h, datumTekst, aantal } from '../ui.js';
 
 /** Knop die een back-upbestand laat kiezen, met het verborgen keuzeveld erbij. */
-export function herstelKnop(app, tekst) {
+export function herstelKnop(app, tekst, dicht = false) {
   const kies = h('input', { id: 'herstel', type: 'file', accept: '.txt,.json,text/plain,application/json', hidden: true, onchange: (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) app.zetTerug(f); } });
-  return h('div', {}, h('button.knop', { type: 'button', onclick: () => kies.click() }, tekst), kies);
+  return h('div', {}, h('button.knop', { type: 'button', disabled: dicht, onclick: () => kies.click() }, tekst), kies);
 }
 
 /** Back-up, CSV, geluid en ongedaan maken (E17, E18, E19, E38). */
@@ -23,11 +23,12 @@ export function instellingen(app) {
       h('p.stil', { id: 'laatste' }, app.laatsteBackup ? `Laatste back-up: ${datumTekst(app.laatsteBackup)}` : 'Je hebt nog geen back-up gemaakt'),
       h('div.stapel', {},
         h('button.knop.hoofd', { type: 'button', onclick: app.bewaarBackup }, 'Back-up bewaren'),
-        h('div.twee', {}, herstelKnop(app, 'Terugzetten'), h('button.knop', { type: 'button', onclick: app.bewaarCsv }, 'CSV voor Excel'))),
+        h('div.twee', {}, herstelKnop(app, 'Terugzetten', !!app.workout), h('button.knop', { type: 'button', onclick: app.bewaarCsv }, 'CSV voor Excel'))),
+      app.workout && h('p.stil', {}, 'Terugzetten, ongedaan maken en leegmaken kan weer als je training klaar is.'),
       h('p.stil', {}, 'Je gegevens staan alleen op deze telefoon. Bewaar een back-up op een andere plaats, bijvoorbeeld in Google Drive of iCloud Drive.'),
       h('ul.lijst.uitleg', {},
-        rij('Ongedaan maken', aantal(app.stappen.length, 'wijziging', 'wijzigingen'), () => app.toon('ongedaan')),
+        app.workout ? h('li', {}, h('button', { type: 'button', disabled: true }, h('span', {}, h('b', {}, 'Ongedaan maken'), h('small', {}, 'na je training')))) : rij('Ongedaan maken', aantal(app.stappen.length, 'wijziging', 'wijzigingen'), () => app.toon('ongedaan')),
         rij('Zo werkt de app', 'handleiding', () => app.toon('uitleg'))),
-      h('div.stapel.ruim', {}, h('button.knop.weg', { type: 'button', onclick: app.maakLeeg }, 'App leegmaken'))),
+      h('div.stapel.ruim', {}, h('button.knop.weg', { type: 'button', disabled: !!app.workout, onclick: app.maakLeeg }, 'App leegmaken'))),
   ];
 }

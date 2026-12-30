@@ -232,3 +232,10 @@ De resultaten in de mockups zijn verzonnen.
 - Een oefening in een workout kan `uitvoering` hebben: `goed`, `twijfel` of `niet`. Zonder dat veld is er niets ingevuld. De database blijft versie 3.
 - De instelling `uitvoering` bepaalt of het zichtbaar is en meetelt. `voorstel(..., opVorm)` geeft `remt` als een oordeel de verhoging tegenhoudt.
 - De back-up blijft versie 2, met `instellingen.uitvoering` erbij. Ontbreekt dat, dan blijft de instelling van de telefoon staan.
+
+## Tijdens een training naar de startpagina (fase 18)
+
+- De startpagina is altijd het begin van de geschiedenis van de browser. De lijst met oefeningen ligt er één stap onder. De app opent wel nog in de lopende workout.
+- `laatVervallen()` wist een workout zonder sets, wissels of extra oefeningen zodra de startpagina getoond wordt.
+- `app.workouts` bevat ook de lopende workout, zodat een back-up haar meeneemt. Alle berekeningen gebruiken alleen workouts met status `klaar`.
+- De database en de back-up veranderen niet.

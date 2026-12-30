@@ -1,4 +1,5 @@
-import { h, aantal } from '../ui.js';
+import { h, aantal, datumTekst } from '../ui.js';
+import { rustBlok } from '../timer.js';
 import { herstelKnop } from './instellingen.js';
 
 const offline = (app) => h(app.offline?.goed ? 'p.stil.goed.uitleg' : 'p.stil.uitleg', { id: 'offline' }, app.offline?.tekst ?? 'Offline gebruik wordt voorbereid…');
@@ -11,7 +12,11 @@ export function start(app) {
   const s = app.nu(), p = app.programma, v = app.voortgang(), afgelopen = app.isAfgelopen(), sessies = app.keuzeSessies(), n = sessies.filter((x) => x.oefeningen.length).length;
   const over = v.overgeslagen > 0 && `${v.overgeslagen} overgeslagen`, kan = s || n || afgelopen;
   const losse = `Kies ${n === 1 ? 'je sessie' : `een van je ${n} sessies`}`, verder = (soort) => kaart(soort, 'Kies hoe je verdergaat', 'Herhalen, aanpassen of nieuw', () => app.toon('einde'));
-  const train = s ? [kaart('geel', 'Start training', `Week ${s.week}, sessie ${s.nr}: ${app.sessieNaam(s)}`, () => app.toon('vandaag'))]
+  const w = app.workout, bezig = () => {
+    const l = app.lijst(), tel = (doe) => l.reduce((n, x) => n + doe(x), 0);
+    return [kaart('geel', 'Verder trainen', [`${app.sessieNaam(w)}: ${tel((x) => app.setsVan(x.id).length)} van ${tel((x) => x.sets)} sets gedaan`, app.dag(w.start) !== app.dag(Date.now()) && h('br'), app.dag(w.start) !== app.dag(Date.now()) && `Begonnen op ${datumTekst(w.start)}`], () => app.toon('lijst'))];
+  };
+  const train = w ? bezig() : s ? [kaart('geel', 'Start training', `Week ${s.week}, sessie ${s.nr}: ${app.sessieNaam(s)}`, () => app.toon('vandaag'))]
     : !afgelopen ? [n > 0 && kaart('geel', 'Start training', losse, () => app.openLos('start'))]
     : app.isLater() && n ? [kaart('geel', 'Start training', losse, () => app.openLos('start')), verder('')]
     : [verder('geel'), n > 0 && kaart('', 'Losse sessie', 'Trainen buiten het programma', () => app.openLos('start'))];
@@ -20,13 +25,14 @@ export function start(app) {
     : !p ? 'Zet je sessies in weken' : !p.weken.length ? 'Je programma heeft nog geen weken' : !v.totaal ? 'Je programma heeft nog geen sessies' : 'Weken, sessies en oefeningen';
   const stand = !p ? 'Nog geen programma' : afgelopen ? [`Klaar: ${v.gedaan} gedaan`, over].filter(Boolean).join(', ') : v.totaal ? [`${v.gedaan} van ${v.totaal} sessies gedaan`, over].filter(Boolean).join(', ') : 'Nog geen sessies gepland';
   return [
+    w && rustBlok(app, false),
     h('header', {}, h('h1', { tabindex: -1 }, p ? p.naam : kan ? 'Fitnesstool' : 'Bijna klaar'), h('p.stil', {}, stand),
       v.totaal > 0 && h('div.balk', {}, h('i', { breedte: `${v.gedaan / v.totaal * 100}%` }))),
-    h('main.thuis', {}, train, kaart('blauw', kan ? 'Programma aanpassen' : 'Programma maken', pas, () => app.toon('schema')),
+    h('main.thuis', {}, train, w ? h('button.kaart', { type: 'button', disabled: true }, h('b', {}, 'Programma aanpassen'), h('span', {}, 'Kan weer als je training klaar is')) : kaart('blauw', kan ? 'Programma aanpassen' : 'Programma maken', pas, () => app.toon('schema')),
       h('ul.lijst.ruim', {},
         rij('Geschiedenis', aantal(app.workouts.filter((w) => w.status === 'klaar').length, 'training', 'trainingen'), () => app.toon('geschiedenis')),
         rij('Voortgang', 'grafieken, records en kalender', app.openVoortgang),
-        rij('Instellingen', 'back-up, ongedaan maken, handleiding', () => app.toon('instellingen'))),
+        rij('Instellingen', w ? 'back-up, handleiding' : 'back-up, ongedaan maken, handleiding', () => app.toon('instellingen'))),
       offline(app)),
   ];
 }

@@ -66,3 +66,9 @@ Uitgevoerd op 30 december 2026, na fase 15, in de testversie. Scenario's P1–P1
 Uitgevoerd op 30 december 2026, na fase 16, in de testversie. Scenario's U1–U16 staan in `uitvoering.test.cjs`, `gewicht.test.js` en `backup.test.js`; `dekking.test.js` bewaakt ze.
 
 - Op de telefoon nog te controleren: of de vraag na een oefening vlot werkt tijdens een echte training, en of alles goed werkt op een iPhone.
+
+## Tijdens een training naar de startpagina (E52–E54)
+
+Uitgevoerd op 30 december 2026, na fase 18, in de testversie. Scenario's H1–H15 staan in `tussendoor.test.cjs`; `dekking.test.js` bewaakt ze.
+
+- Op de telefoon nog te controleren: of heen en weer gaan vlot werkt tijdens een echte training, en het signaal na de rust op een iPhone.

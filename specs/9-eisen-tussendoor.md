@@ -1,6 +1,6 @@
 # Eisen: tijdens een training naar de startpagina
 
-Status: **voorstel** van 30 december 2026, wacht op goedkeuring. Er is nog niets gebouwd.
+Status: **goedgekeurd** op 30 december 2026.
 
 ## 1. Doel
 
@@ -60,8 +60,8 @@ Alle schermen samen: [mockups.html](mockups/tussendoor/mockups.html). De gegeven
 ![Naar de startpagina](mockups/tussendoor/1-startpagina.png)
 ![Rondkijken](mockups/tussendoor/2-rondkijken.png)
 
-## 6. Taken na goedkeuring
+## 6. Taken (fase 18)
 
-- [ ] **T56. Navigatie en startpagina tijdens een training** (E52, E53; H1–H7, H12–H14)
-- [ ] **T57. Alleen kijken tijdens een training** (E54; H8–H11)
-- [ ] **T58. Handleiding, controle van alle schermen en update** (H15)
+- [x] **T56. Navigatie en startpagina tijdens een training** (E52, E53; H1–H7, H12–H14)
+- [x] **T57. Alleen kijken tijdens een training** (E54; H8–H11)
+- [x] **T58. Handleiding, controle van alle schermen en update** (H15)
