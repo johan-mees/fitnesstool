@@ -7,6 +7,7 @@ App om trainingen te registreren, rust te timen en voortgang te bekijken. Werkt 
 - Voortgang uitbreiden: [eisen](specs/7-eisen-voortgang.md)
 - Uitvoering bijhouden: [eisen](specs/8-eisen-uitvoering.md)
 - Tijdens een training naar de startpagina: [eisen](specs/9-eisen-tussendoor.md)
+- Gegevens beschermen: [eisen](specs/10-eisen-opslag.md) (voorstel, nog niet gebouwd)
 - De handleiding staat in de app: Instellingen, Zo werkt de app
 - De app staat in `docs/` en wordt gepubliceerd met GitHub Pages.
 
