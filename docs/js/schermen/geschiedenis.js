@@ -1,22 +1,24 @@
 import { h, menu, datumTekst, sessieTekst, aantal, isoLokaal } from '../ui.js';
-import { schemaVoortgang } from '../regels.js';
+import { programmaVoortgang } from '../regels.js';
 
 /** Alle workouts, nieuwste eerst (E11). */
 export function geschiedenis(app) {
   const l = app.workouts.filter((w) => w.status === 'klaar').sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
   const delen = [];
   for (const w of l) {
-    if (delen.at(-1)?.week !== w.week) delen.push({ week: w.week, ul: h('ul.lijst') });
+    // Eenzelfde weeknummer in een ander programma krijgt een eigen kop.
+    const sleutel = `${w.week} ${w.programma}`;
+    if (delen.at(-1)?.sleutel !== sleutel) delen.push({ sleutel, week: w.week, ul: h('ul.lijst') });
     const sets = w.oefeningen.reduce((n, x) => n + x.sets.length, 0);
     delen.at(-1).ul.append(h('li', {}, h('button', { type: 'button', onclick: () => app.open(w) },
-      h('span', {}, h('b', {}, `Training ${w.training}`), h('small', {}, datumTekst(w.start))),
+      h('span', {}, h('b', {}, app.sessieNaam(w)), h('small', {}, datumTekst(w.start))),
       h('span.rechts', {}, h('b', {}, aantal(sets, 'set', 'sets')), h('small', {}, w.einde ? `${Math.round((Date.parse(w.einde) - Date.parse(w.start)) / 60000)} min` : 'duur onbekend')))));
   }
   return [
     h('header', {}, h('h1', { tabindex: -1 }, 'Geschiedenis'), h('p.stil', {}, aantal(l.length, 'training', 'trainingen'))),
     h('main', {},
       !l.length && h('p', {}, 'Nog geen trainingen. Na je eerste training vind je ze hier terug.'),
-      delen.flatMap((d) => [h('h2', {}, `Week ${d.week}`), d.ul])),
+      delen.flatMap((d) => [h('h2', {}, d.week ? `Week ${d.week}` : 'Losse sessie'), d.ul])),
     h('div.onder', {}, h('button.knop', { type: 'button', onclick: () => app.toon('toevoegen') }, 'Oude training toevoegen')),
     menu(app, 'geschiedenis'),
   ];
@@ -44,8 +46,8 @@ export const datumVelden = (start, minuten, bijWijziging) => {
 
 /** Een eerdere training achteraf invoeren (E12). */
 export function toevoegen(app) {
-  const alle = schemaVoortgang(app.workouts).sessies, eerste = alle.findIndex((s) => !s.optioneel && !s.gedaan);
-  const keuze = h('select', { id: 'sessie' }, alle.map((s, i) => h('option', { value: i, selected: i === Math.max(0, eerste) }, `${sessieTekst(s)}: training ${s.training}${s.gedaan ? ' (gedaan)' : ''}`)));
+  const alle = programmaVoortgang(app.programma, app.workouts).plekken, eerste = alle.findIndex((s) => !s.gedaan && !s.overgeslagen);
+  const keuze = h('select', { id: 'sessie' }, alle.map((s, i) => h('option', { value: i, selected: i === Math.max(0, eerste) }, `${sessieTekst(s)}: ${app.sessieNaam(s)}${s.gedaan ? ' (gedaan)' : ''}`)));
   const velden = datumVelden(Date.now() - 3600000, null), fout = h('p.fout', { role: 'alert' });
   const verder = () => {
     const r = velden.lees();

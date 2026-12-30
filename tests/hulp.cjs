@@ -35,7 +35,8 @@ async function set(gewicht, reps) {
   await p.waitForTimeout(650); await tik(/^(Set klaar|Correctie bewaren)$/);
 }
 const opgeslagen = () => p.evaluate(async (u) => { const o = await (await import(u)).openOpslag(); const w = await o.workouts.alles(); o.sluit(); return w; }, server.url + 'js/opslag.js');
-const zet = (lijst) => p.evaluate(async ([u, l]) => { const o = await (await import(u)).openOpslag(); for (const w of l) await o.workouts.bewaar(w); o.sluit(); }, [server.url + 'js/opslag.js', lijst]);
+/** Workouts uit oud() staan in de vorm van de eerste versie en worden eerst omgezet. */
+const zet = (lijst) => p.evaluate(async ([u, l]) => { const { zetWorkoutOm } = await import(u + 'omzetten.js'), o = await (await import(u + 'opslag.js')).openOpslag(); for (const w of l) await o.workouts.bewaar(w.training ? zetWorkoutOm(w) : w); o.sluit(); }, [server.url + 'js/', lijst]);
 const oud = (week, sessie, training, oefs, dag = '01') => ({ id: `${week}.${sessie}`, week, sessie, training, status: 'klaar', start: `2026-12-${dag}T18:00:00+01:00`, einde: `2026-12-${dag}T18:40:00+01:00`,
   oefeningen: Object.entries(oefs).map(([id, sets]) => ({ id, naam: id, doel: { sets: sets.length, min: 8, max: 12 }, sets: sets.map(([gewicht, reps]) => ({ gewicht, reps })) })) });
 

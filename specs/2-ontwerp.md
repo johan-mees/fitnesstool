@@ -1,6 +1,6 @@
 # Ontwerp: fitnesstool
 
-Status: **vastgelegd** op 29 december 2026. Hoort bij [1-eisen.md](1-eisen.md); nummers als (E3) verwijzen daarnaar.
+Status: **vastgelegd** op 29 december 2026, bijgewerkt op 30 december 2026 voor [zelf samenstellen](5-eisen-samenstellen.md) (branch `programma`). Hoort bij [1-eisen.md](1-eisen.md); nummers als (E3) verwijzen daarnaar.
 
 ## 1. Overzicht
 
@@ -38,7 +38,11 @@ docs/                 de app
   app.css
   manifest.webmanifest
   sw.js               offline kopie en updates
-  js/schema.js        het schema van 12 weken
+  js/model.js         oefeningen, sessies en programma: vorm en regels
+  js/omzetten.js      gegevens van de eerste versie omzetten
+  js/oud-schema.js    het vaste schema van de eerste versie, alleen voor het omzetten
+  js/omgeving.js      wat verschilt in de testversie
+  js/toestel.js       verschillen tussen Android en iPhone
   js/regels.js        voorstel, records, volgende sessie (alleen rekenen)
   js/opslag.js        database
   js/backup.js        back-up en CSV maken en controleren
@@ -58,16 +62,28 @@ specs/
 | Tabel | Inhoud |
 |---|---|
 | `workouts` | Eén record per workout, met alle oefeningen en sets |
-| `notities` | Notitie per oefening |
-| `aanpassingen` | Eigen startgewicht, stap of rusttijd per training en oefening |
-| `instellingen` | Datum van de laatste back-up en versie van de gegevens |
+| `oefeningen` | Naam, eenheid, reps per kant en notitie |
+| `sessies` | Naam en een geordende lijst oefeningen, met sets, reps, startgewicht, stap, rusttijd en superset |
+| `programma` | Hoogstens één programma, met weken en geplande sessies ("plekken") |
+| `instellingen` | Datum van de laatste back-up en geluid aan of uit |
+
+```mermaid
+erDiagram
+  PROGRAMMA ||--o{ WEEK : bevat
+  WEEK ||--o{ PLEK : bevat
+  PLEK }o--|| SESSIE : "verwijst naar"
+  SESSIE }o--o{ OEFENING : "bevat, met sets en reps"
+  WORKOUT }o--o| PLEK : "vult in"
+  WORKOUT }o--|| SESSIE : "is een uitvoering van"
+```
 
 Voorbeeld van een workout:
 
 ```json
 {
   "id": "b0c1…",
-  "week": 2, "sessie": 2, "training": "A",
+  "sessie": "training-a", "naam": "Training A",
+  "programma": "Schema van 12 weken", "week": 2, "nr": 2, "plek": "2.2",
   "start": "2026-12-29T18:02:00+01:00",
   "einde": "2026-12-29T18:54:00+01:00",
   "status": "klaar",
@@ -85,26 +101,38 @@ Voorbeeld van een workout:
 }
 ```
 
+- Alles verwijst naar elkaar met een vaste `id`. Een naam is dus vrij te wijzigen; de schermen tonen altijd de huidige naam.
+- Of een plek **gedaan** is, wordt niet bewaard maar volgt uit de workouts. Verwijder je de workout, dan staat de plek vanzelf weer open (X9). Alleen "overgeslagen" staat bij de plek zelf.
+- Bij een losse sessie zijn `programma`, `week`, `nr` en `plek` leeg.
+- Een verwijderde oefening of sessie met resultaten krijgt het merk `verwijderd`: weg uit de keuzelijst, maar de geschiedenis blijft kloppen.
 - `status` is `bezig` of `klaar`. Er is hoogstens één workout `bezig`; die opent de app na een herstart (E16).
 - De volgorde in `oefeningen` is de volgorde waarin ze gedaan zijn (E3).
-- Het doel wordt meegekopieerd. Een schemawijziging verandert de geschiedenis dus niet (E22).
+- Het doel wordt meegekopieerd. Een wijziging in een sessie verandert de geschiedenis dus niet (E34).
 - Records, grafieken en voorstellen worden niet opgeslagen maar telkens berekend (E12).
 - De app vraagt Android om de gegevens niet automatisch op te ruimen. Android kan dat weigeren; daarom blijft de back-up nodig.
 
+### Omzetting van de eerste versie (E25)
+
+- De database gaat van versie 1 naar 2 in één transactie. Lukt er iets niet, dan blijft versie 1 ongewijzigd.
+- Oude back-ups gaan door dezelfde omzetting en worden daarvoor en daarna gecontroleerd.
+- Een niet gedane training C die al voorbij is, wordt "overgeslagen". Anders zou de app ze alsnog voorstellen, nu C een gewone sessie is.
+
 ## 5. Gedrag
 
-### Gewichtsvoorstel (E10)
+### Gewichtsvoorstel (E32)
 
-1. Zoek de laatste workout met status `klaar`, van vóór deze workout, met dezelfde training en minstens één set van deze oefening.
-2. Niets gevonden: neem het startgewicht, of laat het gewicht leeg.
-3. Neem het laagste gewicht van die sets.
-4. Zijn alle geplande sets gedaan en haalde elke set de bovengrens, tel dan de huidige stap erbij op.
+Het eerste wat van toepassing is:
+
+1. De laatste workout met **dezelfde sessie** en minstens één set van deze oefening: het laagste gewicht, plus de stap als alle sets het doel van toen haalden.
+2. Het startgewicht.
+3. De laatste keer in een **andere sessie**, zonder verhoging.
+4. Leeg.
 
 Het vooraf ingevulde aantal reps is de bovengrens. Vanaf de tweede set neemt de app het gewicht van de vorige set over.
 
 ### Superset (E3)
 
-In training B vormen Dumbbell Curl en Cable Triceps Pushdown een superset. Na de curl opent meteen de pushdown, zonder rust. De rusttimer van 60 s start na de pushdown. Het schema noemt hiervoor geen rusttijd; 60 s komt uit het bestaande Trainingslog.
+Twee opeenvolgende oefeningen kunnen gekoppeld zijn. Na de eerste opent meteen de tweede, zonder rust. De rusttijd van de tweede start daarna.
 
 ### Rusttimer (E8, E9)
 

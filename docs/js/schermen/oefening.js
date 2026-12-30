@@ -1,4 +1,4 @@
-import { h, getal, eenheid, setTekst, setsTekst, stapper } from '../ui.js';
+import { h, getal, setTekst, setsTekst, stapper } from '../ui.js';
 import { rustBlok } from '../timer.js';
 
 let getoond = 0;
@@ -6,13 +6,13 @@ let getoond = 0;
 /** Eén set tegelijk registreren of corrigeren (E4, E5, E6, E10). */
 export function oefening(app) {
   const oef = app.actief(), sets = app.setsVan(oef.id), nr = app.corrigeer;
-  const { gewicht, verhoogd, vorige } = app.voorstel(oef);
+  const lijst = app.lijst(), { gewicht, verhoogd, vorige, elders } = app.voorstel(oef);
   const klaar = nr === null && app.isKlaar(oef);
-  const totaal = app.oefeningen().reduce((n, x) => n + x.sets, 0);
-  const gedaan = app.oefeningen().reduce((n, x) => n + app.setsVan(x.id).length, 0);
+  const totaal = lijst.reduce((n, x) => n + x.sets, 0);
+  const gedaan = lijst.reduce((n, x) => n + app.setsVan(x.id).length, 0);
   const set = nr === null ? null : sets[nr];
-  const kg = !oef.lichaamsgewicht && !klaar && stapper({ id: 'gewicht', label: 'Gewicht', waarde: set ? set.gewicht : sets.at(-1)?.gewicht ?? gewicht, stap: oef.stap || 1, min: 0, max: 500, eenheid: eenheid(oef) });
-  const reps = !klaar && stapper({ id: 'reps', label: 'Reps', waarde: set ? set.reps : oef.max, stap: 1, min: 1, max: 100, eenheid: /kant/.test(oef.reps) ? 'reps per kant' : 'reps', geheel: true });
+  const kg = !oef.lichaamsgewicht && !klaar && stapper({ id: 'gewicht', label: 'Gewicht', waarde: set ? set.gewicht : sets.at(-1)?.gewicht ?? gewicht, stap: oef.stap || 1, min: 0, max: 500, eenheid: oef.eenheid });
+  const reps = !klaar && stapper({ id: 'reps', label: 'Reps', waarde: set ? set.reps : oef.max, stap: 1, min: 1, max: 100, eenheid: oef.perKant ? 'reps per kant' : 'reps', geheel: true });
   const fout = h('p.fout', { role: 'alert', hidden: true });
   const bewaar = () => {
     // Een dubbele tik mag niet ook de volgende set bewaren.
@@ -25,17 +25,17 @@ export function oefening(app) {
     slecht.veld.focus();
   };
   getoond = performance.now();
-  const notitie = app.notities[oef.id];
+  const notitie = app.oefeningen.get(oef.id).notitie;
   return [
     rustBlok(app, false),
     h('header', {},
-      h('div.rij', {}, h('p.stil', {}, `Training ${app.workout.training}, ${gedaan} van ${totaal} sets gedaan`), h('button.link', { type: 'button', onclick: app.terug }, 'Lijst')),
+      h('div.rij', {}, h('p.stil', {}, `${app.sessieNaam(app.workout)}, ${gedaan} van ${totaal} sets gedaan`), h('button.link', { type: 'button', onclick: app.terug }, 'Lijst')),
       h('h1', { tabindex: -1 }, oef.naam),
       h('div.balk', {}, h('i', { breedte: `${Math.min(100, gedaan / totaal * 100)}%` }))),
     h('main', {},
-      h('div.rij', {}, h('h2', {}, klaar ? 'Alle sets gedaan' : set ? `Set ${nr + 1} corrigeren` : `Set ${sets.length + 1} van ${oef.sets}`), h('p.stil', {}, `Doel: ${oef.reps}${/kant/.test(oef.reps) ? '' : ' reps'}`)),
-      h('p.stil', {}, vorige ? `Vorige keer: ${setsTekst(vorige.sets)}` : 'Eerste keer in deze training'),
-      oef.superset && h('p.stil', {}, 'Superset: curl en pushdown meteen na elkaar'),
+      h('div.rij', {}, h('h2', {}, klaar ? 'Alle sets gedaan' : set ? `Set ${nr + 1} corrigeren` : `Set ${sets.length + 1} van ${oef.sets}`), h('p.stil', {}, `Doel: ${oef.reps}`)),
+      h('p.stil', {}, !vorige ? 'Eerste keer in deze sessie' : `${elders ? `Laatst in ${app.sessieNaam(elders)}` : 'Vorige keer'}: ${setsTekst(vorige.sets)}`),
+      oef.superset && h('p.stil', {}, `Superset: meteen na elkaar met ${lijst.find((x) => x.superset === oef.superset && x !== oef && x.id !== oef.id).naam}`),
       verhoogd && !sets.length && h('p.melding', {}, `Alle reps gehaald, dus vandaag ${getal(oef.stap)} kg erbij`),
       kg && kg.deel, reps && reps.deel, fout,
       sets.length > 0 && h('ul.sets', {}, sets.map((s, i) => h('li', {}, h('button', { type: 'button', 'aria-pressed': String(i === nr), onclick: () => app.corrigeerSet(oef.id, i) }, `Set ${i + 1}: ${setTekst(s)}`, h('em', {}, 'Corrigeer'))))),

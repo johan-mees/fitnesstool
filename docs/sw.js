@@ -1,6 +1,6 @@
 // VERSIE en BESTANDEN worden ingevuld door: node tools/versie.cjs
-const VERSIE = 'ea9cae9f';
-const BESTANDEN = ["./","app.css","fonts/instrument-sans.woff2","fonts/sofia-sans-condensed-800.woff2","icons/icoon-192.png","icons/icoon-512.png","icons/icoon-apple-180.png","icons/icoon-maskable-512.png","js/app.js","js/backup.js","js/grafiek.js","js/offline.js","js/omgeving.js","js/opslag.js","js/regels.js","js/schema.js","js/schermen/detail.js","js/schermen/geschiedenis.js","js/schermen/installeren.js","js/schermen/instellingen.js","js/schermen/klaar.js","js/schermen/lijst.js","js/schermen/oefening.js","js/schermen/sessies.js","js/schermen/uitleg.js","js/schermen/vandaag.js","js/schermen/voortgang.js","js/timer.js","js/toestel.js","js/ui.js","manifest.webmanifest"];
+const VERSIE = '52fcf291';
+const BESTANDEN = ["./","app.css","fonts/instrument-sans.woff2","fonts/sofia-sans-condensed-800.woff2","icons/icoon-192.png","icons/icoon-512.png","icons/icoon-apple-180.png","icons/icoon-maskable-512.png","js/app.js","js/backup.js","js/grafiek.js","js/model.js","js/offline.js","js/omgeving.js","js/omzetten.js","js/opslag.js","js/oud-schema.js","js/regels.js","js/schermen/detail.js","js/schermen/geschiedenis.js","js/schermen/installeren.js","js/schermen/instellingen.js","js/schermen/klaar.js","js/schermen/lijst.js","js/schermen/oefening.js","js/schermen/sessies.js","js/schermen/uitleg.js","js/schermen/vandaag.js","js/schermen/voortgang.js","js/timer.js","js/toestel.js","js/ui.js","manifest.webmanifest"];
 const PREFIX = 'fitnesstool-app-';
 const CACHE = PREFIX + VERSIE;
 

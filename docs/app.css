@@ -87,11 +87,6 @@ h1:focus-visible { outline: 0; }
 .notitie { border-block: 1px solid var(--lijn); margin-top: 20px; }
 
 /* Sessie kiezen */
-.week { display: grid; grid-template-columns: 74px repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--lijn); }
-.week button { min-height: 52px; border-radius: 10px; background: var(--vlak); font-weight: 600; line-height: 1.15; }
-.week small { display: block; font-size: 13px; font-weight: 500; color: var(--stil); }
-.week .gedaan small { color: var(--groen); }
-.week button[aria-pressed="true"] { outline: 2.5px solid var(--geel); }
 
 dialog { width: min(440px, calc(100vw - 32px)); border: 0; border-radius: 18px; background: var(--vlak); color: inherit; padding: 22px 20px 18px; }
 dialog::backdrop { background: rgb(0 0 0 / .65); }
@@ -134,9 +129,10 @@ main > h2:not(:first-child) { margin-top: 24px; }
 .uitleg { margin-top: 20px; }
 
 /* Voortgang */
-.weken { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; margin-top: 14px; font-size: 13px; text-align: center; }
+.weken { display: grid; align-items: end; grid-template-columns: repeat(12, 1fr); gap: 5px; margin-top: 14px; font-size: 13px; text-align: center; }
 .weken i { display: block; height: 13px; border-radius: 3px; margin-bottom: 4px; background: #434856; }
 .weken i.gedaan { background: var(--geel); }
+.weken i.over { background: none; border: 1.5px solid #6b7182; }
 .top { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 12px; }
 .top .groot { font-size: 52px; }
 .top .goed { font-weight: 600; }
@@ -171,3 +167,9 @@ dialog.vol .knop { max-width: 520px; margin-top: 24px; min-height: 62px; backgro
 
 /* Testversie */
 .test body::after { content: "TEST"; position: fixed; top: env(safe-area-inset-top, 0px); left: 50%; transform: translateX(-50%); padding: 0 10px; border-radius: 0 0 8px 8px; background: #c3264a; color: #fff; font-size: 13px; font-weight: 700; line-height: 18px; pointer-events: none; z-index: 2; }
+
+[role="group"] h2 { margin-top: 26px; }
+[role="group"]:first-child h2 { margin-top: 0; }
+.regels li > * { min-width: 0; }
+.regels li > span { flex: 1 1 40%; }
+.regels li b { white-space: normal; text-align: right; }

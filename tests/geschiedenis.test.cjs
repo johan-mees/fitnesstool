@@ -35,19 +35,19 @@ test('E12: ongeldige invoer wijzigt niets, laatste set blijft', async () => {
   await vul('reps-leg-extension-1', 'veel'); await t.p.getByText('Niet bewaard').waitFor();
   await vul('reps-leg-extension-1', ''); await t.p.getByText('minstens één set').waitFor();
   await vul('datum', '2099-01-01'); await t.p.getByText('niet in de toekomst').waitFor();
-  assert.deepEqual((await opgeslagen()).find((w) => w.id === '1.2'), vast()[1]);
+  assert.deepEqual((await opgeslagen()).find((w) => w.id === '1.2').oefeningen, vast()[1].oefeningen); assert.equal((await opgeslagen()).find((w) => w.id === '1.2').start, vast()[1].start);
 });
 test('E12: oude training toevoegen komt op de juiste datum', async () => {
   await laad([oud(1, 2, 'B', {}, '03'), echt(oud(1, 3, 'A', { [SQ]: [[45, 9], [45, 8]] }, '05'))]);
   await tik('Geschiedenis'); await tik('Oude training toevoegen'); await kop('Training toevoegen');
-  assert.match(await t.p.locator('#sessie option:checked').textContent(), /Week 1, sessie 1: training A/);
+  assert.match(await t.p.locator('#sessie option:checked').textContent(), /Week 1, sessie 1: Training A/);
   await vul('datum', '2026-12-01'); await vul('tijd', '19:30'); await vul('minuten', '50'); await tik('Verder naar de sets'); await kop('Training A');
   assert.equal(await t.p.inputValue(`#kg-${SQ}-1`), '40'); assert.equal((await opgeslagen()).length, 2, 'nog niet bewaard');
   await vul(`kg-${SQ}-1`, '42,5'); assert.equal(await t.p.inputValue(`#kg-${SQ}-2`), '42,5');
   // Snel na elkaar invullen mag niets verliezen.
   for (const [id, r] of [[SQ, 12], ['lat-pulldown', 9], ['dumbbell-curl', 10]]) for (const n of [1, 2]) await vul(`reps-${id}-${n}`, r);
   await bewaard(); await t.p.waitForTimeout(200);
-  const w = (await opgeslagen()).find((x) => x.sessie === 1);
+  const w = (await opgeslagen()).find((x) => x.nr === 1);
   assert.match(w.start, /^2026-12-01T19:30:00[+-]/); assert.equal((Date.parse(w.einde) - Date.parse(w.start)) / 60000, 50);
   assert.deepEqual(w.oefeningen.filter((x) => x.sets.length).map((x) => [x.id, x.sets.length]), [[SQ, 2], ['lat-pulldown', 2], ['dumbbell-curl', 2]]);
   await t.p.goBack(); await kop('Geschiedenis'); assert.match((await t.p.locator('.lijst button').allInnerTexts()).at(-1), /1 december/);

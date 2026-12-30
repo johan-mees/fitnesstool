@@ -1,0 +1,34 @@
+// Scenario's C1–C9, C11 en D10 uit specs/5-eisen-samenstellen.md, met de voorbeeldgegevens van daar.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { oefeningenVoor, uitvoering } from '../docs/js/model.js';
+import { voorstel } from '../docs/js/regels.js';
+const oefeningen = new Map([['lat', { id: 'lat', naam: 'Lat Pulldown', eenheid: 'kg', perKant: false }], ['knie', { id: 'knie', naam: 'Knee Raise', eenheid: 'lichaamsgewicht', perKant: false }]]);
+const lat = (sessie = 'boven', x = {}) => oefeningenVoor({ id: sessie, oefeningen: [{ id: 'lat', sets: 2, min: 8, max: 12, startgewicht: 50, stap: 5, rustSec: 90, superset: false, ...x }] }, oefeningen)[0];
+let dag = 0;
+const gedaan = (oef, ...sets) => ({ id: `w${++dag}`, status: 'klaar', sessie: oef.sessie, naam: oef.sessie, plek: null, start: new Date(2027, 0, dag).toISOString(), oefeningen: [uitvoering(oef, sets.map(([gewicht, reps]) => ({ gewicht, reps })))] });
+const g = (ws, oef = lat()) => voorstel(ws, oef).gewicht;
+
+test('C1: startgewicht', () => assert.equal(g([]), 50));
+test('C2, C3: doel wel of niet gehaald', () => {
+  assert.equal(g([gedaan(lat(), [50, 12], [50, 12])]), 55); assert.equal(g([gedaan(lat(), [50, 13], [50, 12])]), 55);
+  assert.equal(g([gedaan(lat(), [50, 12], [50, 10])]), 50); assert.equal(g([gedaan(lat(), [50, 12])]), 50); assert.equal(g([gedaan(lat(), [50, 12], [45, 12])]), 50);
+});
+test('C4, C5: nooit zelf lager, wel verder vanaf een eigen verlaging', () => {
+  const ws = [1, 2, 3].map(() => gedaan(lat(), [50, 7], [50, 6])); assert.equal(g(ws), 50);
+  assert.equal(g([...ws, gedaan(lat(), [45, 12], [45, 12])]), 50);
+});
+test('C6: stap 0', () => { const o = lat('boven', { stap: 0 }), v = voorstel([gedaan(o, [50, 12], [50, 12])], o); assert.deepEqual([v.gewicht, v.verhoogd], [50, false]); });
+test('C7: het doel van toen telt', () => assert.equal(g([gedaan(lat(), [50, 12], [50, 12])], lat('boven', { sets: 3 })), 55));
+test('C8, C9: andere sessie', () => {
+  const ws = [gedaan(lat(), [55, 12], [55, 12])];
+  assert.equal(g(ws, lat('rug', { startgewicht: 40 })), 40);
+  const v = voorstel(ws, lat('rug', { startgewicht: null })); assert.deepEqual([v.gewicht, v.verhoogd, v.elders.sessie], [55, false, 'boven']);
+  // Zodra ze in Rug zelf gedaan is, telt alleen Rug.
+  assert.equal(g([...ws, gedaan(lat('rug'), [42, 9], [42, 9]), gedaan(lat(), [70, 9])], lat('rug', { startgewicht: null })), 42);
+});
+test('C11: lichaamsgewicht toont de vorige reps', () => {
+  const o = oefeningenVoor({ id: 'buik', oefeningen: [{ id: 'knie', sets: 2, min: 8, max: 12, startgewicht: null, stap: 0, rustSec: 60, superset: false }] }, oefeningen)[0];
+  const v = voorstel([gedaan(o, [null, 12], [null, 12])], o); assert.deepEqual([v.gewicht, v.verhoogd, v.vorige.sets.map((s) => s.reps)], [null, false, [12, 12]]);
+});
+test('D10: een correctie telt meteen mee', () => { const w = gedaan(lat(), [50, 12], [50, 10]); assert.equal(g([w]), 50); w.oefeningen[0].sets[1].reps = 12; assert.equal(g([w]), 55); });

@@ -17,8 +17,6 @@ export function h(tag, eig = {}, ...kinderen) {
 export const getal = (n) => String(n).replace('.', ',');
 /** "6,8" of "6.8" naar 6.8; NaN bij ongeldige invoer. */
 export const leesGetal = (t) => (/^\s*\d+([.,]\d+)?\s*$/.test(t) ? Number(t.trim().replace(',', '.')) : NaN);
-// In het schema staat "kg totaal*"; de ster heeft daar geen uitleg en wordt niet getoond.
-export const eenheid = (oef) => oef.eenheid.replace('*', '');
 export const setTekst = (s) => (s.gewicht === null ? `${s.reps} reps` : `${getal(s.gewicht)} kg × ${s.reps}`);
 export function setsTekst(sets) {
   const g = new Set(sets.map((s) => s.gewicht));
@@ -74,7 +72,7 @@ export function isoLokaal(d) {
 }
 export const datumTekst = (iso, jaar = new Date(iso).getFullYear() !== new Date().getFullYear()) =>
   new Date(iso).toLocaleDateString('nl-BE', { weekday: 'short', day: 'numeric', month: 'long', ...(jaar && { year: 'numeric' }) });
-export const sessieTekst = (s) => `Week ${s.week}, ${s.sessie === 4 ? 'extra sessie' : 'sessie ' + s.sessie}`;
+export const sessieTekst = (s) => (s.week ? `Week ${s.week}, sessie ${s.nr}` : 'Losse sessie');
 export const aantal = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
 
 /** Een getal met grote knoppen; lees() geeft NaN bij ongeldige invoer. */

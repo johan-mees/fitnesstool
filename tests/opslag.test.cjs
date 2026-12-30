@@ -13,13 +13,13 @@ afterEach(() => ctx.close());
 test('E16: gegevens blijven na sluiten', async () => {
   await p.evaluate(async () => {
     await o.workouts.bewaar({ id: 'a', status: 'bezig', oefeningen: [{ id: 'x', sets: [{ gewicht: 45, reps: 12 }] }] });
-    await o.notities.bewaar('x', 'stoel op stand 4');
-    await o.aanpassingen.bewaar('B/x', { stap: 1 });
+    await o.oefeningen.bewaar({ id: 'x', naam: 'X' });
+    await o.sessies.bewaar({ id: 's', naam: 'S' });
     await o.instellingen.bewaar('laatsteBackup', '2026-12-29');
   });
   await p.close(); await open();
-  assert.deepEqual(await p.evaluate(async () => [(await o.workouts.bezig()).oefeningen[0].sets, await o.notities.alles(), await o.aanpassingen.alles(), await o.instellingen.lees('laatsteBackup')]),
-    [[{ gewicht: 45, reps: 12 }], { x: 'stoel op stand 4' }, { 'B/x': { stap: 1 } }, '2026-12-29']);
+  assert.deepEqual(await p.evaluate(async () => [(await o.workouts.bezig()).oefeningen[0].sets, (await o.oefeningen.alles()).find((x) => x.id === 'x').naam, (await o.sessies.alles()).find((x) => x.id === 's').naam, await o.instellingen.lees('laatsteBackup')]),
+    [[{ gewicht: 45, reps: 12 }], 'X', 'S', '2026-12-29']);
 });
 test('E16: hoogstens één workout bezig, ook gelijktijdig', async () => {
   const r = await p.evaluate(async () => {
@@ -34,7 +34,7 @@ test('E16: hoogstens één workout bezig, ook gelijktijdig', async () => {
 test('E12: wijzigen en verwijderen', async () => {
   assert.deepEqual(await p.evaluate(async () => {
     await o.workouts.bewaar({ id: 'a', status: 'klaar', v: 1 }); await o.workouts.bewaar({ id: 'a', status: 'klaar', v: 2 });
-    const v = (await o.workouts.lees('a')).v; await o.workouts.verwijder('a'); await o.notities.bewaar('x', 'y'); await o.notities.verwijder('x');
-    return [v, await o.workouts.alles(), await o.notities.alles(), await o.workouts.bezig()];
-  }), [2, [], {}, null]);
+    const v = (await o.workouts.lees('a')).v; await o.workouts.verwijder('a'); await o.sessies.bewaar({ id: 's', naam: 'S' }); await o.sessies.verwijder('s');
+    return [v, await o.workouts.alles(), (await o.sessies.alles()).length, await o.workouts.bezig()];
+  }), [2, [], 3, null]);
 });

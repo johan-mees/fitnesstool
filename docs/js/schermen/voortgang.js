@@ -1,25 +1,24 @@
-import { h, menu, getal, eenheid, setsTekst, datumTekst, aantal } from '../ui.js';
-import { TRAININGEN } from '../schema.js';
-import { schemaVoortgang, oefeningVoortgang, inVolgordeVanTijd } from '../regels.js';
+import { h, menu, getal, setsTekst, datumTekst } from '../ui.js';
+import { programmaVoortgang, oefeningVoortgang, inVolgordeVanTijd } from '../regels.js';
 import { grafiek } from '../grafiek.js';
 
-const OEFENINGEN = [...new Map(Object.values(TRAININGEN).flat().map((x) => [x.id, x])).values()];
-
 function schemaDeel(s) {
-  const weken = [...new Set(s.sessies.map((x) => x.week))];
-  return h('div.weken', { role: 'img', 'aria-label': `${s.verplicht} van ${s.totaalVerplicht} sessies gedaan` }, weken.map((w) =>
-    h('div', {}, s.sessies.filter((x) => x.week === w && !x.optioneel).map((x) => h(x.gedaan ? 'i.gedaan' : 'i', {})), h('span', {}, String(w)))));
+  const weken = [...new Set(s.plekken.map((x) => x.week))];
+  return h('div.weken', { role: 'img', 'aria-label': `${s.gedaan} van ${s.totaal} sessies gedaan` }, weken.map((w) =>
+    h('div', {}, s.plekken.filter((x) => x.week === w).map((x) => h(x.gedaan ? 'i.gedaan' : x.overgeslagen ? 'i.over' : 'i', {})), h('span', {}, String(w)))));
 }
 
 /** Waar ik sta in het schema (E13) en de voortgang per oefening (E14). */
 export function voortgang(app) {
-  const s = schemaVoortgang(app.workouts);
+  const s = programmaVoortgang(app.programma, app.workouts);
+  const oefeningen = [...app.oefeningen.values()].map((x) => ({ ...x, lichaamsgewicht: x.eenheid === 'lichaamsgewicht' }));
+  const waar = (p) => `${datumTekst(p.start)}, ${p.week ? `week ${p.week}, ` : ''}${app.sessieNaam(p)}`;
   const inhoud = h('div', {});
   const toonOefening = (oef) => {
-    const v = oefeningVoortgang(app.workouts, oef.id, oef.lichaamsgewicht), na = oef.lichaamsgewicht ? 'reps' : eenheid(oef);
+    const v = oefeningVoortgang(app.workouts, oef.id, oef.lichaamsgewicht), na = oef.lichaamsgewicht ? 'reps' : oef.eenheid;
     if (!v.punten.length) return inhoud.replaceChildren(h('p.stil', {}, 'Je hebt deze oefening nog niet gedaan.'));
     const uitleg = h('p.gekozen', { id: 'punt', 'aria-live': 'polite' });
-    const kies = (p) => uitleg.replaceChildren(h('b', {}, setsTekst(p.sets)), h('span.stil', {}, `${datumTekst(p.start)}, week ${p.week}, training ${p.training}`));
+    const kies = (p) => uitleg.replaceChildren(h('b', {}, setsTekst(p.sets)), h('span.stil', {}, waar(p)));
     inhoud.replaceChildren(
       h('div.top', {},
         h('div', {}, h('p.groot', { id: 'hoogste' }, `${getal(v.hoogste)} ${na}`), h('p.stil', {}, oef.lichaamsgewicht ? 'meeste reps in één set' : 'hoogste gewicht')),
@@ -28,22 +27,22 @@ export function voortgang(app) {
         : h('p.stil', {}, 'De grafiek verschijnt zodra je deze oefening twee keer gedaan hebt.'),
       v.punten.length > 1 ? uitleg : '',
       h('h2', {}, 'Per training'),
-      h('ul.regels', {}, [...v.punten].reverse().map((p) => h('li', {}, h('span', {}, `${datumTekst(p.start)}, training ${p.training}`), h('b', {}, setsTekst(p.sets))))));
+      h('ul.regels', {}, [...v.punten].reverse().map((p) => h('li', {}, h('span', {}, waar(p)), h('b', {}, setsTekst(p.sets))))));
   };
 
-  const gedaan = OEFENINGEN.filter((x) => oefeningVoortgang(app.workouts, x.id, x.lichaamsgewicht).punten.length);
-  const rest = OEFENINGEN.filter((x) => !gedaan.includes(x));
+  const gedaan = oefeningen.filter((x) => oefeningVoortgang(app.workouts, x.id, x.lichaamsgewicht).punten.length);
+  const rest = oefeningen.filter((x) => !x.verwijderd && !gedaan.includes(x));
   // Eerst de oefening die je het laatst bekeek, anders de eerste van je laatste training.
   const laatste = inVolgordeVanTijd(app.workouts).at(-1)?.oefeningen.find((x) => x.sets.length)?.id;
   const start = gedaan.find((x) => x.id === app.voortgangOefening) ?? gedaan.find((x) => x.id === laatste) ?? gedaan[0];
   const optie = (x) => h('option', { value: x.id, selected: x === start }, x.naam);
-  const keuze = h('select', { id: 'oefening', onchange: () => { app.voortgangOefening = keuze.value; toonOefening(OEFENINGEN.find((x) => x.id === keuze.value)); } },
+  const keuze = h('select', { id: 'oefening', onchange: () => { app.voortgangOefening = keuze.value; toonOefening(oefeningen.find((x) => x.id === keuze.value)); } },
     gedaan.map(optie), rest.length > 0 && h('optgroup', { label: 'Nog niet gedaan' }, rest.map(optie)));
   if (start) toonOefening(start);
 
   return [
-    h('header', {}, h('h1', { tabindex: -1 }, `${s.verplicht} van ${s.totaalVerplicht} sessies`),
-      h('p.stil', {}, s.extra ? `Plus ${aantal(s.extra, 'extra sessie', 'extra sessies')} met training C` : 'Je voortgang in het schema van 12 weken'),
+    h('header', {}, h('h1', { tabindex: -1 }, `${s.gedaan} van ${s.totaal} sessies`),
+      h('p.stil', {}, `${app.programma.naam}${s.overgeslagen ? `, ${s.overgeslagen} overgeslagen` : ''}`),
       schemaDeel(s)),
     h('main', {}, start ? [h('label.veld', {}, 'Oefening', keuze), inhoud]
       : h('p', {}, 'Na je eerste training zie je hier je voortgang per oefening.')),

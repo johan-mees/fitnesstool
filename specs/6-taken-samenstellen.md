@@ -46,15 +46,15 @@ Doel: eerst weten of de basis op een iPhone werkt, vóór we verder bouwen. De i
 
 Doel: het vaste schema wordt een gewoon programma in de database. Aan de buitenkant verandert nog weinig.
 
-- [ ] **T26. Ontwerp en opslag** (E26–E28)
+- [x] **T26. Ontwerp en opslag** (E26–E28)
   Oefeningen, sessies en programma in de database, elk met een vaste sleutel, zodat namen vrij te wijzigen zijn. Het ontwerpdocument wordt bijgewerkt.
   *Test:* de regels voor verplichte velden en grenzen uit deel 2 van de eisen.
-- [ ] **T27. Omzetting van de huidige gegevens** (E25; G1, G2)
+- [x] **T27. Omzetting van de huidige gegevens** (E25; G1, G2)
   Lukt de omzetting niet, dan blijven de oude gegevens staan.
   *Test:* gegevens uit elke eerder gepubliceerde versie, ook met een lopende workout, eigen aanpassingen en notities; alle voorstellen en records zijn voor en na gelijk.
-- [ ] **T28. Back-up** (E37; G3, G4, G5)
+- [x] **T28. Back-up** (E37; G3, G4, G5)
   Nieuwe versie van het bestand; oude back-ups blijven bruikbaar.
-- [ ] **T29. Gewichtsvoorstel** (E32; C1–C9, C11, D10)
+- [x] **T29. Gewichtsvoorstel** (E32; C1–C9, C11, D10)
 
 **Controle op de telefoon:** zet een back-up van je echte app terug in de testversie. Kloppen je geschiedenis, voortgang en voorgestelde gewichten?
 

@@ -1,11 +1,11 @@
 import { h, getal, leesGetal, datumTekst, sessieTekst } from '../ui.js';
-import { oefeningenVoor } from '../schema.js';
+import { repsTekst } from '../model.js';
 import { voorstel } from '../regels.js';
 import { datumVelden } from './geschiedenis.js';
 
 /** Eén workout bekijken, corrigeren of achteraf invullen; alles wordt meteen bewaard (E11, E12). */
 export function detail(app) {
-  const w = app.detail, plan = oefeningenVoor(w, app.aanpassingen);
+  const w = app.detail, plan = app.plan(w.sessie);
   const status = h('p.stil', { role: 'status' }, app.isNieuw(w) ? 'Wordt bewaard zodra je de eerste set invult' : 'Wijzigingen worden meteen bewaard');
   const kop = h('p', {}, datumTekst(w.start, true));
   const meld = (tekst, fout) => { status.textContent = tekst; status.className = fout ? 'fout' : 'goed'; };
@@ -24,11 +24,12 @@ export function detail(app) {
   });
 
   const blok = (x) => {
+    const naam = app.oefeningNaam(x);
     const oef = plan.find((y) => y.id === x.id), licht = x.doel.eenheid === 'lichaamsgewicht' || !!oef?.lichaamsgewicht;
     const start = x.sets.at(-1)?.gewicht ?? (oef ? voorstel(app.workouts.filter((y) => y.id !== w.id), oef, w.start).gewicht : null);
     const fout = h('p.fout', { role: 'alert' });
     const rijen = Array.from({ length: Math.max(x.doel.sets, x.sets.length) }, (_, i) => {
-      const s = x.sets[i], veld = (soort, waarde, mode, doe) => h('input', { id: `${soort}-${x.id}-${i + 1}`, type: 'text', inputmode: mode, autocomplete: 'off', 'aria-label': `${x.naam}, set ${i + 1}, ${soort === 'kg' ? 'gewicht' : 'reps'}`, placeholder: '–', value: waarde ?? '', onfocus: (e) => e.target.select(), onchange: doe });
+      const s = x.sets[i], veld = (soort, waarde, mode, doe) => h('input', { id: `${soort}-${x.id}-${i + 1}`, type: 'text', inputmode: mode, autocomplete: 'off', 'aria-label': `${naam}, set ${i + 1}, ${soort === 'kg' ? 'gewicht' : 'reps'}`, placeholder: '–', value: waarde ?? '', onfocus: (e) => e.target.select(), onchange: doe });
       const kg = licht ? null : veld('kg', s ? s.gewicht === null ? '' : getal(s.gewicht) : start === null ? '' : getal(start), 'decimal', () => {
         // Een nog niet ingevulde volgende set neemt het gewicht over.
         for (const r of rijen.slice(i + 1)) { if (r.reps.value.trim()) break; r.kg.value = kg.value; }
@@ -57,12 +58,12 @@ export function detail(app) {
         z.sets = sets.map((s, i) => (z.sets[i]?.tijd ? { ...s, tijd: z.sets[i].tijd } : s));
       });
     };
-    return h('fieldset.blok', {}, h('legend', {}, x.naam, ' ', h('small', {}, `doel ${x.doel.min === x.doel.max ? x.doel.max : `${x.doel.min}–${x.doel.max}`} reps`)), rijen.map((r) => r.deel), fout);
+    return h('fieldset.blok', {}, h('legend', {}, naam, ' ', h('small', {}, `doel ${repsTekst(x.doel, app.oefeningen.get(x.id)?.perKant)}`)), rijen.map((r) => r.deel), fout);
   };
   return [
     h('header', {},
       h('div.rij', {}, h('button.link', { type: 'button', onclick: app.terug }, 'Terug'), weg),
-      h('h1', { tabindex: -1 }, `Training ${w.training}`),
+      h('h1', { tabindex: -1 }, app.sessieNaam(w)),
       h('div.rij', {}, h('p.stil', {}, sessieTekst(w)), kop)),
     h('main', {}, velden.deel, h('p.stil', {}, 'Laat reps leeg bij een set die je niet deed.'), w.oefeningen.map(blok)),
     h('div.onder', {}, status),
