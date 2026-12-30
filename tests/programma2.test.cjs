@@ -33,7 +33,7 @@ test('X4, UC6: een geplande sessie overal vervangen of weghalen, en dan verwijde
 });
 test('X9: een workout verwijderen opent de sessie weer, of haalt ze weg als ze niet meer bestaat', async () => {
   const p = programma(['boven', 'benen']); p.weken[0].plekken[0].overgeslagen = true;
-  await begin({ programma: p, workouts: [doe('1.1', 'boven', 'lat', '01', 1, 1), doe('1.2', 'benen', 'squat', '02', 1, 2)] }); await tekst('Je programma is afgelopen');
+  await begin({ programma: p, workouts: [doe('1.1', 'boven', 'lat', '01', 1, 1), doe('1.2', 'benen', 'squat', '02', 1, 2)] }); await kop('Programma klaar'); await tik('Later kiezen'); await kop('Kies een sessie');
   const wis = async (x) => { await tik('Geschiedenis'); await tik(x); await tik('Verwijder'); };
   await wis(/Boven/); await tekst('weer open in je programma'); await venster('Ja, verwijderen'); await kop('Geschiedenis'); assert.deepEqual(await weken(), ['boven benen']); await terug('Boven'); await tekst('1 van 2 sessies gedaan');
   await tik('Schema'); await tik(/^Benen/); await tik('Sessie verwijderen'); await venster('Ja, verwijderen'); await kop('Schema'); const was = await inhoud(); await wis(/Benen/); await tekst('verdwijnt ook uit week 1'); await venster('Ja, verwijderen'); await kop('Geschiedenis'); assert.deepEqual(await weken(), ['boven']); await ongedaan(); assert.deepEqual(await inhoud(), was);

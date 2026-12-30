@@ -42,7 +42,8 @@ function versie2Ok({ workouts, oefeningen, sessies, programma }) {
     return s && tekst(w.naam) && (w.programma === null || tekst(w.programma)) && (w.plek === null || tekst(w.plek))
       && (w.week === null || geheel(w.week, 1, 52)) && (w.nr === null || geheel(w.nr, 1, 14))
       && w.oefeningen.every((x) => oefeningen.some((o) => o.id === x.id))
-      && (!w.actief || s.oefeningen.some((x) => x.id === w.actief));
+      && [...Object.values(w.wissels ?? {}), ...(w.extra ?? [])].every((id) => oefeningen.some((o) => o.id === id))
+      && (!w.actief || [...s.oefeningen.map((x) => x.id), ...Object.values(w.wissels ?? {}), ...(w.extra ?? [])].includes(w.actief));
   };
   if (!workouts.every(verwijzing)) return false;
   if (programma === null) return true;

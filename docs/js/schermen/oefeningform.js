@@ -28,7 +28,7 @@ export function oefeningform(app) {
   app.form = { gewijzigd: () => ['naam', 'eenheid', 'perKant', 'notitie'].some((k) => (lees()[k] ?? '') !== (oud[k] ?? '')), bewaar };
   const zitIn = oud.id ? app.sessiesMet(oud.id) : [];
   return [
-    h('header', {}, h('div.rij', {}, h('p.stil', {}, app.vanuitKies ? app.huidigeSessie().naam : 'Oefening'), h('button.link', { type: 'button', onclick: app.terug }, 'Terug')),
+    h('header', {}, h('div.rij', {}, h('p.stil', {}, app.formVan === 'kies' ? app.huidigeSessie().naam : app.formVan === 'wissel' ? 'Voor je workout' : 'Oefening'), h('button.link', { type: 'button', onclick: app.terug }, 'Terug')),
       h('h1', { tabindex: -1 }, oud.id ? oud.naam : 'Nieuwe oefening')),
     h('main', {},
       h('label.veld', {}, 'Naam', naam), fout,

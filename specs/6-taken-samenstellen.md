@@ -87,9 +87,9 @@ Doel: het vaste schema wordt een gewoon programma in de database. Aan de buitenk
 
 ## Fase 12: tijdens en na het programma
 
-- [ ] **T38. Oefening wisselen of toevoegen tijdens een workout** (E31; B8, B9, B10)
-- [ ] **T39. Einde van het programma** (E33; F1–F8)
-- [ ] **T40. App leegmaken** (E39; O10)
+- [x] **T38. Oefening wisselen of toevoegen tijdens een workout** (E31; B8, B9, B10)
+- [x] **T39. Einde van het programma** (E33; F1–F8)
+- [x] **T40. App leegmaken** (E39; O10)
 
 **Controle in de sportzaal:** minstens één volledige sessie op elke telefoon, met één gewisselde oefening. Rond ook een kort programma van één week af en kies Herhalen.
 

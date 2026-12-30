@@ -31,21 +31,26 @@ export function sessie(app) {
   ];
 }
 
-/** Een oefening kiezen voor deze sessie (A2, A5). */
-export function kies(app) {
-  const s = app.huidigeSessie(), lijst = h('ul.lijst'), leeg = h('p.stil', { hidden: true }, 'Niets gevonden. Maak ze hieronder.');
+/** Lijst van oefeningen met een zoekveld. Wat er `al` in zit, is niet te kiezen (A5). */
+export function zoekLijst(app, al, doe, onder) {
+  const lijst = h('ul.lijst'), leeg = h('p.stil', { hidden: true }, 'Niets gevonden. Maak ze hieronder.');
   const vul = (zoek = '') => {
     const l = app.keuzeOefeningen().filter((o) => o.naam.toLowerCase().includes(zoek.trim().toLowerCase()));
-    const al = (o) => s.oefeningen.some((x) => x.id === o.id);
     lijst.replaceChildren(...[...l.filter((o) => !al(o)), ...l.filter(al)].map((o) => {
-      const li = oefeningRij(o, () => app.voegOefeningToe(o.id), al(o) ? h('small', {}, 'zit al in deze sessie') : h('b.start', {}, 'Kies'));
+      const li = oefeningRij(o, () => doe(o.id), al(o) ? h('small', {}, 'zit al in deze sessie') : h('b.start', {}, 'Kies'));
       li.firstChild.disabled = al(o);
+      if (onder) li.querySelector('small').textContent = onder(o);
       return li;
     }));
     leeg.hidden = l.length > 0;
   };
   const zoek = h('input', { id: 'zoek', type: 'search', autocomplete: 'off', placeholder: 'Zoek een oefening', 'aria-label': 'Zoek een oefening', oninput: () => vul(zoek.value) });
   vul();
+  return { zoek, lijst, leeg };
+}
+/** Een oefening kiezen voor deze sessie (A2, A5). */
+export function kies(app) {
+  const s = app.huidigeSessie(), { zoek, lijst, leeg } = zoekLijst(app, (o) => s.oefeningen.some((x) => x.id === o.id), app.voegOefeningToe);
   return [
     h('header', {}, h('div.rij', {}, h('p.stil', {}, s.naam), h('button.link', { type: 'button', onclick: app.terug }, 'Terug')), h('h1', { tabindex: -1 }, 'Kies een oefening')),
     h('main', {}, h('div.veld', {}, zoek), lijst, leeg),

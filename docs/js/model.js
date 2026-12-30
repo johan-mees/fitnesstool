@@ -81,7 +81,18 @@ export function oefeningenVoor(sessie, oefeningen) {
   });
 }
 /** Wat er van een oefening in de workout bewaard wordt. Latere wijzigingen veranderen dat niet (E34). */
-export const uitvoering = ({ id, naam, sets, min, max, stap, eenheid }, gedaan = []) => ({ id, naam, doel: { sets, min, max, stap, eenheid }, sets: gedaan });
+export const uitvoering = ({ id, naam, sets, min, max, stap, eenheid, voor }, gedaan = []) => ({ id, naam, ...(voor && { voor }), doel: { sets, min, max, stap, eenheid }, sets: gedaan });
+/**
+ * De oefeningen van een lopende workout: `wissels` is { oude id: nieuwe id } en `extra` een lijst id's (E31).
+ * Een andere oefening neemt sets, reps, rusttijd en superset over. Zonder `sessie` geldt voor het gewicht de laatste keer, zonder verhoging.
+ */
+export function metWissels(lijst, { wissels = {}, extra = [] }, oefeningen) {
+  const maak = (rij, o, bij) => ({ ...rij, id: o.id, naam: o.naam, eenheid: o.eenheid, perKant: o.perKant, sessie: null, startgewicht: null, stap: nieuweRij(o).stap, reps: repsTekst(rij, o.perKant), lichaamsgewicht: o.eenheid === 'lichaamsgewicht', ...bij });
+  return [
+    ...lijst.map((x) => (wissels[x.id] ? maak(x, oefeningen.get(wissels[x.id]), { voor: x.id }) : x)),
+    ...extra.map((id) => { const o = oefeningen.get(id); return maak({ ...nieuweRij(o), superset: null }, o, { extra: true }); }),
+  ];
+}
 
 /** Alle geplande sessies op volgorde: [{ plek, week, nr, sessie, overgeslagen }]. */
 export const plekken = (programma) => (programma?.weken ?? []).flatMap((w, i) =>
@@ -139,4 +150,6 @@ export const voegPlekToe = (p, weekId, sessie) => metWeken(p, (l) => { l[plaats(
 export const verplaatsPlek = (p, id, richting) => metWeken(p, (l) => { for (const w of l) schuif(w.plekken, plaats(w.plekken, id), richting); });
 export const haalPlekkenWeg = (p, ids) => metWeken(p, (l) => { for (const w of l) w.plekken = w.plekken.filter((x) => !ids.includes(x.id)); });
 export const vervangSessie = (p, ids, sessie) => metWeken(p, (l) => { for (const w of l) for (const x of w.plekken) if (ids.includes(x.id)) x.sessie = sessie; });
+/** Een nieuwe ronde: alles staat weer open. Workouts horen bij de vorige ronde (E33). */
+export const nieuweRonde = (p, magMee = () => true) => metWeken(p, (l) => l.map((w) => nieuweWeek(w.plekken.map((x) => x.sessie).filter(magMee))));
 export const zetOvergeslagen = (p, id, aan) => metWeken(p, (l) => { for (const w of l) for (const x of w.plekken) if (x.id === id) { if (aan) x.overgeslagen = true; else delete x.overgeslagen; } });

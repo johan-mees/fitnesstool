@@ -6,6 +6,7 @@ const DELEN = [
     'Kloppen gewicht en reps? Tik op Set klaar. Anders pas je ze eerst aan met − en +, of tik je op het getal om het in te typen.',
     'De rusttimer start vanzelf. Is de rust voorbij, dan trilt je telefoon; op een iPhone kleurt het scherm op en hoor je een kort geluid. Laat het scherm aan, want vergrendeld merk je misschien niets.',
     'Via Lijst kies je een andere oefening. Je ingevulde sets blijven staan.',
+    'Toestel bezet? Tik op Wisselen en kies een andere oefening, zolang je nog geen set gedaan hebt. Via Lijst kun je er ook één toevoegen. Dat geldt alleen voor die keer.',
     'Alles gedaan, of eerder stoppen? Rond de training af onderaan de lijst.',
   ]],
   ['Zelf samenstellen', [
@@ -13,6 +14,7 @@ const DELEN = [
     'In een sessie heeft elke oefening eigen sets, reps, gewicht en rusttijd. Tik op de oefening om ze te wijzigen.',
     'Een programma zet je sessies in weken. Maak één week en kopieer ze zo vaak als nodig. Je volgt het op je eigen tempo, los van de kalender.',
     'Een sessie gemist? Ze blijft open staan. Wil je ze niet meer doen, kies dan Andere sessie en Overslaan.',
+    'Is je programma klaar, dan kies je: herhalen, eerst aanpassen, of een nieuw programma. Je gewichten lopen altijd door.',
     'Wat je gedaan hebt, verandert nooit als je een sessie wijzigt.',
     'Iets verwijderen kan zodra niets anders het nog nodig heeft. Je resultaten blijven altijd bestaan.',
   ]],

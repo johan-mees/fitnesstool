@@ -23,6 +23,7 @@ export function instellingen(app) {
         app.toonGeluid && h('li', {}, h('button', { type: 'button', 'aria-pressed': String(app.geluid), onclick: app.zetGeluid },
           h('span', {}, h('b', {}, 'Geluid na de rust'), h('small', {}, 'In de stille stand hoor je niets')), h('span.rechts', {}, h(app.geluid ? 'b.goed' : 'b', {}, app.geluid ? 'Aan' : 'Uit')))),
         rij('Ongedaan maken', aantal(app.stappen.length, 'wijziging', 'wijzigingen'), () => app.toon('ongedaan')),
-        rij('Zo werkt de app', 'handleiding', () => app.toon('uitleg')))),
+        rij('Zo werkt de app', 'handleiding', () => app.toon('uitleg'))),
+      h('div.stapel.ruim', {}, h('button.knop.weg', { type: 'button', onclick: app.maakLeeg }, 'App leegmaken'))),
   ];
 }

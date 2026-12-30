@@ -10,7 +10,7 @@ export function lijst(app) {
     const sets = app.setsVan(oef.id), klaar = app.isKlaar(oef), { gewicht } = app.voorstel(oef);
     const onder = sets.length ? setsTekst(sets) : oef.lichaamsgewicht ? 'lichaamsgewicht' : gewicht === null ? 'kies gewicht' : `${getal(gewicht)} ${oef.eenheid}`;
     return h(sets.length && !klaar ? 'button.loopt' : 'button', { type: 'button', onclick: () => app.start(oef.id) },
-      h('span', {}, h('b', {}, oef.naam), h('small', {}, onder)),
+      h('span', {}, h('b', {}, oef.naam), h('small', {}, onder), oef.voor && h('small', {}, `in plaats van ${app.oefeningen.get(oef.voor).naam}`), oef.extra && h('small', {}, 'toegevoegd voor vandaag')),
       h('span.rechts', {}, klaar ? h('b.goed', {}, 'Klaar') : sets.length ? [h('b', {}, 'Ga verder'), h('small', {}, `${sets.length} van ${oef.sets} sets`)] : h('b.start', {}, 'Start')));
   };
   const laatste = l && app.setsVan(l.id)[l.nr];
@@ -23,6 +23,7 @@ export function lijst(app) {
     h('main', {},
       laatste && h('div.rij', {}, h('p.stil', {}, `Net bewaard: ${l.naam}, ${setTekst(laatste)}`), h('button.link', { type: 'button', onclick: () => app.corrigeerSet(l.id, l.nr) }, 'Corrigeer')),
       oefeningLijst(oefs, rij)),
-    h('div.onder', {}, h(allesKlaar ? 'button.knop.hoofd' : 'button.knop', { type: 'button', onclick: app.rondAf }, gedaan ? allesKlaar ? 'Training afronden' : 'Training nu afronden' : 'Training annuleren')),
+    h('div.onder', {}, h('div.twee', {}, h('button.knop', { type: 'button', disabled: !oefs.some((x) => !app.setsVan(x.id).length), onclick: app.kiesWissel }, 'Wisselen'), h('button.knop', { type: 'button', onclick: () => app.openWissel(null) }, 'Toevoegen')),
+      h(allesKlaar ? 'button.knop.hoofd' : 'button.knop', { type: 'button', onclick: app.rondAf }, gedaan ? allesKlaar ? 'Training afronden' : 'Training nu afronden' : 'Training annuleren')),
   ];
 }

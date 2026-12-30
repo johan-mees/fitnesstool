@@ -48,9 +48,6 @@ test('B1 tot B6: eigen volgorde, overslaan en weer openen', async () => {
   await tik('Andere sessie'); await tik('Overslaan'); await tekst('sessie 3 van 3'); await ongedaan(); await tekst('Week 1, sessie 1 van 3'); assert.deepEqual(await weken(), ['boven benen boven', 'benen']);
   await tik('Voortgang'); await kop('1 van 4 sessies'); assert.equal(await t.p.locator('.weken i').count(), 4);
 });
-test('F2: de laatste open sessie overslaan beëindigt het programma', async () => {
-  await begin({ programma: programma(['boven']) }); await tik('Andere sessie'); await tik('Overslaan'); await tekst('Je programma is afgelopen'); await tik('Andere sessie'); assert.ok(await t.p.getByRole('button', { name: 'Overslaan' }).isDisabled()); await tik(/Weer openen/); await terug('Boven'); await tekst('Tik op de oefening');
-});
 test('D1, O6: een sessie wijzigen geldt voor de open sessies, en is ongedaan te maken', async () => {
   await begin({ programma: programma(...Array(4).fill(['boven', 'boven', 'boven'])), workouts: [1, 2, 3].map((n) => doe(`1.${n}`, 'boven', 'lat', `0${n}`, 1, n)) }); const was = await inhoud();
   await tik('Schema'); await tik(/^Boven/); await tik(/Lat/); await t.p.fill('#sets', '3'); await tik('Bewaren'); await tekst('Geldt voor de 9 sessies die nog open staan'); assert.deepEqual((await inhoud()).workouts, was.workouts); await ongedaan(); await tekst('2 × 8–12'); assert.deepEqual(await inhoud(), was);

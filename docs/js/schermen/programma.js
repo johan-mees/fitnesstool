@@ -25,7 +25,9 @@ export function programma(app) {
         const l = v.plekken.filter((p) => p.week === i + 1);
         return h('li', {}, h('button', { type: 'button', onclick: () => app.openWeek(w.id) }, h('span', {}, h('b', {}, `Week ${i + 1}`), h('small', {}, namen(app, l))), h('span.rechts', {}, weekStand(l))));
       })) : h('p', {}, 'Je programma is nog leeg. Voeg een eerste week toe.'),
-      h('div.stapel.ruim', {}, h('button.knop', { type: 'button', onclick: app.hernoemProgramma }, 'Naam wijzigen'), h('button.knop.weg', { type: 'button', onclick: app.verwijderProgramma }, 'Programma verwijderen'))),
+      h('div.stapel.ruim', {}, h('button.knop', { type: 'button', onclick: app.hernoemProgramma }, 'Naam wijzigen'),
+        h('div.twee', {}, h('button.knop', { type: 'button', disabled: !v.plekken.some((p) => app.bruikbaar(p.sessie)), onclick: () => app.herhaal({ vraagEerst: true }) }, 'Opnieuw beginnen'), h('button.knop', { type: 'button', onclick: app.maakProgramma }, 'Nieuw programma')),
+        h('button.knop.weg', { type: 'button', onclick: app.verwijderProgramma }, 'Programma verwijderen'))),
     h('div.onder', {}, h('button.knop.hoofd', { type: 'button', onclick: app.voegWeekToe }, 'Week toevoegen')),
   ];
 }

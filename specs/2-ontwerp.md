@@ -144,6 +144,19 @@ Het vooraf ingevulde aantal reps is de bovengrens. Vanaf de tweede set neemt de 
 - Een gekopieerde week komt achteraan en staat helemaal open. Verwijderde of lege sessies gaan niet mee.
 - Verwijder je een workout, dan staat de geplande sessie weer open. Bestaat die sessie niet meer of is ze leeg, dan verdwijnt ze uit de week.
 
+### Wisselen en toevoegen tijdens een workout (E31)
+
+- De lopende workout bewaart `wissels` (oude id naar nieuwe id) en `extra` (id's). De sessie zelf verandert niet. Bij het afronden vervallen beide.
+- Een gewisselde oefening bewaart in `voor` welke oefening ze verving. Zo blijft de volgorde de volgende keer gelijk.
+- Het gewicht is dat van de laatste keer, zonder verhoging, ook als dat in dezelfde sessie was.
+- Een nieuwe oefening wordt samen met de workout bewaard, in dezelfde transactie.
+
+### Einde van het programma (E33)
+
+- Of een programma afgelopen is, volgt uit de plekken en de workouts. Het wordt niet apart bewaard.
+- Een nieuwe ronde geeft elke week en plek een nieuwe id. Oude workouts tellen dus niet meer mee in de teller, maar wel voor de gewichten.
+- `later` in `instellingen` onthoudt voor welke ronde je **Later kiezen** koos. Verandert de ronde, dan stelt de app de vraag opnieuw.
+
 ### Superset (E3)
 
 Twee opeenvolgende oefeningen kunnen gekoppeld zijn. Na de eerste opent meteen de tweede, zonder rust. De rusttijd van de tweede start daarna, en dan ga je verder met de volgende set van de eerste.

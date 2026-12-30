@@ -43,7 +43,7 @@ export function voorstel(workouts, oef, voor = Infinity) {
 /** Oefeningen in de volgorde van de vorige keer, tenzij de sessie daarna herschikt is; supersets blijven bij elkaar (E3, D9). */
 export function inVolgorde(workouts, oefeningen, herschikt) {
   const vorige = klaar(workouts).filter((w) => w.sessie === oefeningen[0]?.sessie && !(herschikt && tijd(w) < Date.parse(herschikt))).pop();
-  const plaats = (x) => { const i = vorige ? vorige.oefeningen.findIndex((y) => y.id === x.id && y.sets.length) : -1; return i < 0 ? Infinity : i; };
+  const plaats = (x) => { const i = vorige ? vorige.oefeningen.findIndex((y) => (y.id === x.id || y.voor === x.id) && y.sets.length) : -1; return i < 0 ? Infinity : i; };
   const groepen = [];
   for (const x of oefeningen) {
     const g = x.superset && groepen.find((y) => y[0].superset === x.superset);
@@ -67,6 +67,18 @@ export function oefeningVoortgang(workouts, id, opReps = false) {
   if (!punten.length) return { punten, hoogste: null, verschil: null };
   const top = Math.max(...punten.map((p) => p.waarde));
   return { punten, hoogste: top, verschil: rond(top - punten[0].waarde) };
+}
+
+/** Is elke geplande sessie gedaan of overgeslagen? Een programma zonder sessies is niet afgelopen maar leeg (E33). */
+export const isAfgelopen = ({ totaal, gedaan, overgeslagen }) => totaal > 0 && gedaan + overgeslagen === totaal;
+/** Per oefening het zwaarste gewicht van de eerste en van de laatste keer in deze ronde. */
+export function rondeOverzicht(programma, workouts) {
+  const ids = new Set(plekken(programma).map((p) => p.plek)), ronde = klaar(workouts).filter((w) => ids.has(w.plek));
+  const oefs = new Map(ronde.flatMap((w) => w.oefeningen.filter((x) => x.sets.length).map((x) => [x.id, x])));
+  return [...oefs.values()].map((x) => {
+    const { punten } = oefeningVoortgang(ronde, x.id, x.doel.eenheid === 'lichaamsgewicht');
+    return punten.length ? { id: x.id, naam: x.naam, van: punten[0].waarde, naar: punten.at(-1).waarde } : null;
+  }).filter(Boolean);
 }
 
 /** Samenvatting na een workout (E15). `oefeningen` zijn die van dezelfde sessie. */

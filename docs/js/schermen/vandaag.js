@@ -1,5 +1,6 @@
 import { h, getal, oefeningLijst, menu } from '../ui.js';
 import { sessieLijst } from './los.js';
+import { einde } from './einde.js';
 import { herstelKnop } from './instellingen.js';
 
 const offline = (app) => h(app.offline?.goed ? 'p.stil.goed' : 'p.stil', { id: 'offline' }, app.offline?.tekst ?? 'Offline gebruik wordt voorbereid…');
@@ -22,13 +23,13 @@ export function oefeningKeuze(app) {
 export function vandaag(app) {
   if (app.isLeeg()) return welkom(app);
   const s = app.nu();
-  if (!s) return zonderProgramma(app);
+  if (!s) return app.isAfgelopen() && !app.isLater() ? einde(app) : zonderProgramma(app);
   const v = app.voortgang(), inWeek = v.plekken.filter((p) => p.week === s.week).length;
   return [
     h('header', {},
       h('div.rij', {}, h('p.stil', {}, `Week ${s.week}, sessie ${s.nr} van ${inWeek}`), instellingen(app)),
       h('h1', { tabindex: -1 }, app.sessieNaam(s)),
-      h('p', {}, v.gedaan + v.overgeslagen === v.totaal && !app.gekozen ? 'Je programma is afgelopen. Je kunt een sessie herhalen.' : 'Tik op de oefening waarmee je begint')),
+      h('p', {}, 'Tik op de oefening waarmee je begint')),
     h('main', {}, oefeningKeuze(app),
       h('p.stil', {}, `${v.gedaan} van ${v.totaal} sessies gedaan${v.overgeslagen ? `, ${v.overgeslagen} overgeslagen` : ''}`), offline(app)),
     h('div.onder', {}, h('button.knop', { type: 'button', onclick: () => app.openKeuze() }, 'Andere sessie')),
@@ -52,7 +53,7 @@ function zonderProgramma(app) {
   // Met een leeg programma is de volgende stap een week of een sessie erin (X14); een losse sessie kan altijd.
   if (klaar) [tekst, knop, doe] = !p ? [null, 'Programma maken', app.maakProgramma]
     : !p.weken.length ? ['Je programma heeft nog geen weken.', 'Week toevoegen', app.voegWeekToe]
-    : app.voortgang().totaal ? ['Je programma is afgelopen.', 'Naar je programma', () => app.toon('programma')]
+    : app.voortgang().totaal ? ['Je programma is afgelopen.', 'Kies hoe je verdergaat', () => app.toon('einde')]
     : ['Je programma heeft nog geen sessies.', 'Sessie toevoegen', () => app.openWeek(p.weken[0].id)];
   return [
     h('header', {}, h('div.rij', {}, h('p.stil', {}, p ? p.naam : 'Geen programma'), instellingen(app)), h('h1', { tabindex: -1 }, klaar ? 'Kies een sessie' : 'Bijna klaar'), klaar && tekst && h('p', {}, tekst)),
