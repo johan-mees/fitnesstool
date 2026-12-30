@@ -1,6 +1,6 @@
 # Eisen: zelf je programma samenstellen
 
-Status: **eisen vastgelegd** op 30 december 2026. De mockups in deel 9 wachten op goedkeuring; tot dan wordt er niets gebouwd.
+Status: **eisen en mockups vastgelegd** op 30 december 2026. De uitvoering staat in [6-taken-samenstellen.md](6-taken-samenstellen.md).
 
 Dit document vult [de bestaande eisen](1-eisen.md) (E1–E23) aan. Deel 7 toont welke daarvan veranderen.
 
