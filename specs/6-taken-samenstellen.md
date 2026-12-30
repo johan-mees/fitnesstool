@@ -109,7 +109,11 @@ Doel: het vaste schema wordt een gewoon programma in de database. Aan de buitenk
 
 Eisen, scenario's en taken T48 tot T51 staan in [7-eisen-voortgang.md](7-eisen-voortgang.md).
 
-## Fase 16: overzetten
+## Fase 16: uitvoering bijhouden
+
+Eisen, scenario's en taken T52 tot T55 staan in [8-eisen-uitvoering.md](8-eisen-uitvoering.md).
+
+## Fase 17: overzetten
 
 - [ ] **T43. Overzetten naar de echte app**
   1. *Gebruiker:* maak een back-up van de echte app.

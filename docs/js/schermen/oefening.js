@@ -1,4 +1,4 @@
-import { h, getal, setTekst, setsTekst, stapper } from '../ui.js';
+import { h, getal, setTekst, setsTekst, stapper, oordeel, vormTekst } from '../ui.js';
 import { rustBlok } from '../timer.js';
 
 let getoond = 0;
@@ -6,7 +6,7 @@ let getoond = 0;
 /** Eén set tegelijk registreren of corrigeren (E4, E5, E6, E10). */
 export function oefening(app) {
   const oef = app.actief(), sets = app.setsVan(oef.id), nr = app.corrigeer;
-  const lijst = app.lijst(), { gewicht, verhoogd, vorige, elders } = app.voorstel(oef);
+  const lijst = app.lijst(), { gewicht, verhoogd, remt, vorige, elders } = app.voorstel(oef);
   const klaar = nr === null && app.isKlaar(oef);
   const totaal = lijst.reduce((n, x) => n + x.sets, 0);
   const gedaan = lijst.reduce((n, x) => n + app.setsVan(x.id).length, 0);
@@ -34,10 +34,12 @@ export function oefening(app) {
       h('div.balk', {}, h('i', { breedte: `${Math.min(100, gedaan / totaal * 100)}%` }))),
     h('main', {},
       h('div.rij', {}, h('h2', {}, klaar ? 'Alle sets gedaan' : set ? `Set ${nr + 1} corrigeren` : `Set ${sets.length + 1} van ${oef.sets}`), h('p.stil', {}, `Doel: ${oef.reps}`)),
-      h('div.rij', {}, h('p.stil', {}, !vorige ? oef.sessie ? 'Eerste keer in deze sessie' : 'Nog niet eerder gedaan' : `${elders ? `Laatst in ${app.sessieNaam(elders)}` : 'Vorige keer'}: ${setsTekst(vorige.sets)}`),
+      h('div.rij', {}, h('p.stil', {}, !vorige ? oef.sessie ? 'Eerste keer in deze sessie' : 'Nog niet eerder gedaan' : `${elders ? `Laatst in ${app.sessieNaam(elders)}` : 'Vorige keer'}: ${setsTekst(vorige.sets)}${app.metUitvoering ? vormTekst(vorige.uitvoering) : ''}`),
         !sets.length && h('button.link', { type: 'button', onclick: () => app.openWissel(oef.id) }, 'Wisselen')),
       oef.superset && h('p.stil', {}, `Superset: meteen na elkaar met ${lijst.find((x) => x.superset === oef.superset && x !== oef && x.id !== oef.id).naam}`),
       verhoogd && !sets.length && h('p.melding', {}, `Alle reps gehaald, dus vandaag ${getal(oef.stap)} kg erbij`),
+      remt && !sets.length && h('p.melding.let', {}, `Alle reps gehaald, maar ${remt === 'twijfel' ? 'twijfel over de uitvoering' : 'de uitvoering was niet goed'}. Daarom blijft het ${getal(gewicht)} kg.`),
+      klaar && app.metUitvoering && h('div.sub', {}, h('p', {}, h('b', {}, 'Hoe was de uitvoering?')), oordeel(oef.naam, app.uitvoeringVan(oef.id), (k) => app.beoordeel(oef.id, k))),
       kg && kg.deel, reps && reps.deel, fout,
       sets.length > 0 && h('ul.sets', {}, sets.map((s, i) => h('li', {}, h('button', { type: 'button', 'aria-pressed': String(i === nr), onclick: () => app.corrigeerSet(oef.id, i) }, `Set ${i + 1}: ${setTekst(s)}`, h('em', {}, 'Corrigeer'))))),
       h('div.rij.notitie', {}, h('span', { 'data-notitie': true }, notitie ? `Notitie: ${notitie}` : 'Nog geen notitie'), h('button.link', { type: 'button', onclick: () => app.wijzigNotitie(oef.id) }, 'Wijzig'))),

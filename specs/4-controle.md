@@ -60,3 +60,9 @@ Uitgevoerd op 30 december 2026, na fase 15, in de testversie. Scenario's P1–P1
 
 - De gegevens zijn niet gewijzigd: alles wordt berekend uit de bewaarde sets.
 - Op de telefoon nog te controleren: of de kalender en de groepen kloppen met echte trainingen, en of alles goed werkt op een iPhone.
+
+## Uitvoering bijhouden (E48–E51)
+
+Uitgevoerd op 30 december 2026, na fase 16, in de testversie. Scenario's U1–U16 staan in `uitvoering.test.cjs`, `gewicht.test.js` en `backup.test.js`; `dekking.test.js` bewaakt ze.
+
+- Op de telefoon nog te controleren: of de vraag na een oefening vlot werkt tijdens een echte training, en of alles goed werkt op een iPhone.

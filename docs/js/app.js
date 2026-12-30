@@ -1,5 +1,5 @@
 // Toestand, navigatie en acties. De schermen tonen alleen wat hier staat.
-import { nieuwProgramma, voegWeekToe, kopieerWeek, haalWeekWeg, verplaatsWeek, voegPlekToe, verplaatsPlek, haalPlekkenWeg, vervangSessie, zetOvergeslagen, nieuweRonde, metWissels, programmaFout } from './model.js';
+import { nieuwProgramma, voegWeekToe, kopieerWeek, haalWeekWeg, verplaatsWeek, voegPlekToe, verplaatsPlek, haalPlekkenWeg, vervangSessie, zetOvergeslagen, nieuweRonde, metWissels, programmaFout, zetUitvoering } from './model.js';
 import { MAX, oefeningenVoor, uitvoering, hervatWorkout, plekken, sessieFout, zelfdeNaam, verplaats, koppel, maakLos, voegOefeningToe, haalOefeningWeg, wekenTekst } from './model.js';
 import { programmaVoortgang, isAfgelopen, volgendePlek, voorstel, inVolgorde } from './regels.js';
 import { maakBackup, leesBackup, maakCsv } from './backup.js';
@@ -60,6 +60,7 @@ const app = {
   stappen: [], melding: null, // wat ongedaan gemaakt kan worden, en de balk onderaan
   laatsteBackup: null, offline: null,
   geluid: true, toonGeluid: !kanTrillen(),
+  metUitvoering: false, // of je de uitvoering bijhoudt (E51)
 };
 if (TEST) document.documentElement.classList.add('test');
 let opslag, probeerUpdate = () => {};
@@ -72,7 +73,8 @@ app.lijst = () => metWissels(inVolgorde(app.workouts, app.plan(app.nu().sessie),
 /** Huidige naam van een workout of plek; een hernoemde sessie heet overal zo (D3). */
 app.sessieNaam = (w) => app.sessies.get(w.sessie)?.naam ?? w.naam;
 app.oefeningNaam = (x) => app.oefeningen.get(x.id)?.naam ?? x.naam;
-app.voorstel = (oef) => voorstel(app.workouts, oef);
+app.voorstel = (oef) => voorstel(app.workouts, oef, Infinity, app.metUitvoering);
+app.uitvoeringVan = (id) => app.workout?.oefeningen.find((x) => x.id === id)?.uitvoering ?? null;
 app.setsVan = (id) => app.workout?.oefeningen.find((x) => x.id === id)?.sets ?? [];
 app.isKlaar = (oef) => app.setsVan(oef.id).length >= oef.sets;
 const opNaam = (l) => l.filter((x) => !x.verwijderd).sort((a, b) => a.naam.localeCompare(b.naam, 'nl'));
@@ -282,6 +284,12 @@ app.wisSet = actie(async () => {
   toon();
 });
 
+/** Zet of wist het oordeel over de uitvoering, tijdens de training (E48). */
+app.beoordeel = actie(async (id, k) => {
+  await bewaarWorkout((w) => zetUitvoering(w.oefeningen.find((x) => x.id === id), k));
+  toon();
+});
+
 // Zonder opnieuw te tekenen, zodat ingetypte waarden blijven staan.
 app.verschuifRust = actie((sec) => bewaarWorkout((w) => { if (w.rust) w.rust = verschuifRust(w.rust, sec); }));
 app.slaRustOver = actie(async () => { await bewaarWorkout((w) => { w.rust = null; }); document.querySelector('.rust')?.remove(); });
@@ -403,8 +411,8 @@ app.zetTerug = actie(async (bestand) => {
   catch (e) { return void await vraag('Terugzetten lukt niet', `${e.message}. Er is niets gewijzigd.`, 'Sluiten', null); }
   const n = (l) => aantal(l.length, 'training', 'trainingen');
   if (!await vraag('Back-up terugzetten?', `De back-up van ${datumTekst(b.gemaakt, true)} bevat ${n(b.workouts)}. Die vervangt alles wat nu in de app staat: ${n(app.workouts)}, je oefeningen, sessies en programma.`, 'Ja, vervangen')) return;
-  const { gemaakt, ...inhoud } = b;
-  await opslag.vervang(inhoud, { tekst: `Back-up van ${datumTekst(b.gemaakt, true)} teruggezet`, tijd: nu(), instellingen: { laatsteBackup: gemaakt } });
+  const { gemaakt, instellingen, ...inhoud } = b;
+  await opslag.vervang(inhoud, { tekst: `Back-up van ${datumTekst(b.gemaakt, true)} teruggezet`, tijd: nu(), instellingen: { laatsteBackup: gemaakt, ...instellingen } });
   await laad();
   app.gekozen = null; app.laatste = null;
   await vraag('Back-up teruggezet', `Je hebt nu ${n(app.workouts)} in de app.`, 'Sluiten', null);
@@ -430,6 +438,11 @@ app.zetGeluid = actie(async () => {
   await opslag.instellingen.bewaar('geluid', !app.geluid);
   app.geluid = !app.geluid;
   if (app.geluid) speelGeluid(); // meteen horen hoe het klinkt
+  toon();
+});
+app.zetMetUitvoering = actie(async () => {
+  await opslag.instellingen.bewaar('uitvoering', !app.metUitvoering);
+  app.metUitvoering = !app.metUitvoering;
   toon();
 });
 /** Einde van de rust op een toestel dat niet kan trillen: het hele scherm kleurt op. */
@@ -694,6 +707,7 @@ app.bereidVoor = (id) => { app.los = id; toon('voorbereiden'); };
 // ---- Starten ----
 async function laad() {
   app.geluid = await opslag.instellingen.lees('geluid') ?? true;
+  app.metUitvoering = await opslag.instellingen.lees('uitvoering') ?? false;
   app.later = await opslag.instellingen.lees('later') ?? null;
   const opId = (l) => new Map(l.map((x) => [x.id, x]));
   const [laatsteBackup, workouts, oefeningen, sessies, programma] = await Promise.all([opslag.instellingen.lees('laatsteBackup'), opslag.workouts.alles(), opslag.oefeningen.alles(), opslag.sessies.alles(), opslag.programma.lees()]);

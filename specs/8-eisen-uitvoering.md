@@ -1,6 +1,6 @@
 # Eisen: uitvoering bijhouden
 
-Status: **voorstel** van 30 december 2026, wacht op goedkeuring. Er is nog niets gebouwd.
+Status: **goedgekeurd** op 30 december 2026.
 
 ## 1. Doel
 
@@ -23,6 +23,7 @@ Alle reps halen met een slechte uitvoering is geen reden om zwaarder te gaan. Na
 
 **E50. Ik zie de uitvoering terug.**
 - Tijdens het trainen bij **Vorige keer**, op de samenvatting, in Geschiedenis, bij Voortgang per training, en in de CSV.
+- De samenvatting toont elk oordeel, en bij welke oefening het gewicht daardoor gelijk blijft.
 - Het staat er altijd in woorden, niet alleen met een kleur.
 - Grafieken, records en de groepen in Voortgang veranderen er niet door.
 
@@ -63,8 +64,8 @@ Alle reps halen met een slechte uitvoering is geen reden om zwaarder te gaan. Na
 
 | Nr. | Vraag | Voorstel | Status |
 |---|---|---|---|
-| V29 | Staat bijhouden standaard aan? | Nee, wie het wil zet het aan | Open |
-| V30 | Wat als er niets ingevuld is? | Verhogen zoals nu | Open |
+| V29 | Staat bijhouden standaard aan? | Nee, wie het wil zet het aan | **Beslist** |
+| V30 | Wat als er niets ingevuld is? | Verhogen zoals nu | **Beslist** |
 
 ## 6. Mockups
 
@@ -74,9 +75,9 @@ Alle schermen samen: [mockups.html](mockups/uitvoering/mockups.html). De gegeven
 ![Volgende keer](mockups/uitvoering/2-volgende-keer.png)
 ![Terugzien en instellen](mockups/uitvoering/3-terugzien.png)
 
-## 7. Taken na goedkeuring
+## 7. Taken (fase 16)
 
-- [ ] **T52. Gegevens, rekenregel en back-up** (E49, E51; U5–U8, U11–U14)
-- [ ] **T53. Aanduiden tijdens de training** (E48; U1–U4, U15)
-- [ ] **T54. Terugzien, corrigeren en instellen** (E50, E51; U9, U10, U12)
-- [ ] **T55. Handleiding, controle van alle schermen en update** (U16)
+- [x] **T52. Gegevens, rekenregel en back-up** (E49, E51; U5–U8, U11–U14)
+- [x] **T53. Aanduiden tijdens de training** (E48; U1–U4, U15)
+- [x] **T54. Terugzien, corrigeren en instellen** (E50, E51; U9, U10, U12)
+- [x] **T55. Handleiding, controle van alle schermen en update** (U16)

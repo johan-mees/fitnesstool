@@ -1,12 +1,12 @@
 // Back-up en CSV (E17, E18, E37): alleen tekst maken en controleren, geen schermen of opslag.
 import { SESSIES, TRAININGEN, aanpasSleutel } from './oud-schema.js';
-import { oefeningFout, sessieFout, programmaFout } from './model.js';
+import { oefeningFout, sessieFout, programmaFout, UITVOERING } from './model.js';
 import { zetOm } from './omzetten.js';
 import { isoLokaal } from './ui.js';
 
 const VERSIE = 2;
-export const maakBackup = ({ workouts, oefeningen, sessies, programma }, nu = new Date()) =>
-  JSON.stringify({ app: 'fitnesstool', soort: 'back-up', versie: VERSIE, gemaakt: isoLokaal(nu), workouts, oefeningen, sessies, programma }, null, 1);
+export const maakBackup = ({ workouts, oefeningen, sessies, programma, metUitvoering }, nu = new Date()) =>
+  JSON.stringify({ app: 'fitnesstool', soort: 'back-up', versie: VERSIE, gemaakt: isoLokaal(nu), workouts, oefeningen, sessies, programma, ...(typeof metUitvoering === 'boolean' && { instellingen: { uitvoering: metUitvoering } }) }, null, 1);
 
 const isObject = (x) => typeof x === 'object' && x !== null && !Array.isArray(x);
 const tekst = (x) => typeof x === 'string' && x.length > 0 && x.length < 300;
@@ -17,7 +17,8 @@ const uniek = (l) => new Set(l.map((x) => x.id)).size === l.length;
 
 const setOk = (s) => isObject(s) && (s.gewicht === null || tussen(s.gewicht, 0, 500)) && geheel(s.reps, 1, 100);
 const oefOk = (x) => isObject(x) && tekst(x.id) && tekst(x.naam) && isObject(x.doel) && geheel(x.doel.sets, 1, 20)
-  && geheel(x.doel.min, 1, 100) && geheel(x.doel.max, 1, 100) && Array.isArray(x.sets) && x.sets.every(setOk);
+  && geheel(x.doel.min, 1, 100) && geheel(x.doel.max, 1, 100) && Array.isArray(x.sets) && x.sets.every(setOk)
+  && (x.uitvoering === undefined || Object.hasOwn(UITVOERING, x.uitvoering));
 const workoutOk = (w) => isObject(w) && tekst(w.id) && ['klaar', 'bezig'].includes(w.status)
   && datum(w.start) && (w.einde === null || (datum(w.einde) && Date.parse(w.einde) >= Date.parse(w.start)))
   && Array.isArray(w.oefeningen) && w.oefeningen.every(oefOk) && uniek(w.oefeningen);
@@ -61,7 +62,10 @@ export function leesBackup(inhoud) {
   if (!datum(b.gemaakt) || (b.versie < 2 && !versie1Ok(b))) throw new Error('Deze back-up is beschadigd');
   const { workouts, oefeningen, sessies, programma } = b.versie < 2 ? zetOm(b) : b;
   if (!versie2Ok({ workouts, oefeningen, sessies, programma })) throw new Error('Deze back-up is beschadigd');
-  return { gemaakt: b.gemaakt, workouts, oefeningen, sessies, programma };
+  // Een oudere back-up heeft geen instellingen; dan blijven die van de telefoon staan (E51).
+  const { instellingen: i } = b;
+  if (i !== undefined && !(isObject(i) && typeof i.uitvoering === 'boolean')) throw new Error('Deze back-up is beschadigd');
+  return { gemaakt: b.gemaakt, workouts, oefeningen, sessies, programma, ...(i && { instellingen: { uitvoering: i.uitvoering } }) };
 }
 
 // Puntkomma's, decimale komma's en een BOM, zodat een Nederlandstalige Excel het juist opent.
@@ -73,11 +77,11 @@ function cel(x) {
 }
 /** `naam(x)` geeft de huidige naam van een workout of oefening. */
 export function maakCsv(workouts, naam = (x) => x.naam) {
-  const rijen = [['Datum', 'Begin', 'Minuten', 'Programma', 'Week', 'Nummer', 'Sessie', 'Oefening', 'Set', 'Gewicht', 'Eenheid', 'Reps']];
+  const rijen = [['Datum', 'Begin', 'Minuten', 'Programma', 'Week', 'Nummer', 'Sessie', 'Oefening', 'Set', 'Gewicht', 'Eenheid', 'Reps', 'Uitvoering']];
   for (const w of workouts.filter((x) => x.status === 'klaar').sort((a, b) => Date.parse(a.start) - Date.parse(b.start))) {
     const iso = isoLokaal(new Date(w.start)), minuten = w.einde ? Math.round((Date.parse(w.einde) - Date.parse(w.start)) / 60000) : null;
     for (const x of w.oefeningen) x.sets.forEach((s, i) => rijen.push([
-      iso.slice(0, 10), iso.slice(11, 16), minuten, w.programma, w.week, w.nr, naam(w), naam(x), i + 1, s.gewicht, x.doel.eenheid, s.reps]));
+      iso.slice(0, 10), iso.slice(11, 16), minuten, w.programma, w.week, w.nr, naam(w), naam(x), i + 1, s.gewicht, x.doel.eenheid, s.reps, UITVOERING[x.uitvoering]]));
   }
   return '\uFEFF' + rijen.map((r) => r.map(cel).join(';')).join('\r\n') + '\r\n';
 }

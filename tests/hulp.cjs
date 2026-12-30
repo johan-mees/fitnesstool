@@ -80,4 +80,24 @@ const inhoud = () => p.evaluate(async (u) => { const o = await (await import(u))
 const leeg = async () => { await p.close(); await vul(true); await nieuw(); };
 /** Van de startpagina naar een losse sessie. */
 async function doeLos(naam) { await naarStart(); const k = p.getByRole('button', { name: /^Losse sessie/ }); await (await k.count() ? k : p.getByRole('button', { name: /^Start training/ })).click(); await p.getByRole('button', { name: naam }).click(); }
-Object.assign(t, { naarStart, stand, doeLos, inhoud, leeg, nieuw, kop, tik, offlineKlaar, set, opgeslagen, zet, oud });
+/** Zoekt slecht leesbare tekst, te kleine knoppen en een scherm dat zijwaarts schuift. */
+const nakijken = async (naam) => (await t.p.evaluate(() => {
+    const uit = [], getallen = (c) => c.match(/[\d.]+/g).map(Number);
+    const licht = ([r, g, b]) => [r, g, b].map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const achter = (e) => { for (; e; e = e.parentElement) { const c = getallen(getComputedStyle(e).backgroundColor); if (c[3] !== 0) return c; } return [21, 23, 28]; };
+    const zicht = (e) => e.checkVisibility() && e.getBoundingClientRect().width > 0;
+    const wortel = document.querySelector('dialog') ?? document.body;
+    for (const e of wortel.querySelectorAll('*')) {
+      if (!zicht(e) || ['OPTION', 'OPTGROUP', 'SCRIPT'].includes(e.tagName)) continue;
+      const tekst = e.matches('input, select') ? 'invoer' : [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data.trim()).join('');
+      if (tekst) {
+        const s = getComputedStyle(e), a = licht(getallen(e.closest('svg') ? s.fill : s.color)), b = licht(achter(e)), c = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        if (c < 4.5) uit.push(`contrast ${c.toFixed(1)}: ${tekst}`);
+        if (!e.closest('svg') && parseFloat(s.fontSize) < 13) uit.push(`te klein: ${tekst}`);
+      }
+      if (e.matches('button, select, input:not([type=file])')) { const r = e.getBoundingClientRect(); if (r.height < 43.5 || r.width < 36) uit.push(`knop ${Math.round(r.width)}×${Math.round(r.height)}: ${e.textContent || e.id}`); }
+    }
+    if (document.documentElement.scrollWidth > innerWidth) uit.push('schuift zijwaarts');
+    return uit;
+  })).map((x) => `${naam}: ${x}`);
+Object.assign(t, { nakijken, naarStart, stand, doeLos, inhoud, leeg, nieuw, kop, tik, offlineKlaar, set, opgeslagen, zet, oud });

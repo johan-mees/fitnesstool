@@ -32,3 +32,12 @@ test('C11: lichaamsgewicht toont de vorige reps', () => {
   const v = voorstel([gedaan(o, [null, 12], [null, 12])], o); assert.deepEqual([v.gewicht, v.verhoogd, v.vorige.sets.map((s) => s.reps)], [null, false, [12, 12]]);
 });
 test('D10: een correctie telt meteen mee', () => { const w = gedaan(lat(), [50, 12], [50, 10]); assert.equal(g([w]), 50); w.oefeningen[0].sets[1].reps = 12; assert.equal(g([w]), 55); });
+test('U5, U6, U7, U8, U11, E49: de uitvoering remt de verhoging, alleen als je ze bijhoudt', () => {
+  const na = (k, opVorm = true, x = {}, reps = 12) => { const o = lat('boven', x), w = gedaan(o, [50, 12], [50, reps]); if (k) w.oefeningen[0].uitvoering = k; const v = voorstel([w], o, Infinity, opVorm); return [v.gewicht, v.verhoogd, v.remt]; };
+  assert.deepEqual(na('goed'), [55, true, null]); assert.deepEqual(na(null), [55, true, null]);
+  assert.deepEqual(na('twijfel'), [50, false, 'twijfel']); assert.deepEqual(na('niet'), [50, false, 'niet']);
+  assert.deepEqual(na('niet', false), [55, true, null]);
+  // Zonder stap of zonder gehaald doel is er niets om tegen te houden.
+  for (const k of ['goed', 'twijfel', null]) assert.deepEqual(na(k, true, { stap: 0 }), [50, false, null]);
+  assert.deepEqual(na('twijfel', true, {}, 9), [50, false, null]);
+});

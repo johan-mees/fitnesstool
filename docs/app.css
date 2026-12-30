@@ -86,6 +86,23 @@ h1:focus-visible { outline: 0; }
 .sets em { font-style: normal; color: var(--blauw); font-weight: 600; }
 .notitie { border-block: 1px solid var(--lijn); margin-top: 20px; }
 
+/* Uitvoering bijhouden */
+.vraag { background: var(--vlak); border-radius: 16px; padding: 14px; margin: 4px 0 8px; }
+.vraag p, .sub p { margin-bottom: 10px; }
+.vraag b, .sub b { font-weight: 600; }
+.vraag .oordeel + p, .sub { margin-top: 14px; }
+.oordeel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.blok .oordeel { padding-top: 10px; clear: both; }
+.oordeel button { min-height: 48px; border: 2px solid transparent; border-radius: 12px; background: #343843; font-weight: 600; font-size: 15px; }
+.oordeel .goed[aria-pressed="true"] { background: #173b29; border-color: var(--groen); color: #a5ecc4; }
+.oordeel .twijfel[aria-pressed="true"] { background: #3b3418; border-color: var(--geel); color: #ffe08a; }
+.oordeel .niet[aria-pressed="true"] { background: #47211d; border-color: var(--rood); color: #ffc4bb; }
+.oordeel [aria-pressed="false"] { color: var(--tekst); }
+.melding.let { background: #3b3418; color: #ffe08a; }
+.regels .goed { color: var(--groen); }
+.regels .twijfel { color: #ffe08a; }
+.regels .niet { color: var(--rood); }
+
 dialog { width: min(440px, calc(100vw - 32px)); border: 0; border-radius: 18px; background: var(--vlak); color: inherit; padding: 22px 20px 18px; }
 dialog::backdrop { background: rgb(0 0 0 / .65); }
 dialog p { margin: 10px 0 16px; }

@@ -65,6 +65,8 @@ export function programmaFout(p, sessies = [], gedaan = () => false) {
   return null;
 }
 
+/** Oordeel over de uitvoering van een oefening in een workout (E48). Ontbreekt het, dan is er niets ingevuld. */
+export const UITVOERING = { goed: 'Goed', twijfel: 'Twijfel', niet: 'Niet goed' };
 export const repsTekst = (x, perKant) => `${x.min === x.max ? x.max : `${x.min}–${x.max}`} ${perKant ? 'per kant' : 'reps'}`;
 
 /** De oefeningen van een sessie met alles wat de schermen en rekenregels nodig hebben. `oefeningen` is een Map op id. */
@@ -82,6 +84,7 @@ export function oefeningenVoor(sessie, oefeningen) {
 }
 /** Wat er van een oefening in de workout bewaard wordt. Latere wijzigingen veranderen dat niet (E34). */
 export const uitvoering = ({ id, naam, sets, min, max, stap, eenheid, voor }, gedaan = []) => ({ id, naam, ...(voor && { voor }), doel: { sets, min, max, stap, eenheid }, sets: gedaan });
+export const zetUitvoering = (x, k) => { if (k) x.uitvoering = k; else delete x.uitvoering; };
 /** Zet een afgeronde workout weer op bezig (E43). Wat gewisseld of toegevoegd was, wordt teruggevonden uit wat bewaard is. */
 export function hervatWorkout(w, sessie) {
   const plan = new Set((sessie?.oefeningen ?? []).map((x) => x.id)), wissels = {}, extra = [];

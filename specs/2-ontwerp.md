@@ -226,3 +226,9 @@ De resultaten in de mockups zijn verzonnen.
 - Schattingen worden pas bij het tonen afgerond, zodat één rep meer ook bij lichte gewichten telt.
 - `detailVan` onthoudt of een training vanuit Geschiedenis of vanuit de kalender geopend is, zodat Terug klopt.
 - De as van de grafiek toont datums in plaats van weken, want losse sessies hebben geen week.
+
+## Uitvoering (fase 16)
+
+- Een oefening in een workout kan `uitvoering` hebben: `goed`, `twijfel` of `niet`. Zonder dat veld is er niets ingevuld. De database blijft versie 3.
+- De instelling `uitvoering` bepaalt of het zichtbaar is en meetelt. `voorstel(..., opVorm)` geeft `remt` als een oordeel de verhoging tegenhoudt.
+- De back-up blijft versie 2, met `instellingen.uitvoering` erbij. Ontbreekt dat, dan blijft de instelling van de telefoon staan.

@@ -37,8 +37,15 @@ test('G4: verwijzingen die niet kloppen worden geweigerd', () => {
 test('E18: CSV met één rij per set, leesbaar voor Excel', () => {
   const om = (x) => zetWorkoutOm(w(x)), csv = maakCsv([om(), om({ id: 'b', status: 'bezig' })]), rijen = csv.slice(1).trimEnd().split('\r\n');
   assert.equal(csv[0], '\uFEFF'); assert.equal(rijen.length, 3);
-  assert.match(rijen[1], /^2026-12-29;\d\d:02;52;Schema van 12 weken;2;2;Training A;Cable Triceps Pushdown;1;6,8;kg;12$/);
+  assert.match(rijen[1], /^2026-12-29;\d\d:02;52;Schema van 12 weken;2;2;Training A;Cable Triceps Pushdown;1;6,8;kg;12;$/);
   const x = om({ einde: null }); x.oefeningen[0].naam = '=1+1;"x"'; x.oefeningen[0].sets = [{ gewicht: null, reps: 5 }];
-  assert.match(maakCsv([x]).split('\r\n')[1], /;;Schema van 12 weken;2;2;Training A;"'=1\+1;""x""";1;;kg;5$/);
+  assert.match(maakCsv([x]).split('\r\n')[1], /;;Schema van 12 weken;2;2;Training A;"'=1\+1;""x""";1;;kg;5;$/);
   assert.match(maakCsv([om()], () => 'Nieuwe naam').split('\r\n')[1], /;Nieuwe naam;Nieuwe naam;1;/);
+});
+test('U13, U14, E51: uitvoering en instelling in de back-up en de CSV', () => {
+  const i = alles(); i.workouts[0].oefeningen[0].uitvoering = 'twijfel';
+  const { gemaakt, ...weer } = leesBackup(maakBackup({ ...i, metUitvoering: true })); assert.deepEqual(weer, { ...i, instellingen: { uitvoering: true } });
+  assert.equal(leesBackup(maakBackup(i)).instellingen, undefined);
+  assert.match(maakCsv(i.workouts).split('\r\n')[1], /;kg;12;Twijfel$/);
+  for (const s of [(b) => { b.workouts[0].oefeningen[0].uitvoering = 'top'; }, (b) => { b.workouts[0].oefeningen[0].uitvoering = 'toString'; }, (b) => { b.instellingen = { uitvoering: 'ja' }; }, (b) => { b.instellingen = null; }]) assert.throws(met(JSON.parse(maakBackup({ ...i, metUitvoering: true })), s), /beschadigd/, s.toString());
 });

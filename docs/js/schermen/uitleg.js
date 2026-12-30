@@ -15,6 +15,11 @@ const DELEN = [
     'Alles gedaan, of eerder stoppen? Rond de training af onderaan de lijst.',
     'Te vroeg afgerond? Tik op Training hervatten, meteen erna of via Geschiedenis. Dat kan met je laatste training, op dezelfde dag.',
   ]],
+  ['Uitvoering bijhouden', [
+    'Zet dit aan bij Instellingen. Na de laatste set van een oefening duid je aan of de uitvoering goed was, twijfelachtig of niet goed.',
+    'Je hoeft niet te antwoorden. Nog eens op dezelfde knop tikken haalt je keuze weg.',
+    'Later wijzigen kan door de oefening opnieuw te openen, of na de training in Geschiedenis.',
+  ]],
   ['Je programma volgen', [
     'Start training opent de volgende open sessie. Je volgt het programma op je eigen tempo, los van de kalender.',
     'Via Andere sessie of overslaan kies je een andere sessie, een losse sessie, of sla je er een over. Een overgeslagen sessie kun je later weer openen.',
@@ -44,6 +49,7 @@ const DELEN = [
   ['Wanneer gaat het gewicht omhoog?', [
     'Als je in alle sets het hoogste aantal reps van het doel haalt. Bij een doel van 8–12 dus twee keer 12.',
     'Anders blijft het gewicht gelijk. Je mag altijd zelf een ander gewicht invullen.',
+    'Houd je de uitvoering bij, dan blijft het gewicht ook gelijk na twijfel of een slechte uitvoering. Vul je niets in, dan telt ze niet mee.',
     'Heb je een oefening nog niet gedaan in deze sessie, dan geldt het startgewicht. Is dat leeg, dan het gewicht uit een andere sessie.',
   ]],
   ['Back-up', [

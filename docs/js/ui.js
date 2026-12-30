@@ -1,4 +1,6 @@
 // Hulpjes voor de schermen. Tekst komt altijd als tekst in de pagina, nooit als HTML.
+import { UITVOERING } from './model.js';
+
 export function h(tag, eig = {}, ...kinderen) {
   const [naam, ...klassen] = tag.split('.');
   const e = document.createElement(naam);
@@ -89,6 +91,12 @@ export const datumTekst = (iso, jaar = new Date(iso).getFullYear() !== new Date(
   new Date(iso).toLocaleDateString('nl-BE', { weekday: 'short', day: 'numeric', month: 'long', ...(jaar && { year: 'numeric' }) });
 export const sessieTekst = (s) => (s.week ? `Week ${s.week}, sessie ${s.nr}` : 'Losse sessie');
 export const aantal = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
+
+/** Drie knoppen voor de uitvoering (E48). Nog eens op dezelfde tikken haalt de keuze weg: dan krijgt `kies` null. */
+export const oordeel = (naam, waarde, kies) => h('div.oordeel', { role: 'group', 'aria-label': `Uitvoering van ${naam}` }, Object.entries(UITVOERING).map(([k, t]) =>
+  h(`button.${k}`, { type: 'button', 'aria-pressed': String(k === waarde), onclick: () => kies(k === waarde ? null : k) }, t)));
+/** ", twijfel" of niets. */
+export const vormTekst = (x) => (x ? `, ${UITVOERING[x].toLowerCase()}` : '');
 
 /** Een getal met grote knoppen; lees() geeft NaN bij ongeldige invoer. */
 export function stapper({ id, label, waarde, stap, min, max, eenheid: na, geheel }) {

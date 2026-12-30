@@ -1,4 +1,4 @@
-import { h, getal, setsTekst, setTekst, datumTekst, isoLokaal, aantal, kiesUit } from '../ui.js';
+import { h, getal, setsTekst, setTekst, datumTekst, isoLokaal, aantal, kiesUit, vormTekst } from '../ui.js';
 import { programmaVoortgang, oefeningVoortgang, oefeningStand, records, halveKilo, inVolgordeVanTijd } from '../regels.js';
 import { grafiek } from '../grafiek.js';
 
@@ -109,6 +109,6 @@ export function oefvoortgang(app) {
         !opReps && [record('record-gewicht', 'Hoogste gewicht', r.gewicht, `${getal(r.gewicht.set.gewicht)} kg`), record('record-1rm', 'Beste geschatte 1RM', r.schatting, `${getal(halveKilo(r.schatting.waarde))} kg`)],
         record('record-reps', 'Meeste reps', r.reps, String(r.reps.set.reps))),
       h('h2', {}, 'Per training'),
-      h('ul.regels', {}, [...v.punten].reverse().map((p) => h('li', {}, h('span', {}, waar(p)), h('b', {}, setsTekst(p.sets)))))),
+      h('ul.regels', {}, [...v.punten].reverse().map((p) => h('li', {}, h('span', {}, waar(p), app.metUitvoering && p.uitvoering && h('small.stil', {}, `Uitvoering: ${vormTekst(p.uitvoering).slice(2)}`)), h('b', {}, setsTekst(p.sets)))))),
   ];
 }

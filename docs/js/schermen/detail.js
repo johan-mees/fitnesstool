@@ -1,5 +1,5 @@
-import { h, getal, leesGetal, datumTekst, sessieTekst } from '../ui.js';
-import { repsTekst } from '../model.js';
+import { h, getal, leesGetal, datumTekst, sessieTekst, oordeel } from '../ui.js';
+import { repsTekst, zetUitvoering } from '../model.js';
 import { voorstel } from '../regels.js';
 import { datumVelden } from './geschiedenis.js';
 
@@ -27,8 +27,22 @@ export function detail(app) {
   const blok = (x) => {
     const naam = app.oefeningNaam(x);
     const oef = plan.find((y) => y.id === x.id), licht = x.doel.eenheid === 'lichaamsgewicht' || !!oef?.lichaamsgewicht;
-    const start = x.sets.at(-1)?.gewicht ?? (oef ? voorstel(app.workouts.filter((y) => y.id !== w.id), oef, w.start).gewicht : null);
+    const start = x.sets.at(-1)?.gewicht ?? (oef ? voorstel(app.workouts.filter((y) => y.id !== w.id), oef, w.start, app.metUitvoering).gewicht : null);
     const fout = h('p.fout', { role: 'alert' });
+    // Pas te beoordelen als er sets zijn (E48). Zonder sets vervalt het oordeel.
+    const vak = app.metUitvoering && h('div', {});
+    let vorm = x.uitvoering ?? null;
+    const tekenVorm = (zichtbaar) => {
+      if (!vak) return;
+      vak.hidden = !zichtbaar;
+      vak.replaceChildren(oordeel(naam, vorm, async (k) => {
+        const knop = k ?? vorm;
+        vorm = k; tekenVorm(true);
+        vak.querySelector(`.${knop}`).focus({ preventScroll: true });
+        await bewaar((y) => zetUitvoering(y.oefeningen.find((q) => q.id === x.id), k));
+      }));
+    };
+    tekenVorm(x.sets.length > 0);
     const rijen = Array.from({ length: Math.max(x.doel.sets, x.sets.length) }, (_, i) => {
       const s = x.sets[i], veld = (soort, waarde, mode, doe) => h('input', { id: `${soort}-${x.id}-${i + 1}`, type: 'text', inputmode: mode, autocomplete: 'off', 'aria-label': `${naam}, set ${i + 1}, ${soort === 'kg' ? 'gewicht' : 'reps'}`, placeholder: '–', value: waarde ?? '', onfocus: (e) => e.target.select(), onchange: doe });
       const kg = licht ? null : veld('kg', s ? s.gewicht === null ? '' : getal(s.gewicht) : start === null ? '' : getal(start), 'decimal', () => {
@@ -54,12 +68,15 @@ export function detail(app) {
       if (!tekst && !sets.length && !anders && !app.isNieuw(app.detail)) tekst = 'Een training heeft minstens één set. Verwijder de training als ze niet klopt.';
       fout.textContent = tekst;
       if (tekst) return meld('Niet bewaard, kijk de invoer na', true);
+      if (!sets.length) vorm = null;
+      tekenVorm(sets.length > 0);
       return bewaar((y) => {
         const z = y.oefeningen.find((q) => q.id === x.id);
         z.sets = sets.map((s, i) => (z.sets[i]?.tijd ? { ...s, tijd: z.sets[i].tijd } : s));
+        if (!sets.length) zetUitvoering(z, null);
       });
     };
-    return h('fieldset.blok', {}, h('legend', {}, naam, ' ', h('small', {}, `doel ${repsTekst(x.doel, app.oefeningen.get(x.id)?.perKant)}`)), rijen.map((r) => r.deel), fout);
+    return h('fieldset.blok', {}, h('legend', {}, naam, ' ', h('small', {}, `doel ${repsTekst(x.doel, app.oefeningen.get(x.id)?.perKant)}`)), rijen.map((r) => r.deel), vak, fout);
   };
   return [
     h('header', {},
