@@ -1,8 +1,8 @@
 // Oefeningen, sessies en programma: hoe ze eruitzien en wat er mag (E26–E28). Geen schermen of opslag.
 //   oefening   { id, naam, eenheid, perKant, notitie?, verwijderd? }
-//   sessie     { id, naam, oefeningen: [{ id, sets, min, max, startgewicht, stap, rustSec, superset }], verwijderd? }
+//   sessie     { id, naam, oefeningen: [{ id, sets, min, max, startgewicht, stap, rustSec, superset }], herschikt?, verwijderd? }
 //   programma  { id, naam, weken: [{ id, plekken: [{ id, sessie, overgeslagen? }] }] }
-// `superset` koppelt een oefening aan de volgende. `verwijderd` staat op wat uit de keuzelijst is maar nog resultaten heeft.
+// `superset` koppelt een oefening aan de volgende. `herschikt` is het tijdstip waarop de volgorde laatst wijzigde. `verwijderd` staat op wat uit de keuzelijst is maar nog resultaten heeft.
 // Of een plek gedaan is, wordt niet bewaard: dat blijkt uit de workouts die ernaar verwijzen.
 export const EENHEDEN = ['kg', 'kg/kant', 'kg/hand', 'kg/arm', 'kg/been', 'kg totaal', 'lichaamsgewicht'];
 export const GRENZEN = { sets: [1, 10], reps: [1, 100], startgewicht: [0, 500], stap: [0, 50], rustSec: [0, 600] };
@@ -31,6 +31,7 @@ export function oefeningFout(o, oefeningen = []) {
 export function sessieFout(s, sessies = [], oefeningen = []) {
   const f = naamFout(s, MAX.sessieNaam, sessies);
   if (f) return f;
+  if (s.herschikt !== undefined && Number.isNaN(Date.parse(s.herschikt))) return fout('oefeningen', 'De volgorde klopt niet');
   if (!Array.isArray(s.oefeningen) || s.oefeningen.length > MAX.oefeningen) return fout('oefeningen', `Een sessie heeft hoogstens ${MAX.oefeningen} oefeningen`);
   for (const [i, x] of s.oefeningen.entries()) {
     const van = { oefening: x.id }, oef = oefeningen.find((y) => y.id === x.id);
@@ -85,3 +86,36 @@ export const uitvoering = ({ id, naam, sets, min, max, stap, eenheid }, gedaan =
 /** Alle geplande sessies op volgorde: [{ plek, week, nr, sessie, overgeslagen }]. */
 export const plekken = (programma) => (programma?.weken ?? []).flatMap((w, i) =>
   w.plekken.map((p, j) => ({ plek: p.id, week: i + 1, nr: j + 1, sessie: p.sessie, overgeslagen: !!p.overgeslagen })));
+
+// ---- Een sessie wijzigen. Elke functie geeft een nieuwe sessie en laat de oude ongemoeid. ----
+const metLijst = (s, doe) => { const l = structuredClone(s.oefeningen); return { ...s, oefeningen: doe(l) ?? l }; };
+const plaats = (l, id) => l.findIndex((x) => x.id === id);
+const ontkoppel = (l, i) => { if (l[i]) l[i].superset = false; if (l[i - 1]) l[i - 1].superset = false; };
+
+export const nieuweRij = (oef) => ({ id: oef.id, sets: 2, min: 8, max: 12, startgewicht: null, stap: oef.eenheid === 'lichaamsgewicht' ? 0 : 2.5, rustSec: 90, superset: false });
+export const voegOefeningToe = (s, oef) => metLijst(s, (l) => { l.push(nieuweRij(oef)); });
+export const haalOefeningWeg = (s, id) => metLijst(s, (l) => { const i = plaats(l, id); ontkoppel(l, i); l.splice(i, 1); });
+/** Eén plaats omhoog (-1) of omlaag (+1). De eigen koppeling vervalt; over een ander koppel springt ze in één keer. */
+export const verplaats = (s, id, richting, nu) => ({ ...metLijst(s, (l) => {
+  const i = plaats(l, id);
+  ontkoppel(l, i);
+  const [x] = l.splice(i, 1);
+  let j = i + richting;
+  if (l[j - 1]?.superset) j += richting;
+  l.splice(Math.max(0, Math.min(l.length, j)), 0, x);
+}), herschikt: nu });
+/** Koppelen kan alleen met de volgende oefening, en als geen van beide al gekoppeld is. */
+export function kanKoppelen(s, id) {
+  const l = s.oefeningen, i = plaats(l, id);
+  return i < l.length - 1 && !l[i].superset && !l[i - 1]?.superset && !l[i + 1].superset;
+}
+export const koppel = (s, id) => metLijst(s, (l) => { l[plaats(l, id)].superset = true; });
+export const maakLos = (s, id) => metLijst(s, (l) => { ontkoppel(l, plaats(l, id)); });
+
+/** [4, 5, 6, 8] wordt "week 4 tot 6 en 8". */
+export function wekenTekst(weken) {
+  const reeksen = [];
+  for (const w of [...new Set(weken)].sort((a, b) => a - b)) { const r = reeksen.at(-1); if (r && w === r[1] + 1) r[1] = w; else reeksen.push([w, w]); }
+  const l = reeksen.flatMap(([a, b]) => (b === a ? [`${a}`] : b === a + 1 ? [`${a}`, `${b}`] : [`${a} tot ${b}`]));
+  return `week ${l.length > 1 ? `${l.slice(0, -1).join(', ')} en ${l.at(-1)}` : l[0]}`;
+}

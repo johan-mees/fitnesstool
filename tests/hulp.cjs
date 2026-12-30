@@ -16,9 +16,20 @@ beforeEach(async () => {
   server = await start(path.join(map, 'docs'));
   ctx = await browser.newContext({ ...devices['Pixel 7'], locale: 'nl-BE' });
   ctx.setDefaultTimeout(5000); fouten = [];
-  await nieuw();
+  await vul(); await nieuw();
 });
 afterEach(async () => { await ctx.close(); await server.stop(); fs.rmSync(map, { recursive: true }); assert.deepEqual(fouten, []); });
+/** Zet het schema van 12 weken klaar, of maakt de app leeg. */
+async function vul(leeg = false) {
+  p = await ctx.newPage(); await p.goto(server.url + 'manifest.webmanifest');
+  await p.evaluate(async ([u, leeg]) => {
+    const { zetOm } = await import(u + 'omzetten.js'), o = await (await import(u + 'opslag.js')).openOpslag();
+    await o.vervang(leeg ? { workouts: [], oefeningen: [], sessies: [], programma: null } : zetOm({ workouts: [], notities: {}, aanpassingen: {} }), { tekst: 'x', tijd: '2026-01-01' });
+    o.sluit();
+  }, [server.url + 'js/', leeg]);
+  await p.evaluate(() => new Promise((ok) => { const v = indexedDB.open('fitnesstool'); v.onsuccess = () => { const t = v.result.transaction('ongedaan', 'readwrite'); t.objectStore('ongedaan').clear(); t.oncomplete = () => { v.result.close(); ok(); }; }; }));
+  await p.close();
+}
 async function nieuw() {
   p = await ctx.newPage();
   p.on('pageerror', (e) => fouten.push(e.message));
@@ -44,4 +55,7 @@ const oud = (week, sessie, training, oefs, dag = '01') => ({ id: `${week}.${sess
 Object.defineProperties(t, Object.fromEntries(Object.entries({
   p: [() => p, (v) => { p = v; }], ctx: [() => ctx], server: [() => server, (v) => { server = v; }], map: [() => map],
 }).map(([k, [get, set]]) => [k, { get, set }])));
-Object.assign(t, { nieuw, kop, tik, offlineKlaar, set, opgeslagen, zet, oud });
+/** Wat er in de database staat, zonder de stappen om terug te gaan. */
+const inhoud = () => p.evaluate(async (u) => { const o = await (await import(u)).openOpslag(); const r = { workouts: await o.workouts.alles(), oefeningen: await o.oefeningen.alles(), sessies: await o.sessies.alles(), programma: await o.programma.lees() }; o.sluit(); return r; }, server.url + 'js/opslag.js');
+const leeg = async () => { await p.close(); await vul(true); await nieuw(); };
+Object.assign(t, { inhoud, leeg, nieuw, kop, tik, offlineKlaar, set, opgeslagen, zet, oud });

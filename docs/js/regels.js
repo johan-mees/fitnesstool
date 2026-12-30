@@ -40,9 +40,9 @@ export function voorstel(workouts, oef, voor = Infinity) {
   return e.length ? uit(Math.min(...e), elders) : uit(null, hier);
 }
 
-/** Oefeningen in de volgorde van de vorige keer; supersets blijven bij elkaar (E3). */
-export function inVolgorde(workouts, oefeningen) {
-  const vorige = klaar(workouts).filter((w) => w.sessie === oefeningen[0]?.sessie).pop();
+/** Oefeningen in de volgorde van de vorige keer, tenzij de sessie daarna herschikt is; supersets blijven bij elkaar (E3, D9). */
+export function inVolgorde(workouts, oefeningen, herschikt) {
+  const vorige = klaar(workouts).filter((w) => w.sessie === oefeningen[0]?.sessie && !(herschikt && tijd(w) < Date.parse(herschikt))).pop();
   const plaats = (x) => { const i = vorige ? vorige.oefeningen.findIndex((y) => y.id === x.id && y.sets.length) : -1; return i < 0 ? Infinity : i; };
   const groepen = [];
   for (const x of oefeningen) {

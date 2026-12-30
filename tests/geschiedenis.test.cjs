@@ -53,7 +53,7 @@ test('E12: oude training toevoegen komt op de juiste datum', async () => {
   await t.p.goBack(); await kop('Geschiedenis'); assert.match((await t.p.locator('.lijst button').allInnerTexts()).at(-1), /1 december/);
 });
 test('E12: toevoegen zonder sets bewaart niets', async () => {
-  await tik('Geschiedenis'); await tik('Oude training toevoegen'); await tik('Verder naar de sets'); await kop('Training A');
+  await tik('Geschiedenis'); await tik('Oude training toevoegen'); await kop('toevoegen'); await tik('Verder naar de sets'); await kop('Training A');
   await t.p.goBack(); await kop('Geschiedenis'); assert.deepEqual(await opgeslagen(), []);
 });
 test('E12: verwijderen vraagt bevestiging', async () => {

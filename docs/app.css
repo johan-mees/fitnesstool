@@ -86,8 +86,6 @@ h1:focus-visible { outline: 0; }
 .sets em { font-style: normal; color: var(--blauw); font-weight: 600; }
 .notitie { border-block: 1px solid var(--lijn); margin-top: 20px; }
 
-/* Sessie kiezen */
-
 dialog { width: min(440px, calc(100vw - 32px)); border: 0; border-radius: 18px; background: var(--vlak); color: inherit; padding: 22px 20px 18px; }
 dialog::backdrop { background: rgb(0 0 0 / .65); }
 dialog p { margin: 10px 0 16px; }
@@ -115,7 +113,7 @@ main > h2:not(:first-child) { margin-top: 24px; }
 /* Training bekijken, corrigeren en toevoegen */
 .velden { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 12px; margin: 12px 0 8px; }
 .velden label, .veld { display: block; font-size: 15px; color: var(--stil); }
-.velden input, .veld select, .set input { width: 100%; height: 50px; margin-top: 4px; padding: 0 10px; border: 1.5px solid #6b7284; border-radius: 10px; background: var(--achtergrond); color: var(--tekst); font: inherit; font-size: 16px; font-weight: 600; }
+.velden input, .veld input, .veld select, .set input { width: 100%; height: 50px; margin-top: 4px; padding: 0 10px; border: 1.5px solid #6b7284; border-radius: 10px; background: var(--achtergrond); color: var(--tekst); font: inherit; font-size: 16px; font-weight: 600; }
 .veld select { margin-bottom: 8px; }
 .blok { border: 0; border-top: 1px solid var(--lijn); margin: 16px 0 0; padding: 14px 0 0; }
 .blok legend { float: left; width: 100%; padding: 0; font-weight: 600; }
@@ -173,3 +171,23 @@ dialog.vol .knop { max-width: 520px; margin-top: 24px; min-height: 62px; backgro
 .regels li > * { min-width: 0; }
 .regels li > span { flex: 1 1 40%; }
 .regels li b { white-space: normal; text-align: right; }
+
+/* Schema samenstellen */
+.kop { margin-top: 26px; }
+main > .kop:first-child { margin-top: 0; }
+.stapel.ruim { margin-top: 28px; }
+.twee { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.drie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.velden.drie { gap: 12px; }
+.drie + .stil { margin-top: 10px; }
+.knop:disabled { background: none; border: 1.5px solid var(--lijn); color: var(--stil); cursor: default; }
+.lijst button:disabled { cursor: default; color: var(--stil); }
+.lijst span > small { display: block; }
+.veld { margin-top: 8px; }
+.veld textarea { min-height: 76px; margin-top: 4px; color: var(--tekst); }
+.veld select:disabled { border-color: var(--lijn); color: var(--stil); opacity: 1; appearance: none; }
+dialog .veld { margin: 14px 0 12px; }
+.regels small { display: block; }
+.regels span > b { text-align: left; }
+.ongedaan { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 2px 14px; border-radius: 12px; background: #3a404e; font-size: 15px; }
+.ongedaan .link { margin: 0; }

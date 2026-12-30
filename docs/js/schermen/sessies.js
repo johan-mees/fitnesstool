@@ -1,9 +1,8 @@
 import { h } from '../ui.js';
-import { programmaVoortgang } from '../regels.js';
 
 /** Een andere sessie kiezen (E29): eerst wat open staat, dan overgeslagen en gedaan. */
 export function sessies(app) {
-  const nu = app.nu(), { plekken } = programmaVoortgang(app.programma, app.workouts);
+  const nu = app.nu(), { plekken } = app.voortgang();
   const rij = (p, onder) => h('li', {}, h('button', { type: 'button', 'aria-pressed': String(p.plek === nu.plek), onclick: () => app.kiesPlek(p) },
     h('span', {}, h('b', {}, app.sessieNaam(p)), h('small', {}, onder)),
     h('span.rechts', {}, p.plek === nu.plek ? h('b.goed', {}, 'Gekozen') : h('b.start', {}, p.gedaan ? 'Herhaal' : 'Kies'))));
@@ -17,5 +16,6 @@ export function sessies(app) {
       [...new Set(open.map((p) => p.week))].map((w) => groep(`Week ${w}`, open.filter((p) => p.week === w), (p) => `sessie ${p.nr}`)),
       groep('Overgeslagen', plekken.filter((p) => p.overgeslagen), metWeek),
       groep('Gedaan', plekken.filter((p) => p.gedaan).reverse(), metWeek)),
+    h('div.onder', {}, h('button.knop', { type: 'button', onclick: () => app.toon('los') }, 'Losse sessie')),
   ];
 }

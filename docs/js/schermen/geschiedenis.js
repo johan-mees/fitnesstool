@@ -1,5 +1,4 @@
 import { h, menu, datumTekst, sessieTekst, aantal, isoLokaal } from '../ui.js';
-import { programmaVoortgang } from '../regels.js';
 
 /** Alle workouts, nieuwste eerst (E11). */
 export function geschiedenis(app) {
@@ -19,7 +18,7 @@ export function geschiedenis(app) {
     h('main', {},
       !l.length && h('p', {}, 'Nog geen trainingen. Na je eerste training vind je ze hier terug.'),
       delen.flatMap((d) => [h('h2', {}, d.week ? `Week ${d.week}` : 'Losse sessie'), d.ul])),
-    h('div.onder', {}, h('button.knop', { type: 'button', onclick: () => app.toon('toevoegen') }, 'Oude training toevoegen')),
+    app.keuzeSessies().some((s) => s.oefeningen.length) && h('div.onder', {}, h('button.knop', { type: 'button', onclick: () => app.toon('toevoegen') }, 'Oude training toevoegen')),
     menu(app, 'geschiedenis'),
   ];
 }
@@ -46,8 +45,11 @@ export const datumVelden = (start, minuten, bijWijziging) => {
 
 /** Een eerdere training achteraf invoeren (E12). */
 export function toevoegen(app) {
-  const alle = programmaVoortgang(app.programma, app.workouts).plekken, eerste = alle.findIndex((s) => !s.gedaan && !s.overgeslagen);
-  const keuze = h('select', { id: 'sessie' }, alle.map((s, i) => h('option', { value: i, selected: i === Math.max(0, eerste) }, `${sessieTekst(s)}: ${app.sessieNaam(s)}${s.gedaan ? ' (gedaan)' : ''}`)));
+  const plekken = app.voortgang().plekken, eerste = Math.max(0, plekken.findIndex((s) => !s.gedaan && !s.overgeslagen));
+  const los = app.keuzeSessies().filter((s) => s.oefeningen.length).map((s) => ({ sessie: s.id, week: null, nr: null, plek: null }));
+  const alle = [...plekken, ...los];
+  const optie = (s, i) => h('option', { value: i, selected: i === eerste }, s.plek ? `${sessieTekst(s)}: ${app.sessieNaam(s)}${s.gedaan ? ' (gedaan)' : ''}` : app.sessieNaam(s));
+  const keuze = h('select', { id: 'sessie' }, plekken.map(optie), los.length > 0 && h('optgroup', { label: 'Losse sessie' }, los.map((s, i) => optie(s, plekken.length + i))));
   const velden = datumVelden(Date.now() - 3600000, null), fout = h('p.fout', { role: 'alert' });
   const verder = () => {
     const r = velden.lees();

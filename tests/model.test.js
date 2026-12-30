@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { oefeningFout, sessieFout, programmaFout, oefeningenVoor, plekken, EENHEDEN } from '../docs/js/model.js';
+import { voegOefeningToe, haalOefeningWeg, verplaats, koppel, maakLos, kanKoppelen, wekenTekst, oefeningFout, sessieFout, programmaFout, oefeningenVoor, plekken, EENHEDEN } from '../docs/js/model.js';
 const oefs = [{ id: 'lat', naam: 'Lat Pulldown', eenheid: 'kg', perKant: false }, { id: 'press', naam: 'Shoulder Press', eenheid: 'kg/kant', perKant: false }, { id: 'weg', naam: 'Oud', eenheid: 'kg', perKant: false, verwijderd: true }];
 const rij = (x = {}) => ({ id: 'lat', sets: 2, min: 8, max: 12, startgewicht: 50, stap: 5, rustSec: 90, superset: false, ...x });
 const sessie = (oefeningen, x = {}) => ({ id: 's', naam: 'Boven', oefeningen, ...x });
@@ -41,3 +41,20 @@ test('E28: velden en grenzen van een programma', () => {
   assert.equal(v([Array(14).fill('s')]), null); assert.equal(v([Array(15).fill('s')]), 'plekken'); assert.equal(v([], ' '), 'naam');
   assert.deepEqual(plekken(p([['s'], ['s', 's']])).map((x) => [x.week, x.nr]), [[1, 1], [2, 1], [2, 2]]); assert.deepEqual(plekken(null), []);
 });
+
+// Een sessie als tekst: "a+b c" is a en b als superset, daarna c.
+const van = (t) => ({ id: 's', naam: 'S', oefeningen: t.split(' ').flatMap((g) => g.split('+').map((id, i, l) => rij({ id, superset: i < l.length - 1 }))) });
+const naar = (s) => s.oefeningen.map((x) => x.id + (x.superset ? '+' : ' ')).join('').trim();
+const alle = 'abcd'.split('').map((id) => ({ id, naam: id, eenheid: 'kg', perKant: false }));
+test('E27, D8: verplaatsen, weghalen en koppelen houden supersets heel', () => {
+  const na = (t, doe) => { const s = van(t), kopie = structuredClone(s), r = doe(s); assert.deepEqual(s, kopie, 'het origineel blijft gelijk'); assert.equal(sessieFout(r, [], alle), null); return naar(r); };
+  const omhoog = (id) => (s) => verplaats(s, id, -1, '2027-01-01'), omlaag = (id) => (s) => verplaats(s, id, 1, '2027-01-01');
+  assert.equal(na('a b c', omhoog('c')), 'a c b'); assert.equal(na('a b c', omlaag('a')), 'b a c'); assert.equal(na('a b', omhoog('a')), 'a b'); assert.equal(na('a b', omlaag('b')), 'a b');
+  assert.equal(na('a+b c', omhoog('c')), 'c a+b', 'springt over het koppel'); assert.equal(na('a b+c', omlaag('a')), 'b+c a');
+  assert.equal(na('a+b c', omlaag('b')), 'a c b', 'eigen koppeling vervalt'); assert.equal(na('a+b c', omhoog('b')), 'b a c'); assert.equal(na('a+b c+d', omlaag('b')), 'a c+d b');
+  assert.equal(na('a+b c', (s) => haalOefeningWeg(s, 'a')), 'b c'); assert.equal(na('a+b c', (s) => haalOefeningWeg(s, 'b')), 'a c'); assert.equal(na('a+b c', (s) => haalOefeningWeg(s, 'c')), 'a+b');
+  assert.equal(na('a b c', (s) => koppel(s, 'b')), 'a b+c'); assert.equal(na('a b+c', (s) => maakLos(s, 'c')), 'a b c');
+  assert.deepEqual(['a', 'b', 'c', 'd'].map((id) => kanKoppelen(van('a b+c d'), id)), [false, false, false, false]); assert.deepEqual(['a', 'b', 'c'].map((id) => kanKoppelen(van('a b c'), id)), [true, true, false]);
+  assert.equal(na('a b', (s) => voegOefeningToe(s, alle[2])), 'a b c');
+});
+test('weken in woorden', () => { assert.deepEqual([[4], [5, 4], [4, 5, 6, 8], [1, 3, 5]].map(wekenTekst), ['week 4', 'week 4 en 5', 'week 4 tot 6 en 8', 'week 1, 3 en 5']); });

@@ -66,6 +66,7 @@ specs/
 | `sessies` | Naam en een geordende lijst oefeningen, met sets, reps, startgewicht, stap, rusttijd en superset |
 | `programma` | Hoogstens één programma, met weken en geplande sessies ("plekken") |
 | `instellingen` | Datum van de laatste back-up en geluid aan of uit |
+| `ongedaan` | De laatste 20 wijzigingen, elk met de gegevens van daarvoor |
 
 ```mermaid
 erDiagram
@@ -113,7 +114,7 @@ Voorbeeld van een workout:
 
 ### Omzetting van de eerste versie (E25)
 
-- De database gaat van versie 1 naar 2 in één transactie. Lukt er iets niet, dan blijft versie 1 ongewijzigd.
+- De database wordt bijgewerkt in één transactie. Lukt er iets niet, dan blijven de oude gegevens ongewijzigd.
 - Oude back-ups gaan door dezelfde omzetting en worden daarvoor en daarna gecontroleerd.
 - Een niet gedane training C die al voorbij is, wordt "overgeslagen". Anders zou de app ze alsnog voorstellen, nu C een gewone sessie is.
 
@@ -130,9 +131,16 @@ Het eerste wat van toepassing is:
 
 Het vooraf ingevulde aantal reps is de bovengrens. Vanaf de tweede set neemt de app het gewicht van de vorige set over.
 
+### Ongedaan maken (E38)
+
+- Een wijziging en de stap om ze terug te draaien worden in dezelfde transactie bewaard. Het een kan dus niet zonder het ander.
+- Een stap bevat de oude versie van elk gewijzigd record. Terugdraaien gaat altijd in omgekeerde volgorde.
+- Correcties aan één workout vormen samen één stap, zolang ze open blijft.
+- De eerste keer dat een workout bewaard wordt, vervallen alle stappen. Terwijl een workout loopt, weigert de database elke andere wijziging.
+
 ### Superset (E3)
 
-Twee opeenvolgende oefeningen kunnen gekoppeld zijn. Na de eerste opent meteen de tweede, zonder rust. De rusttijd van de tweede start daarna.
+Twee opeenvolgende oefeningen kunnen gekoppeld zijn. Na de eerste opent meteen de tweede, zonder rust. De rusttijd van de tweede start daarna, en dan ga je verder met de volgende set van de eerste.
 
 ### Rusttimer (E8, E9)
 

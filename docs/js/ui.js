@@ -40,6 +40,21 @@ export const vraag = (titel, tekst, ja, nee = 'Terug') => dialoog((sluit) => [
   h('button.knop.hoofd', { type: 'button', onclick: () => sluit(true) }, ja),
   nee && h('button.knop', { type: 'button', onclick: () => sluit(false) }, nee),
 ].filter(Boolean), (w) => w === true);
+/** Een keuze uit meer dan twee mogelijkheden: `opties` is [[tekst, waarde, hoofdknop?], …]. Geeft null bij sluiten. */
+export const kiesUit = (titel, tekst, opties) => dialoog((sluit) => [h('h2', {}, titel), h('p', {}, tekst),
+  ...opties.map(([t, w, hoofd]) => h(hoofd ? 'button.knop.hoofd' : 'button.knop', { type: 'button', onclick: () => sluit(w) }, t))], (w) => w ?? null);
+/** Vraagt een naam. `controle` geeft een fouttekst of null. */
+export const vraagNaam = (titel, waarde, max, controle) => dialoog((sluit) => {
+  const fout = h('p.fout', { role: 'alert', hidden: true });
+  const veld = h('input', { type: 'text', 'aria-label': 'Naam', maxlength: max, autocomplete: 'off', value: waarde, onkeydown: (e) => { if (e.key === 'Enter') bewaar(); } });
+  const bewaar = () => {
+    const f = controle(veld.value.trim());
+    if (!f) return sluit(veld.value.trim());
+    fout.textContent = f; fout.hidden = false; veld.focus();
+  };
+  return [h('h2', {}, titel), h('div.veld', {}, veld), fout,
+    h('button.knop.hoofd', { type: 'button', onclick: bewaar }, 'Bewaren'), h('button.knop', { type: 'button', onclick: () => sluit(null) }, 'Terug')];
+}, (w) => w ?? null);
 export const meldFout = (e) => vraag('Er ging iets mis', `${e?.message ?? e}. Probeer het opnieuw.`, 'Sluiten', null);
 /** Geeft de nieuwe tekst, of null als er niets gewijzigd moet worden. */
 export const vraagTekst = (titel, waarde) => dialoog((sluit) => {
@@ -88,5 +103,5 @@ export function stapper({ id, label, waarde, stap, min, max, eenheid: na, geheel
     h('div', {}, knop(-stap, '−', 'verlagen'), h('div', {}, veld, h('span.stil', {}, na)), knop(stap, '+', 'verhogen'))) };
 }
 
-export const menu = (app, nu) => h('nav', { 'aria-label': 'Menu' }, [['vandaag', 'Vandaag'], ['geschiedenis', 'Geschiedenis'], ['voortgang', 'Voortgang'], ['instellingen', 'Instellingen']].map(([s, t]) =>
+export const menu = (app, nu) => h('nav', { 'aria-label': 'Menu' }, [['vandaag', 'Vandaag'], ['schema', 'Schema'], ['geschiedenis', 'Geschiedenis'], ['voortgang', 'Voortgang']].map(([s, t]) =>
   h('button', { type: 'button', 'aria-current': s === nu && 'page', onclick: () => { if (s !== nu) (s === 'vandaag' ? app.terug() : app.toon(s)); } }, t)));

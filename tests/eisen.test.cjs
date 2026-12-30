@@ -15,11 +15,17 @@ async function rondgang(kijk) {
   await tik('Andere sessie'); await kop('Kies een sessie'); await kijk('sessies'); await terug('Training B');
   await tik('Geschiedenis'); await kop('Geschiedenis'); await kijk('geschiedenis'); await tik('Oude training'); await kop('toevoegen'); await kijk('toevoegen'); await terug('Geschiedenis');
   await tik(/1 december/); await kop('Training A'); await kijk('detail'); await terug('Geschiedenis');
-  await tik('Voortgang'); await kop('van 46'); await kijk('voortgang');
+  await tik('Voortgang'); await kop('van 46'); await kijk('voortgang'); await tik('Vandaag'); await kop('Training B');
   await tik('Instellingen'); await kop('Instellingen'); await kijk('instellingen'); await tik('Zo werkt de app'); await kop('Zo werkt'); await kijk('uitleg'); await terug('Instellingen');
-  await tik(/Training B/); await kop('Training B'); await kijk('schema'); await tik(/Hip/); await kop('Hip'); await kijk('aanpassen'); await terug('Training B'); await terug('Instellingen');
+  await tik(/Ongedaan/); await kop('Ongedaan'); await kijk('ongedaan leeg'); await terug('Instellingen');
   const [d] = await Promise.all([t.p.waitForEvent('download'), tik('Back-up bewaren')]); assert.equal(await d.failure(), null);
-  await tik('Vandaag'); await kop('Training B'); await tik(/Leg Extension/); await kop('Leg Extension'); await kijk('oefening'); await set(); await t.p.getByText('Set 2 van 2').waitFor(); await kijk('oefening met rust');
+  await terug('Training B'); await tik('Schema'); await kop('Schema'); await kijk('schema'); await tik(/Training B/); await kop('Training B'); await kijk('sessie'); await tik(/Hip/); await kop('Hip'); await kijk('doel');
+  await t.p.fill('#sets', '3'); await tik('Bewaren'); await t.p.getByText('Hip Abduction: 2 → 3 sets').waitFor(); await kijk('sessie met balk'); await tik('Oefening toevoegen'); await kop('Kies een'); await kijk('kies'); await tik('Nieuwe oefening'); await kop('Nieuwe'); await kijk('nieuwe oefening');
+  await t.p.fill('#naam', 'x'); await tik('Terug'); await t.p.locator('dialog').waitFor(); await kijk('bewaren?'); await tik('Niet bewaren'); await kop('Kies een'); await terug('Training B'); await terug('Schema'); await tik(/Dumbbell Curl/); await kop('Dumbbell'); await kijk('oefening bekijken');
+  await tik('Oefening verwijderen'); await t.p.getByText('kan nog niet weg').waitFor(); await kijk('weigering'); await tik('Sluiten'); await terug('Schema'); await tik('Nieuwe sessie'); await t.p.locator('dialog').waitFor(); await kijk('naam vragen'); await t.p.locator('dialog').getByText('Terug').click();
+  await terug('Training B'); await tik('Instellingen'); await tik(/Ongedaan/); await kop('Ongedaan'); await kijk('ongedaan'); await terug('Instellingen'); await terug('Training B');
+  await tik('Andere sessie'); await tik('Losse sessie'); await kop('Losse sessie'); await kijk('los'); await tik(/Training C/); await kop('Training C'); await kijk('voorbereiden'); await terug('Losse'); await terug('Kies een sessie'); await terug('Training B');
+  await tik(/Leg Extension/); await kop('Leg Extension'); await kijk('oefening'); await set(); await t.p.getByText('Set 2 van 2').waitFor(); await kijk('oefening met rust');
   await t.p.getByText('Set 1: 52 kg').click(); await t.p.getByText('Set 1 corrigeren').waitFor(); await kijk('corrigeren'); await tik('Terug'); await tik('Lijst'); await kop('Kies een oefening'); await kijk('lijst');
   await tik('Training nu'); await t.p.locator('dialog').waitFor(); await kijk('venster'); await tik('Ja, afronden'); await kop('zit erop'); await kijk('klaar');
 }

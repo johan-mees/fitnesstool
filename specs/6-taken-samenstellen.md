@@ -60,13 +60,13 @@ Doel: het vaste schema wordt een gewoon programma in de database. Aan de buitenk
 
 ## Fase 10: oefeningen en sessies
 
-- [ ] **T30. Menu en lege app** (E24; A1, A11)
+- [x] **T30. Menu en lege app** (E24; A1, A11)
   Het tabblad Schema, Instellingen via Vandaag, en de start zonder gegevens.
-- [ ] **T31. Ongedaan maken** (E38; A10, X10, O3, O5, O7, O8, O9)
+- [x] **T31. Ongedaan maken** (E38; A10, X10, O3, O5, O7, O8, O9)
   Vroeg in de planning, zodat elke wijziging daarna meteen terug te draaien is. Ook de vraag om te bewaren bij het verlaten van een formulier.
-- [ ] **T32. Oefeningen beheren** (E26; A3, D3, D4, D5, X1, X2, X3)
-- [ ] **T33. Sessies samenstellen** (E27; A2, A4, A5, A9, C10, D8, D9, X15, O4)
-- [ ] **T34. Losse sessie doen** (E30)
+- [x] **T32. Oefeningen beheren** (E26; A3, D3, D4, D5, X1, X2, X3)
+- [x] **T33. Sessies samenstellen** (E27; A2, A4, A5, A9, C10, D8, D9, X15, O4)
+- [x] **T34. Losse sessie doen** (E30)
 
 **Controle op beide telefoons**
 1. iPhone: begin leeg, maak een sessie met drie oefeningen en doe ze.

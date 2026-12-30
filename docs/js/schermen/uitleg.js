@@ -8,17 +8,24 @@ const DELEN = [
     'Via Lijst kies je een andere oefening. Je ingevulde sets blijven staan.',
     'Alles gedaan, of eerder stoppen? Rond de training af onderaan de lijst.',
   ]],
+  ['Zelf samenstellen', [
+    'In Schema maak je oefeningen en sessies. Een oefening maak je één keer en gebruik je in zoveel sessies als je wilt.',
+    'In een sessie heeft elke oefening eigen sets, reps, gewicht en rusttijd. Tik op de oefening om ze te wijzigen.',
+    'Wat je gedaan hebt, verandert nooit als je een sessie wijzigt.',
+    'Iets verwijderen kan zodra niets anders het nog nodig heeft. Je resultaten blijven altijd bestaan.',
+  ]],
   ['Vergist?', [
+    'Na elke wijziging staat onderaan Ongedaan maken. Verder terug kan bij Instellingen, tot 20 wijzigingen, maar niet verder dan je laatste workout.',
     'Tijdens de training: tik op Corrigeer bij de set.',
     'Achteraf: open de training in Geschiedenis en pas ze aan. Daar kun je ook een oude training toevoegen of er een verwijderen.',
   ]],
   ['Wanneer gaat het gewicht omhoog?', [
     'Als je in alle sets het hoogste aantal reps van het doel haalt. Bij een doel van 8–12 dus twee keer 12.',
     'Anders blijft het gewicht gelijk. Je mag altijd zelf een ander gewicht invullen.',
-    'Startgewicht, stap en rusttijd pas je aan bij Instellingen.',
+    'Heb je een oefening nog niet gedaan in deze sessie, dan geldt het startgewicht. Is dat leeg, dan het gewicht uit een andere sessie.',
   ]],
   ['Back-up', [
-    'Je resultaten staan alleen op deze telefoon. Maak na elke training een back-up, bijvoorbeeld naar Google Drive.',
+    'Je gegevens staan alleen op deze telefoon. Maak na elke training een back-up, bijvoorbeeld naar Google Drive of iCloud Drive.',
     'Nieuwe telefoon? Installeer de app, open Instellingen, tik op Terugzetten en kies je laatste back-up.',
     'Wis de gegevens van de app of van Chrome niet, en verwijder de app niet zonder back-up. Je resultaten kunnen dan weg zijn.',
   ]],

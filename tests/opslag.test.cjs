@@ -36,5 +36,5 @@ test('E12: wijzigen en verwijderen', async () => {
     await o.workouts.bewaar({ id: 'a', status: 'klaar', v: 1 }); await o.workouts.bewaar({ id: 'a', status: 'klaar', v: 2 });
     const v = (await o.workouts.lees('a')).v; await o.workouts.verwijder('a'); await o.sessies.bewaar({ id: 's', naam: 'S' }); await o.sessies.verwijder('s');
     return [v, await o.workouts.alles(), (await o.sessies.alles()).length, await o.workouts.bezig()];
-  }), [2, [], 3, null]);
+  }), [2, [], 0, null]);
 });
