@@ -92,6 +92,12 @@ export function records(workouts, id, opReps = false) {
 }
 
 /** Is elke geplande sessie gedaan of overgeslagen? Een programma zonder sessies is niet afgelopen maar leeg (E33). */
+/** Hoeveel trainingen nog in geen back-up staan, als de laatste ouder is dan 14 dagen (E57). Anders 0. */
+export function zonderBackup(workouts, laatste, nu) {
+  const l = klaar(workouts), nieuw = laatste ? l.filter((w) => tijd(w) > Date.parse(laatste)) : l;
+  return nieuw.length && nu - (laatste ? Date.parse(laatste) : tijd(l[0])) > 14 * 86400000 ? nieuw.length : 0;
+}
+
 export const isAfgelopen = ({ totaal, gedaan, overgeslagen }) => totaal > 0 && gedaan + overgeslagen === totaal;
 /** Per oefening het zwaarste gewicht van de eerste en van de laatste keer in deze ronde. */
 export function rondeOverzicht(programma, workouts) {

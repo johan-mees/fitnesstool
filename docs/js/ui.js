@@ -57,7 +57,11 @@ export const vraagNaam = (titel, waarde, max, controle) => dialoog((sluit) => {
   return [h('h2', {}, titel), h('div.veld', {}, veld), fout,
     h('button.knop.hoofd', { type: 'button', onclick: bewaar }, 'Bewaren'), h('button.knop', { type: 'button', onclick: () => sluit(null) }, 'Terug')];
 }, (w) => w ?? null);
-export const meldFout = (e) => vraag('Er ging iets mis', `${e?.message ?? e}. Probeer het opnieuw.`, 'Sluiten', null);
+export const isVol = (e) => e?.name === 'QuotaExceededError';
+/** Zegt wat er niet bewaard is als de telefoon vol is (E56). */
+export const meldFout = (e, gevolg = 'Er is niets gewijzigd.', daarna = 'probeer het opnieuw') => isVol(e)
+  ? vraag('Je telefoon is vol', `${gevolg} Maak plaats vrij, bijvoorbeeld door foto\u2019s of video\u2019s te wissen, en ${daarna}.`, 'Sluiten', null)
+  : vraag('Er ging iets mis', `${e?.message ?? e}. Probeer het opnieuw.`, 'Sluiten', null);
 /** Geeft de nieuwe tekst, of null als er niets gewijzigd moet worden. */
 export const vraagTekst = (titel, waarde) => dialoog((sluit) => {
   const t = h('textarea', { 'aria-label': titel, maxlength: 200, value: waarde });

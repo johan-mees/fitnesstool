@@ -236,3 +236,7 @@ dialog .veld { margin: 14px 0 12px; }
 .regels span > b { text-align: left; }
 .ongedaan { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 2px 14px; border-radius: 12px; background: #3a404e; font-size: 15px; }
 .ongedaan .link { margin: 0; }
+/* Herinnering aan de back-up (E57) */
+.herinner { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 0 0 14px; padding: 10px 14px; border: 0; border-radius: 10px; background: #3b3418; color: #ffe08a; font: inherit; text-align: left; cursor: pointer; }
+.herinner b { display: block; font-weight: 600; }
+.herinner small { display: block; font-size: 14px; }

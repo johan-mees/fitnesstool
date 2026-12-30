@@ -31,3 +31,9 @@ test('elk scenario van tussendoor (H) heeft een test', () => {
   assert.equal(scenarios.length, 15);
   assert.deepEqual(scenarios.filter((s) => !new RegExp(`\\b${s}\\b`).test(titels)), []);
 });
+test('elk scenario van opslag (R) heeft een test', () => {
+  const scenarios = [...lees('../specs/10-eisen-opslag.md').matchAll(/^\| (R\d+) \| /gm)].map((m) => m[1]);
+  const titels = [...lees('./opslag2.test.cjs').matchAll(/^test\('((?:[^'\\]|\\.)*)'/gm)].map((m) => m[1]).join('\n');
+  assert.equal(scenarios.length, 14);
+  assert.deepEqual(scenarios.filter((s) => !new RegExp(`\\b${s}\\b`).test(titels)), []);
+});

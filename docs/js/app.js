@@ -8,7 +8,7 @@ import { startOffline } from './offline.js';
 import { nieuweRust, verschuifRust, startTimer, houdWakker } from './timer.js';
 import { TEST, BESTAND } from './omgeving.js';
 import { kanTrillen, moetInstalleren, geluidKlaarmaken, geluidStoppen, speelGeluid } from './toestel.js';
-import { h, vraag, vraagTekst, vraagNaam, kiesUit, meldFout, isoLokaal, datumTekst, aantal } from './ui.js';
+import { h, vraag, vraagTekst, vraagNaam, kiesUit, meldFout, isVol, isoLokaal, datumTekst, aantal } from './ui.js';
 import { start } from './schermen/start.js';
 import { vandaag } from './schermen/vandaag.js';
 import { sessies } from './schermen/sessies.js';
@@ -58,7 +58,7 @@ const app = {
   los: null, losUit: 'start',         // losse sessie die klaarstaat, en vanwaar je ze kiest: 'start' of 'sessies'
   form: null,          // { gewijzigd(), bewaar() } van een scherm met een formulier
   stappen: [], melding: null, // wat ongedaan gemaakt kan worden, en de balk onderaan
-  laatsteBackup: null, offline: null,
+  laatsteBackup: null, offline: null, beschermd: false,
   geluid: true, toonGeluid: !kanTrillen(),
   metUitvoering: false, // of je de uitvoering bijhoudt (E51)
 };
@@ -184,10 +184,11 @@ addEventListener('popstate', () => {
 // ---- Bewaren ----
 let bezig = false;
 /** Voert één actie tegelijk uit en toont een fout in plaats van stil te mislukken. */
-const actie = (doe) => async (...a) => {
+const actie = (doe, bijVol = () => []) => async (...a) => {
   if (bezig) return;
   bezig = true;
-  try { await doe(...a); } catch (e) { console.error(e); await meldFout(e); } finally { bezig = false; }
+  try { await doe(...a); } catch (e) { if (isVol(e)) console.warn(e); else console.error(e); await meldFout(e, ...bijVol()); } finally { bezig = false; }
+  vraagBlijvend();
 };
 const nu = () => isoLokaal(new Date());
 /** Eerst bewaren, dan pas tonen: wat je ziet, staat ook echt op de telefoon. */
@@ -249,7 +250,7 @@ app.bewaarSet = actie(async ({ gewicht, reps }) => {
   if (!app.workout.actief) return app.terug();
   toon();
   scrollTo(0, 0);
-});
+}, () => (app.corrigeer === null ? ['Deze set is niet bewaard.', 'tik opnieuw op Set klaar'] : ['De set is niet gewijzigd.']));
 
 // ---- Wisselen en toevoegen, alleen voor deze workout (E31) ----
 app.openWissel = (id) => { app.wisselId = id; app.wisselVan = id && app.scherm === 'oefening' ? 'oefening' : 'lijst'; toon('wissel'); };
@@ -411,10 +412,14 @@ async function deel(naam, inhoud, type) {
   return true;
 }
 const vandaagIso = () => nu().slice(0, 10);
+const alsBackup = () => maakBackup({ ...app, oefeningen: [...app.oefeningen.values()], sessies: [...app.sessies.values()] });
+/** Grootte van alle gegevens in MB (E55). */
+app.grootte = () => new Blob([alsBackup()]).size / 1e6;
 async function deelBackup() {
-  if (!await deel(`${BESTAND}-back-up-${vandaagIso()}.txt`, maakBackup({ ...app, oefeningen: [...app.oefeningen.values()], sessies: [...app.sessies.values()] }), 'text/plain')) return false;
+  if (!await deel(`${BESTAND}-back-up-${vandaagIso()}.txt`, alsBackup(), 'text/plain')) return false;
   app.laatsteBackup = nu();
-  await opslag.instellingen.bewaar('laatsteBackup', app.laatsteBackup);
+  // De back-up zelf is gelukt, ook als er voor de datum geen plaats meer is. Dan komt de herinnering later gewoon terug.
+  try { await opslag.instellingen.bewaar('laatsteBackup', app.laatsteBackup); } catch (e) { if (!isVol(e)) throw e; console.warn(e); }
   return true;
 }
 app.bewaarBackup = actie(async () => { if (await deelBackup()) toon(); });
@@ -576,8 +581,9 @@ app.herhaal = actie(async ({ aanpassen, vraagEerst } = {}) => {
   if (aanpassen) toon('programma'); else if (vraagEerst) toon(); else terugNaar('start');
 });
 app.kiesLater = actie(async () => {
-  app.later = rondeSleutel();
-  await opslag.instellingen.bewaar('later', app.later);
+  const later = rondeSleutel();
+  await opslag.instellingen.bewaar('later', later);
+  app.later = later;
   terugNaar('start');
 });
 app.maakProgramma = actie(async () => {
@@ -718,6 +724,19 @@ app.verwijderOefening = actie(async () => {
 app.openLos = (uit) => { app.losUit = uit; toon('los'); };
 app.bereidVoor = (id) => { app.los = id; toon('voorbereiden'); };
 
+// ---- Blijvende opslag (E55) ----
+let gevraagd = false;
+/** Vraagt de browser om de gegevens niet zelf op te ruimen, zodra er iets te bewaren valt. Stoort nooit. */
+async function vraagBlijvend() {
+  if (gevraagd || app.beschermd || app.isLeeg()) return;
+  gevraagd = true;
+  try {
+    const s = navigator.storage;
+    app.beschermd = await s?.persisted?.() || await s?.persist?.() || false;
+  } catch (e) { console.warn('Blijvende opslag vragen lukt niet', e); }
+  if (app.beschermd && app.scherm === 'instellingen' && !document.querySelector('dialog')) toon();
+}
+
 // ---- Starten ----
 async function laad() {
   app.geluid = await opslag.instellingen.lees('geluid') ?? true;
@@ -733,6 +752,7 @@ async function laad() {
 }
 // Is er intussen iets gewijzigd in een ander venster, toon dan de laatste stand.
 document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'visible' && opslag) { gevraagd = false; vraagBlijvend(); }
   if (document.visibilityState !== 'visible' || !opslag || bezig || document.querySelector('dialog')) return;
   if (app.form?.gewijzigd()) return;
   const stand = () => JSON.stringify([app.workout, app.workouts.length, app.stappen.at(-1)?.id]), was = stand();
@@ -742,8 +762,8 @@ document.addEventListener('visibilitychange', async () => {
 
 try {
   opslag = await openOpslag();
-  navigator.storage?.persist?.().catch(() => {}); // vraagt Chrome om de gegevens niet zelf op te ruimen
   await laad();
+  vraagBlijvend();
   if (moetInstalleren() && !app.workout) toon('installeren'); else app.zonderInstallatie();
   startTimer(() => app.workout?.rust, rustVoorbij);
 } catch (e) {

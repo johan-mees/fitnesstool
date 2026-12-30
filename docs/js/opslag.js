@@ -50,7 +50,8 @@ export async function openOpslag(naam = DATABASE) {
     einde.catch(() => {});
     let uit;
     try { uit = await doe((naam) => t.objectStore(naam)); }
-    catch (e) { try { t.abort(); } catch { /* al afgebroken */ } throw e; }
+    // Is de telefoon vol, dan breekt de browser zelf af en is de eerste fout niet altijd die reden (E56).
+    catch (e) { const vol = t.error?.name === 'QuotaExceededError' && t.error; try { t.abort(); } catch { /* al afgebroken */ } throw vol || e; }
     await einde;
     return uit;
   }

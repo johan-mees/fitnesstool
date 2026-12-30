@@ -239,3 +239,10 @@ De resultaten in de mockups zijn verzonnen.
 - `laatVervallen()` wist een workout zonder sets, wissels of extra oefeningen zodra de startpagina getoond wordt.
 - `app.workouts` bevat ook de lopende workout, zodat een back-up haar meeneemt. Alle berekeningen gebruiken alleen workouts met status `klaar`.
 - De database en de back-up veranderen niet.
+
+## Gegevens beschermen (fase 19)
+
+- `vraagBlijvend()` vraagt `navigator.storage.persist()` zodra de app gegevens bevat, en opnieuw als de app weer in beeld komt en het nog niet toegestaan is.
+- De grootte is die van de back-up van dit moment. Het cijfer van de browser telt ook de testversie mee, want die staat op hetzelfde adres.
+- `meldFout()` herkent `QuotaExceededError`. Een actie kan zelf zeggen wat er niet bewaard is.
+- `zonderBackup()` in `regels.js` bepaalt de herinnering. De database en de back-up veranderen niet.

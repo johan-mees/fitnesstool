@@ -1,6 +1,6 @@
 # Eisen: gegevens beschermen
 
-Status: **voorstel** van 30 december 2026, wacht op goedkeuring. Er is nog niets gebouwd.
+Status: **goedgekeurd** op 30 december 2026.
 
 ## 1. Doel
 
@@ -60,9 +60,9 @@ Alle schermen samen: [mockups.html](mockups/opslag/mockups.html). De gegevens zi
 ![Herinnering en opslag](mockups/opslag/1-herinnering.png)
 ![Meldingen](mockups/opslag/2-meldingen.png)
 
-## 6. Taken na goedkeuring
+## 6. Taken (fase 19)
 
-- [ ] **T59. Blijvende opslag en de grootte bij Instellingen** (E55; R1–R4)
-- [ ] **T60. Duidelijke melding als de telefoon vol is** (E56; R5–R7)
-- [ ] **T61. Herinnering aan de back-up** (E57; R8–R13)
-- [ ] **T62. Handleiding, controle van alle schermen en update** (R14)
+- [x] **T59. Blijvende opslag en de grootte bij Instellingen** (E55; R1–R4)
+- [x] **T60. Duidelijke melding als de telefoon vol is** (E56; R5–R7)
+- [x] **T61. Herinnering aan de back-up** (E57; R8–R13)
+- [x] **T62. Handleiding, controle van alle schermen en update** (R14)

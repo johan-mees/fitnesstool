@@ -1,4 +1,4 @@
-import { h, getal, leesGetal, datumTekst, sessieTekst, setsTekst, vormTekst, oordeel } from '../ui.js';
+import { h, getal, leesGetal, datumTekst, sessieTekst, setsTekst, vormTekst, oordeel, isVol } from '../ui.js';
 import { repsTekst, zetUitvoering } from '../model.js';
 import { voorstel } from '../regels.js';
 import { datumVelden } from './geschiedenis.js';
@@ -21,7 +21,7 @@ export function detail(app) {
   const meld = (tekst, fout) => { status.textContent = tekst; status.className = fout ? 'fout' : 'goed'; };
   const bewaar = async (wijzig) => {
     try { await app.bewaarDetail(wijzig); meld(app.isNieuw(app.detail) ? 'Vul bij minstens één set reps in' : 'Bewaard', false); weg.hidden = app.isNieuw(app.detail); hervat.hidden = !app.kanHervatten(app.detail); }
-    catch (e) { console.error(e); meld('Bewaren lukt niet. Probeer het opnieuw.', true); }
+    catch (e) { (isVol(e) ? console.warn : console.error)(e); meld(isVol(e) ? 'Niet bewaard: je telefoon is vol. Maak plaats vrij en probeer het opnieuw.' : 'Bewaren lukt niet. Probeer het opnieuw.', true); }
   };
   const weg = h('button.link', { type: 'button', hidden: app.isNieuw(w), onclick: () => app.verwijder(w) }, 'Verwijder');
   const hervat = h('button.knop', { type: 'button', hidden: !app.kanHervatten(w), onclick: app.hervat }, 'Training hervatten');

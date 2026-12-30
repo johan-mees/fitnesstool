@@ -1,5 +1,6 @@
 import { h, aantal, datumTekst } from '../ui.js';
 import { rustBlok } from '../timer.js';
+import { zonderBackup } from '../regels.js';
 import { herstelKnop } from './instellingen.js';
 
 const offline = (app) => h(app.offline?.goed ? 'p.stil.goed.uitleg' : 'p.stil.uitleg', { id: 'offline' }, app.offline?.tekst ?? 'Offline gebruik wordt voorbereid…');
@@ -16,6 +17,8 @@ export function start(app) {
     const l = app.lijst(), tel = (doe) => l.reduce((n, x) => n + doe(x), 0);
     return [kaart('geel', 'Verder trainen', [`${app.sessieNaam(w)}: ${tel((x) => app.setsVan(x.id).length)} van ${tel((x) => x.sets)} sets gedaan`, app.dag(w.start) !== app.dag(Date.now()) && h('br'), app.dag(w.start) !== app.dag(Date.now()) && `Begonnen op ${datumTekst(w.start)}`], () => app.toon('lijst'))];
   };
+  const los = w ? 0 : zonderBackup(app.workouts, app.laatsteBackup, Date.now());
+  const herinner = los > 0 && h('button.herinner', { type: 'button', onclick: () => app.toon('instellingen') }, h('span', {}, h('b', {}, 'Tijd voor een back-up'), h('small', {}, los === 1 ? '1 training staat nog in geen back-up' : `${los} trainingen staan nog in geen back-up`)), h('b', {}, 'Open'));
   const train = w ? bezig() : s ? [kaart('geel', 'Start training', `Week ${s.week}, sessie ${s.nr}: ${app.sessieNaam(s)}`, () => app.toon('vandaag'))]
     : !afgelopen ? [n > 0 && kaart('geel', 'Start training', losse, () => app.openLos('start'))]
     : app.isLater() && n ? [kaart('geel', 'Start training', losse, () => app.openLos('start')), verder('')]
@@ -28,7 +31,7 @@ export function start(app) {
     w && rustBlok(app, false),
     h('header', {}, h('h1', { tabindex: -1 }, p ? p.naam : kan ? 'Fitnesstool' : 'Bijna klaar'), h('p.stil', {}, stand),
       v.totaal > 0 && h('div.balk', {}, h('i', { breedte: `${v.gedaan / v.totaal * 100}%` }))),
-    h('main.thuis', {}, train, w ? h('button.kaart', { type: 'button', disabled: true }, h('b', {}, 'Programma aanpassen'), h('span', {}, 'Kan weer als je training klaar is')) : kaart('blauw', kan ? 'Programma aanpassen' : 'Programma maken', pas, () => app.toon('schema')),
+    h('main.thuis', {}, herinner, train, w ? h('button.kaart', { type: 'button', disabled: true }, h('b', {}, 'Programma aanpassen'), h('span', {}, 'Kan weer als je training klaar is')) : kaart('blauw', kan ? 'Programma aanpassen' : 'Programma maken', pas, () => app.toon('schema')),
       h('ul.lijst.ruim', {},
         rij('Geschiedenis', aantal(app.workouts.filter((w) => w.status === 'klaar').length, 'training', 'trainingen'), () => app.toon('geschiedenis')),
         rij('Voortgang', 'grafieken, records en kalender', app.openVoortgang),

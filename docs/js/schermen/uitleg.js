@@ -58,6 +58,8 @@ const DELEN = [
     'Je gegevens staan alleen op deze telefoon. Maak na elke training een back-up, bijvoorbeeld naar Google Drive of iCloud Drive.',
     'Nieuwe telefoon? Installeer de app, tik op Back-up terugzetten en kies je laatste back-up. Dat werkt ook van Android naar iPhone en omgekeerd.',
     'Wis de gegevens van de app of van je browser niet, en verwijder de app niet zonder back-up. Je resultaten kunnen dan weg zijn.',
+    'Is je laatste back-up ouder dan 14 dagen en heb je sindsdien getraind, dan staat er een herinnering op de startpagina.',
+    'Bij Instellingen, onder Opslag, zie je of je telefoon je gegevens zelf mag opruimen als ze vol raakt. Daar beslist je browser over.',
   ]],
   ['App leegmaken', [
     'Onderaan bij Instellingen. Alles wordt gewist en dat kun je niet ongedaan maken, dus bewaar eerst een back-up.',

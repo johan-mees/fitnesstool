@@ -72,3 +72,10 @@ Uitgevoerd op 30 december 2026, na fase 16, in de testversie. Scenario's U1–U1
 Uitgevoerd op 30 december 2026, na fase 18, in de testversie. Scenario's H1–H15 staan in `tussendoor.test.cjs`; `dekking.test.js` bewaakt ze.
 
 - Op de telefoon nog te controleren: of heen en weer gaan vlot werkt tijdens een echte training, en het signaal na de rust op een iPhone.
+
+## Gegevens beschermen (E55–E57)
+
+Uitgevoerd op 30 december 2026, na fase 19, in de testversie. Scenario's R1–R14 staan in `opslag2.test.cjs`; `dekking.test.js` bewaakt ze.
+
+- De tests bootsen een volle telefoon na met de fout `QuotaExceededError`. In een losse proef met een kunstmatig lage limiet gaf Chrome dezelfde fout.
+- Op de telefoon nog te controleren: of Android en iPhone de blijvende opslag toestaan. Dat staat bij Instellingen, onder Opslag.
