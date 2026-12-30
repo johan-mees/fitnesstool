@@ -93,11 +93,22 @@ Doel: het vaste schema wordt een gewoon programma in de database. Aan de buitenk
 
 **Controle in de sportzaal:** minstens één volledige sessie op elke telefoon, met één gewisselde oefening. Rond ook een kort programma van één week af en kies Herhalen.
 
-## Fase 13: controleren en overzetten
+## Fase 13: controleren
 
 - [x] **T41. Alle scenario's en eisen** (E1–E39; G6)
   Alle 83 scenario's als test, ook zonder internet. Contrast, knopgrootte en smalle schermen voor elk nieuw scherm.
 - [x] **T42. Handleiding bijwerken**
+## Fase 14: trainen en aanpassen scheiden
+
+Begint na goedkeuring van de mockups in deel 10 van de eisen.
+
+- [ ] **T44. Startpagina** (E40; S1, S5, S7–S11)
+- [ ] **T45. Trainen beperken** (E41; S3, S4)
+- [ ] **T46. Programma aanpassen** (E42; S2, S4, S6)
+- [ ] **T47. Bestaande tests, handleiding en updatecontrole bijwerken**
+
+## Fase 15: overzetten
+
 - [ ] **T43. Overzetten naar de echte app**
   1. *Gebruiker:* maak een back-up van de echte app.
   2. De branch `programma` gaat naar `main`, pas na uitdrukkelijke goedkeuring.

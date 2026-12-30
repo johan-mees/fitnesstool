@@ -480,3 +480,73 @@ Het menu onderaan wordt **Vandaag, Schema, Geschiedenis, Voortgang**. Instelling
 ![Weken en programma](mockups/programma/3-programma.png)
 ![Verwijderen en ongedaan maken](mockups/programma/4-verwijderen.png)
 ![Tijdens en na de training](mockups/programma/5-trainen.png)
+
+## 10. Trainen en aanpassen gescheiden
+
+Status: **keuzes beslist** op 30 december 2026, mockups wachten op goedkeuring. Dit deel gaat voor op de delen hierboven.
+
+Trainen en samenstellen lopen te veel in elkaar over. De app krijgt daarom een startpagina waar je eerst kiest wat je wilt doen.
+
+**E40. De app opent met een startpagina.**
+- **Start training** opent meteen de eerstvolgende open sessie. **Programma aanpassen** opent programma, weken, sessies en oefeningen.
+- Geschiedenis, Voortgang en Instellingen staan eronder. Het menu onderaan verdwijnt.
+- Is er een training bezig, dan opent de app direct in die training.
+- Kan er nog niets gestart worden, dan staat er alleen **Programma maken**.
+
+**E41. Tijdens het trainen verandert mijn programma niet.**
+- Ik kan sets invullen en corrigeren, een notitie maken, de volgorde kiezen, een andere of losse sessie doen, een sessie overslaan of weer openen, en een oefening wisselen of toevoegen voor die ene keer.
+- Wisselen en toevoegen kan alleen met oefeningen die al bestaan.
+
+**E42. Aanpassen kan alleen bij Programma aanpassen.**
+- Daar maak, wijzig en verwijder ik oefeningen, sessies, weken en programma's. Een training starten of een sessie overslaan kan daar niet.
+- Alle schermen hebben er een eigen kleur bovenaan.
+
+| Trainen | Programma aanpassen |
+|---|---|
+| Gewicht, reps en correcties | Oefeningen |
+| Volgorde van vandaag | Sets, reps, startgewicht, stap en rusttijd |
+| Notitie bij een oefening | Sessies en supersets |
+| Andere of losse sessie, overslaan, weer openen | Weken en programma |
+| Oefening wisselen of toevoegen, alleen voor die keer | Herhalen of een nieuw programma |
+
+### Scenario's
+
+| Nr. | Gegeven | Als ik… | Dan… |
+|---|---|---|---|
+| S1 | Week 4, sessie 3 is de eerste open sessie | de app open en **Start training** kies | zie ik meteen de oefeningen van die sessie |
+| S2 | Hetzelfde | **Programma aanpassen** kies | zie ik programma, sessies en oefeningen, met een eigen kleur bovenaan |
+| S3 | Workout bezig | een oefening wissel of toevoeg | kies ik uit bestaande oefeningen en kan ik er geen nieuwe maken |
+| S4 | Een open sessie | ze wil overslaan | kan dat bij het trainen, en niet bij Programma aanpassen |
+| S5 | Workout bezig | de app sluit en weer open | kom ik in de workout, niet op de startpagina |
+| S6 | Een sessie in Programma aanpassen | ze bekijk | staat er geen knop om te trainen |
+| S7 | Lege app | open | zie ik **Programma maken** en **Back-up terugzetten**, maar geen Start training |
+| S8 | Wel sessies, geen programma | **Start training** kies | kies ik uit mijn sessies met oefeningen |
+| S9 | Programma afgelopen | de app open | kan ik kiezen hoe ik verderga, een losse sessie doen of het programma aanpassen |
+| S10 | Workout afgerond | de samenvatting sluit | sta ik op de startpagina, met de volgende sessie bij Start training |
+| S11 | Om het even welk scherm | **Terug** blijf kiezen | kom ik op de startpagina |
+
+### Wat verandert er
+
+| Eis | Wordt |
+|---|---|
+| E24 Lege app | Het welkomstscherm is de startpagina van een lege app |
+| E29 Programma volgen | De eerste open sessie staat op de startpagina bij Start training |
+| E30 Losse sessie | Een losse sessie start je bij het trainen, niet vanuit het samenstellen |
+| E31 Wisselen | Een nieuwe oefening maken tijdens een workout vervalt |
+| A1, A11, B1, X14 | "Vandaag" wordt de startpagina |
+
+### Beslissingen
+
+| Nr. | Vraag | Antwoord | Status |
+|---|---|---|---|
+| V23 | Nieuwe oefening maken tijdens een training? | Nee, alleen kiezen uit bestaande | **Beslist** |
+| V24 | Menu onderaan? | Weg; alles gaat via de startpagina | **Beslist** |
+| V25 | Waar hoort overslaan? | Bij het trainen | **Beslist** |
+
+### Mockups
+
+Alle schermen samen: [mockups.html](mockups/start/mockups.html).
+
+![Startpagina](mockups/start/1-startpagina.png)
+![Trainen](mockups/start/2-trainen.png)
+![Programma aanpassen](mockups/start/3-aanpassen.png)
