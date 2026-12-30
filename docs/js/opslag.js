@@ -1,9 +1,11 @@
 // Opslag op de telefoon in IndexedDB (E16). Elke functie wacht tot de gegevens echt bewaard zijn.
+import { DATABASE } from './omgeving.js';
+
 const TABELLEN = ['workouts', 'notities', 'aanpassingen', 'instellingen'];
 
 const belofte = (v) => new Promise((ok, nok) => { v.onsuccess = () => ok(v.result); v.onerror = () => nok(v.error); });
 
-export async function openOpslag(naam = 'fitnesstool') {
+export async function openOpslag(naam = DATABASE) {
   const v = indexedDB.open(naam, 1);
   v.onupgradeneeded = () => {
     v.result.createObjectStore('workouts', { keyPath: 'id' });

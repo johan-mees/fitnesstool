@@ -10,4 +10,6 @@ App om trainingen te registreren, rust te timen en voortgang te bekijken. Werkt 
 
 Na elke wijziging in `docs/`: `npm run versie`. Anders krijgen telefoons de update niet.
 
+Testversie maken: `node tools/testversie.cjs ../fitnessapp`. Die krijgt een eigen naam, icoon en opslag, en komt in de repository `fitnessapp`.
+
 Testen: `npm test`. Dit vereist Node 20 of nieuwer en Playwright met Chromium.

@@ -5,7 +5,9 @@ import { maakBackup, leesBackup, maakCsv } from './backup.js';
 import { openOpslag } from './opslag.js';
 import { startOffline } from './offline.js';
 import { nieuweRust, verschuifRust, startTimer, houdWakker } from './timer.js';
-import { vraag, vraagTekst, meldFout, isoLokaal, datumTekst, aantal } from './ui.js';
+import { TEST, BESTAND } from './omgeving.js';
+import { kanTrillen, moetInstalleren, geluidKlaarmaken, geluidStoppen, speelGeluid } from './toestel.js';
+import { h, vraag, vraagTekst, meldFout, isoLokaal, datumTekst, aantal } from './ui.js';
 import { vandaag } from './schermen/vandaag.js';
 import { sessies } from './schermen/sessies.js';
 import { oefening } from './schermen/oefening.js';
@@ -13,11 +15,12 @@ import { lijst } from './schermen/lijst.js';
 import { klaar } from './schermen/klaar.js';
 import { geschiedenis, toevoegen } from './schermen/geschiedenis.js';
 import { voortgang } from './schermen/voortgang.js';
+import { installeren } from './schermen/installeren.js';
 import { uitleg } from './schermen/uitleg.js';
 import { detail } from './schermen/detail.js';
 import { instellingen, schema, aanpassen } from './schermen/instellingen.js';
 
-const SCHERMEN = { vandaag, sessies, oefening, lijst, klaar, geschiedenis, toevoegen, detail, voortgang, instellingen, schema, aanpassen, uitleg };
+const SCHERMEN = { vandaag, sessies, oefening, lijst, klaar, geschiedenis, toevoegen, detail, voortgang, instellingen, schema, aanpassen, uitleg, installeren };
 // Waar de terugknop heen gaat. Vandaag is het begin, of Lijst zolang er een workout bezig is.
 const OUDER = { sessies: 'vandaag', geschiedenis: 'vandaag', klaar: 'vandaag', toevoegen: 'geschiedenis', detail: 'geschiedenis', voortgang: 'vandaag', instellingen: 'vandaag', schema: 'instellingen', aanpassen: 'schema', uitleg: 'instellingen', oefening: 'lijst' };
 const app = {
@@ -30,7 +33,9 @@ const app = {
   detail: null,        // de workout die bekeken of toegevoegd wordt
   voortgangOefening: null, schemaTraining: null, schemaOefening: null,
   laatsteBackup: null, offline: null,
+  geluid: true, toonGeluid: !kanTrillen(),
 };
+if (TEST) document.documentElement.classList.add('test');
 let opslag, probeerUpdate = () => {};
 
 // ---- Afgeleide gegevens ----
@@ -228,12 +233,12 @@ async function deel(naam, inhoud, type) {
 }
 const vandaagIso = () => nu().slice(0, 10);
 app.bewaarBackup = actie(async () => {
-  if (!await deel(`fitnesstool-back-up-${vandaagIso()}.txt`, maakBackup(app), 'text/plain')) return;
+  if (!await deel(`${BESTAND}-back-up-${vandaagIso()}.txt`, maakBackup(app), 'text/plain')) return;
   app.laatsteBackup = nu();
   await opslag.instellingen.bewaar('laatsteBackup', app.laatsteBackup);
   toon();
 });
-app.bewaarCsv = actie(() => deel(`fitnesstool-${vandaagIso()}.csv`, maakCsv(app.workouts), 'text/csv'));
+app.bewaarCsv = actie(() => deel(`${BESTAND}-${vandaagIso()}.csv`, maakCsv(app.workouts), 'text/csv'));
 app.zetTerug = actie(async (bestand) => {
   let b;
   try { b = leesBackup(await bestand.text()); }
@@ -249,6 +254,30 @@ app.zetTerug = actie(async (bestand) => {
   toon(app.workout ? begin() : 'instellingen');
 });
 
+// ---- iPhone (E36) ----
+app.zonderInstallatie = () => toon(app.workout?.actief ? 'oefening' : begin());
+app.zetGeluid = actie(async () => {
+  await opslag.instellingen.bewaar('geluid', !app.geluid);
+  app.geluid = !app.geluid;
+  if (app.geluid) speelGeluid(); // meteen horen hoe het klinkt
+  toon();
+});
+/** Einde van de rust op een toestel dat niet kan trillen: het hele scherm kleurt op. */
+function rustVoorbij() {
+  if (app.geluid) speelGeluid();
+  if (document.querySelector('dialog.vol')) return;
+  const oef = app.actief();
+  const d = h('dialog.vol', {}, h('h2.groot', {}, 'Rust voorbij'),
+    h('p', {}, oef ? `Hierna: ${oef.naam}, set ${app.setsVan(oef.id).length + 1} van ${oef.sets}` : 'Kies je volgende oefening'),
+    h('button.knop', { type: 'button', onclick: () => d.close() }, 'Verder'));
+  d.addEventListener('close', () => { d.remove(); app.slaRustOver(); });
+  document.body.append(d);
+  d.showModal();
+}
+if (app.toonGeluid) addEventListener('click', () => {
+  if (app.workout || app.scherm === 'instellingen') { if (app.geluid || app.scherm === 'instellingen') geluidKlaarmaken(); } else geluidStoppen();
+}, true);
+
 // ---- Schema aanpassen (E22) ----
 app.toonSchema = (t) => { app.schemaTraining = t; toon('schema'); };
 app.pasAan = (id) => { app.schemaOefening = id; toon('aanpassen'); };
@@ -261,6 +290,7 @@ app.bewaarAanpassing = actie(async (a) => {
 
 // ---- Starten ----
 async function laad() {
+  app.geluid = await opslag.instellingen.lees('geluid') ?? true;
   [app.laatsteBackup, app.workouts, app.notities, app.aanpassingen] = await Promise.all([opslag.instellingen.lees('laatsteBackup'), opslag.workouts.alles(), opslag.notities.alles(), opslag.aanpassingen.alles()]);
   app.workout = app.workouts.find((w) => w.status === 'bezig') ?? null;
 }
@@ -276,9 +306,8 @@ try {
   opslag = await openOpslag();
   navigator.storage?.persist?.().catch(() => {}); // vraagt Chrome om de gegevens niet zelf op te ruimen
   await laad();
-  toon(app.workout?.actief ? 'oefening' : begin());
-  startTimer(() => app.workout?.rust);
-  indexedDB.deleteDatabase('fitnesstool-test'); // restant van de testversie
+  if (moetInstalleren() && !app.workout) toon('installeren'); else app.zonderInstallatie();
+  startTimer(() => app.workout?.rust, rustVoorbij);
 } catch (e) {
   console.error(e);
   document.getElementById('app').textContent = 'De app kan de opslag niet openen. Sluit andere vensters van de app en probeer opnieuw.';

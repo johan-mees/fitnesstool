@@ -1,6 +1,6 @@
 # Taken: zelf je programma samenstellen
 
-Status: **wacht op goedkeuring**. Gebaseerd op [5-eisen-samenstellen.md](5-eisen-samenstellen.md), met de mockups in deel 9 daarvan. De nummering loopt door na [3-taken.md](3-taken.md).
+Status: **goedgekeurd** op 30 december 2026. Gebaseerd op [5-eisen-samenstellen.md](5-eisen-samenstellen.md), met de mockups in deel 9 daarvan. De nummering loopt door na [3-taken.md](3-taken.md).
 
 ## Werkwijze
 
@@ -25,14 +25,14 @@ Status: **wacht op goedkeuring**. Gebaseerd op [5-eisen-samenstellen.md](5-eisen
 
 Doel: eerst weten of de basis op een iPhone werkt, vóór we verder bouwen. De inhoud is nog die van de huidige app.
 
-- [ ] **T22. Testversie online**
+- [x] **T22. Testversie online**
   Een script maakt van de branch een testversie met eigen naam, icoon, database en offline kopie, en zet die in `fitnessapp`.
   *Test:* echte app en testversie naast elkaar op hetzelfde adres; openen, bijwerken en gegevens wissen in de ene verandert niets in de andere.
   *Gebruiker:* GitHub Pages één keer aanzetten in `fitnessapp` (branch `main`, map `/docs`).
-- [ ] **T23. Weergave op iPhone** (E36)
+- [x] **T23. Weergave op iPhone** (E36)
   Icoon op het beginscherm, niet inzoomen bij het invullen, ruimte rond de inkeping, en op elk scherm een knop om terug te gaan.
-- [ ] **T24. Uitleg om te installeren** (G7)
-- [ ] **T25. Einde van de rust op iPhone** (G8)
+- [x] **T24. Uitleg om te installeren** (G7)
+- [x] **T25. Einde van de rust op iPhone** (G8)
   Het scherm kleurt op en er klinkt een kort geluid, met een knop aan of uit. Android blijft trillen.
 
 **Controle op beide telefoons**

@@ -4,7 +4,7 @@ const DELEN = [
   ['Trainen', [
     'Open Vandaag en tik op de oefening waarmee je begint. De volgorde kies je zelf.',
     'Kloppen gewicht en reps? Tik op Set klaar. Anders pas je ze eerst aan met − en +, of tik je op het getal om het in te typen.',
-    'De rusttimer start vanzelf en trilt als de rust voorbij is. Laat het scherm aan: vergrendeld trilt de telefoon misschien niet.',
+    'De rusttimer start vanzelf. Is de rust voorbij, dan trilt je telefoon; op een iPhone kleurt het scherm op en hoor je een kort geluid. Laat het scherm aan, want vergrendeld merk je misschien niets.',
     'Via Lijst kies je een andere oefening. Je ingevulde sets blijven staan.',
     'Alles gedaan, of eerder stoppen? Rond de training af onderaan de lijst.',
   ]],

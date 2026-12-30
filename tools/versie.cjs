@@ -1,7 +1,8 @@
 // Zet de bestandslijst en een versie op basis van de inhoud in docs/sw.js.
 // Uitvoeren na elke wijziging in docs/. Met --controle wordt alleen nagekeken.
+// Een andere map meegeven kan ook; dat doet tools/testversie.cjs.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const docs = path.join(__dirname, '..', 'docs'), sw = path.join(docs, 'sw.js');
+const docs = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? path.join(__dirname, '..', 'docs'), sw = path.join(docs, 'sw.js');
 const lijst = fs.readdirSync(docs, { recursive: true, withFileTypes: true })
   .filter((d) => d.isFile()).map((d) => path.relative(docs, path.join(d.parentPath, d.name)).split(path.sep).join('/'))
   .filter((b) => !b.startsWith('.') && b !== 'sw.js' && !b.endsWith('.txt')).sort();

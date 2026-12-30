@@ -1,5 +1,6 @@
 // Rusttimer (E8, E9). Bewaart het eindtijdstip, zodat de tijd klopt na het wisselen van app.
 import { h } from './ui.js';
+import { kanTrillen } from './toestel.js';
 
 const OUD = 10 * 60000; // een rust die al lang voorbij is, wordt niet meer getoond
 export const nieuweRust = (sec) => ({ einde: Date.now() + sec * 1000, duur: sec });
@@ -31,7 +32,8 @@ function werkBij(blok, { einde, duur }) {
 }
 
 let stil = 0; // eindtijdstip waarvoor al gewaarschuwd is
-export function startTimer(rust) {
+/** `voorbij` waarschuwt op toestellen die niet kunnen trillen. */
+export function startTimer(rust, voorbij) {
   const tik = () => {
     const r = rust(), blok = document.querySelector('.rust');
     if (!r) return;
@@ -40,7 +42,8 @@ export function startTimer(rust) {
     if (over < 0 || stil === r.einde) return;
     stil = r.einde;
     // Kom je te laat terug, dan geen alarm meer.
-    if (over < 1500 && document.visibilityState === 'visible') navigator.vibrate?.([400, 150, 400, 150, 400]);
+    if (over >= 1500 || document.visibilityState !== 'visible') return;
+    if (kanTrillen()) navigator.vibrate([400, 150, 400, 150, 400]); else voorbij();
   };
   setInterval(tik, 200);
   document.addEventListener('visibilitychange', tik);
