@@ -17,8 +17,10 @@ beforeEach(async () => {
   ctx = await browser.newContext({ ...devices['Pixel 7'], locale: 'nl-BE' });
   ctx.setDefaultTimeout(5000); fouten = [];
   await vul(); await nieuw();
+  // Scenario's met deze vlag draaien helemaal zonder internet (G6).
+  if (t.zonderInternet) { await offlineKlaar(); await server.stop(); }
 });
-afterEach(async () => { await ctx.close(); await server.stop(); fs.rmSync(map, { recursive: true }); assert.deepEqual(fouten, []); });
+afterEach(async () => { await ctx.close(); if (!t.zonderInternet) await server.stop(); fs.rmSync(map, { recursive: true }); assert.deepEqual(fouten, []); });
 /** Zet het schema van 12 weken klaar, of maakt de app leeg. */
 async function vul(leeg = false) {
   p = await ctx.newPage(); await p.goto(server.url + 'manifest.webmanifest');

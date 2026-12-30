@@ -9,12 +9,18 @@ const DELEN = [
     'Toestel bezet? Tik op Wisselen en kies een andere oefening, zolang je nog geen set gedaan hebt. Via Lijst kun je er ook één toevoegen. Dat geldt alleen voor die keer.',
     'Alles gedaan, of eerder stoppen? Rond de training af onderaan de lijst.',
   ]],
+  ['Je programma volgen', [
+    'Vandaag toont de volgende open sessie. Je volgt het programma op je eigen tempo, los van de kalender.',
+    'Via Andere sessie kies je een andere, of tik je op Overslaan. Een overgeslagen sessie kun je later weer openen.',
+    'Een losse sessie telt mee voor je gewichten en grafieken, niet voor de teller van je programma.',
+    'Is je programma klaar, dan kies je: herhalen, eerst aanpassen, een nieuw programma, of later kiezen. Je gewichten lopen altijd door.',
+  ]],
   ['Zelf samenstellen', [
     'In Schema maak je oefeningen en sessies. Een oefening maak je één keer en gebruik je in zoveel sessies als je wilt.',
     'In een sessie heeft elke oefening eigen sets, reps, gewicht en rusttijd. Tik op de oefening om ze te wijzigen.',
-    'Een programma zet je sessies in weken. Maak één week en kopieer ze zo vaak als nodig. Je volgt het op je eigen tempo, los van de kalender.',
-    'Een sessie gemist? Ze blijft open staan. Wil je ze niet meer doen, kies dan Andere sessie en Overslaan.',
-    'Is je programma klaar, dan kies je: herhalen, eerst aanpassen, of een nieuw programma. Je gewichten lopen altijd door.',
+    'Een programma zet je sessies in weken. Maak één week en kopieer ze zo vaak als nodig.',
+    'Eén week anders? Kopieer de sessie, pas de kopie aan en zet die in die week.',
+    'Twee oefeningen zonder rust na elkaar: open de eerste in de sessie en tik op Superset.',
     'Wat je gedaan hebt, verandert nooit als je een sessie wijzigt.',
     'Iets verwijderen kan zodra niets anders het nog nodig heeft. Je resultaten blijven altijd bestaan.',
   ]],
@@ -30,8 +36,11 @@ const DELEN = [
   ]],
   ['Back-up', [
     'Je gegevens staan alleen op deze telefoon. Maak na elke training een back-up, bijvoorbeeld naar Google Drive of iCloud Drive.',
-    'Nieuwe telefoon? Installeer de app, open Instellingen, tik op Terugzetten en kies je laatste back-up.',
-    'Wis de gegevens van de app of van Chrome niet, en verwijder de app niet zonder back-up. Je resultaten kunnen dan weg zijn.',
+    'Nieuwe telefoon? Installeer de app, tik op Back-up terugzetten en kies je laatste back-up. Dat werkt ook van Android naar iPhone en omgekeerd.',
+    'Wis de gegevens van de app of van je browser niet, en verwijder de app niet zonder back-up. Je resultaten kunnen dan weg zijn.',
+  ]],
+  ['App leegmaken', [
+    'Onderaan bij Instellingen. Alles wordt gewist en dat kun je niet ongedaan maken, dus bewaar eerst een back-up.',
   ]],
   ['Internet en updates', [
     'De app werkt zonder internet. Een update wordt opgehaald als er internet is, en wacht tot je training klaar is.',

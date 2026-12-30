@@ -2,6 +2,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const t = require('./hulp.cjs');
+t.zonderInternet = true; // G6: alles hieronder zonder server
 const { leeg, inhoud, nieuw, kop, tik, set, opgeslagen, zet, oud } = t;
 const terug = async (k) => { await t.p.goBack(); await kop(k); };
 const tekst = (x) => t.p.getByText(x).first().waitFor();

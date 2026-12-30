@@ -44,10 +44,8 @@ test('E19, E21: alle schermen werken zonder internet en er gaat nooit iets naar 
   t.server = await start(path.join(t.map, 'docs'));
 });
 
-test('E23: contrast, knopgrootte en breedte op elk scherm, ook op een smalle telefoon', async () => {
-  await t.p.setViewportSize({ width: 320, height: 640 });
-  const fout = [];
-  await rondgang(async (naam) => fout.push(...(await t.p.evaluate(() => {
+/** Zoekt slecht leesbare tekst, te kleine knoppen en een scherm dat zijwaarts schuift. */
+const nakijken = async (naam) => (await t.p.evaluate(() => {
     const uit = [], getallen = (c) => c.match(/[\d.]+/g).map(Number);
     const licht = ([r, g, b]) => [r, g, b].map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
     const achter = (e) => { for (; e; e = e.parentElement) { const c = getallen(getComputedStyle(e).backgroundColor); if (c[3] !== 0) return c; } return [21, 23, 28]; };
@@ -65,7 +63,21 @@ test('E23: contrast, knopgrootte en breedte op elk scherm, ook op een smalle tel
     }
     if (document.documentElement.scrollWidth > innerWidth) uit.push('schuift zijwaarts');
     return uit;
-  })).map((x) => `${naam}: ${x}`)));
+  })).map((x) => `${naam}: ${x}`);
+
+test('E23: contrast, knopgrootte en breedte op elk scherm, ook op een smalle telefoon', async () => {
+  await t.p.setViewportSize({ width: 320, height: 640 });
+  const fout = [];
+  await rondgang(async (naam) => fout.push(...await nakijken(naam)));
+  assert.deepEqual(fout, []);
+});
+
+test('E23, E24: de schermen van een lege app, en elk leeg scherm heeft een volgende stap', async () => {
+  await t.p.setViewportSize({ width: 320, height: 640 }); await t.leeg(); await kop('Welkom'); const fout = [], kijk = async (n) => fout.push(...await nakijken(n)), dia = (x) => t.p.locator('dialog').getByText(x, { exact: true }).click(), naam = async (x) => { await t.p.locator('dialog input').fill(x); await dia('Bewaren'); };
+  await kijk('welkom'); await tik('Zelf opbouwen'); await naam('Bovenlichaam en benen samen x'); await kop('Bovenlichaam'); await kijk('lege sessie'); await tik('Oefening toevoegen'); await kop('Nieuwe oefening'); await terug('Bovenlichaam'); await terug('Schema'); await kijk('schema zonder oefening');
+  await terug('Bijna klaar'); await kijk('bijna klaar'); await tik('Geschiedenis'); await kop('Geschiedenis'); await kijk('lege geschiedenis'); await tik('Voortgang'); await kop('Voortgang'); await kijk('lege voortgang'); await tik('Schema'); await tik('Programma maken'); await naam('Een programma met lange naam x'); await kop('Week 1'); await kijk('lege week');
+  await tik('Sessie toevoegen'); await kop('Kies een'); await kijk('alleen een lege sessie'); await terug('Week 1'); await terug('Een programma'); await kijk('leeg programma'); await terug('Schema'); await tik(/Bovenlichaam/); await tik('Oefening toevoegen'); await t.p.fill('#naam', 'Eenbenige Roemeense deadlift met lange halter aan de kabelmachine'.slice(0, 60)); await tik('Bewaren'); await kop('Bovenlichaam'); await kijk('lange namen');
+  await terug('Schema'); await terug('Kies een sessie'); await kijk('leeg programma op Vandaag'); await tik('Sessie toevoegen'); await tik('Sessie toevoegen'); await tik(/Bovenlichaam/); await kop('Week 1'); await terug('Een programma'); await kijk('programma'); await terug('Schema'); await tik(/^Bovenlichaam/); await tik('Kopiëren'); await naam('Kopie'); await kop('Kopie'); await terug('Schema'); await tik(/^Bovenlichaam/); await tik('Sessie verwijderen'); await t.p.getByText('kan nog niet weg').waitFor(); await kijk('nog gepland'); await dia('Vervangen door een andere sessie'); await kop('Kies een'); await kijk('overal vervangen');
   assert.deepEqual(fout, []);
 });
 

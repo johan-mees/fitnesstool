@@ -95,9 +95,9 @@ Doel: het vaste schema wordt een gewoon programma in de database. Aan de buitenk
 
 ## Fase 13: controleren en overzetten
 
-- [ ] **T41. Alle scenario's en eisen** (E1–E39; G6)
+- [x] **T41. Alle scenario's en eisen** (E1–E39; G6)
   Alle 83 scenario's als test, ook zonder internet. Contrast, knopgrootte en smalle schermen voor elk nieuw scherm.
-- [ ] **T42. Handleiding bijwerken**
+- [x] **T42. Handleiding bijwerken**
 - [ ] **T43. Overzetten naar de echte app**
   1. *Gebruiker:* maak een back-up van de echte app.
   2. De branch `programma` gaat naar `main`, pas na uitdrukkelijke goedkeuring.

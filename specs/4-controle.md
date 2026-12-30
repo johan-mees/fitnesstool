@@ -22,3 +22,26 @@ Uitgevoerd op 29 december 2026, na fase 6. Elke eis heeft minstens één automat
 Naast de tests is elke gepubliceerde versie van fase 2 tot en met 6 met een lopende training bijgewerkt naar de versie van fase 7. De update wachtte telkens tot de training klaar was en de sets bleven behouden.
 
 *Beperking (E20):* sluit Android de app helemaal af terwijl er een update klaarstaat, dan opent de app met de nieuwe versie, ook als er een training bezig is. Je gaat verder waar je was en er gaat niets verloren.
+
+## Zelf samenstellen (E24–E39)
+
+Uitgevoerd op 30 december 2026, na fase 12, in de testversie. Alle 83 scenario's uit [5-eisen-samenstellen.md](5-eisen-samenstellen.md) hebben een automatische test; `dekking.test.js` bewaakt dat. De scenario's voor samenstellen, programma en einde draaien helemaal zonder internet (G6).
+
+| Eis | Scenario's | Testbestanden | Nog te controleren op de telefoon |
+|---|---|---|---|
+| E24, E26, E27, E30 Oefeningen en sessies | A1–A5, A8–A11, B7, C10, D3–D5, D8, D9 | `samenstellen`, `samenstellen2`, `model` | |
+| E25 Omzetten | G1–G3 | `omzetten`, `bijwerken`, `backup` | Een echte back-up terugzetten in de testversie |
+| E28, E29 Programma volgen | A6, A7, B1–B6, D1, D2, D6, D7 | `programma`, `model` | |
+| E31 Wisselen en toevoegen | B8, B9, B10 | `einde`, `programma2` | Een sessie met één gewisselde oefening |
+| E32 Gewicht | C1–C11, D10 | `gewicht`, `regels` | |
+| E33 Einde van het programma | F1–F8 | `einde` | |
+| E34, E35, E38 Wijzigen, verwijderen, ongedaan maken | X1–X15, O1–O9 | `samenstellen`, `samenstellen2`, `programma`, `programma2` | |
+| E36 iPhone | G5, G7, G8 | `iphone` | **Alles**: de tests bootsen een iPhone na in Chrome |
+| E37 Back-up | G4, G5 | `backup`, `iphone`, `programma2` | Delen naar iCloud Drive |
+| E39 Leegmaken | O10 | `einde` | |
+
+Extra controles, eenmalig uitgevoerd:
+
+- Vijf oudere versies, van het vaste schema tot fase 12, zijn met een lopende workout bijgewerkt. Alle gegevens bleven gelijk.
+- 233 willekeurige wijzigingen aan een programma zijn teruggedraaid tot exact het begin.
+- Een script tikte duizenden keren willekeurig op knoppen, met rare invoer, herladen en de terugknop. Dat vond twee fouten, die nu een eigen test hebben: teruggaan terwijl er een venster openstaat, en een terugknop die niets leek te doen na het starten van een workout via Schema.

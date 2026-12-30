@@ -2,6 +2,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const t = require('./hulp.cjs');
+t.zonderInternet = true; // G6: alles hieronder zonder server
 const { leeg, inhoud, nieuw, kop, tik, set, opgeslagen, zet, oud } = t;
 const terug = async (k) => { await t.p.goBack(); await kop(k); };
 const tekst = (x) => t.p.getByText(x).first().waitFor();
@@ -51,6 +52,10 @@ test('B1 tot B6: eigen volgorde, overslaan en weer openen', async () => {
 test('D1, O6: een sessie wijzigen geldt voor de open sessies, en is ongedaan te maken', async () => {
   await begin({ programma: programma(...Array(4).fill(['boven', 'boven', 'boven'])), workouts: [1, 2, 3].map((n) => doe(`1.${n}`, 'boven', 'lat', `0${n}`, 1, n)) }); const was = await inhoud();
   await tik('Schema'); await tik(/^Boven/); await tik(/Lat/); await t.p.fill('#sets', '3'); await tik('Bewaren'); await tekst('Geldt voor de 9 sessies die nog open staan'); assert.deepEqual((await inhoud()).workouts, was.workouts); await ongedaan(); await tekst('2 × 8–12'); assert.deepEqual(await inhoud(), was);
+});
+test('B3, B4, E29: na een pauze van weken gaat het programma verder bij dezelfde open sessie', async () => {
+  const p = programma(['boven', 'benen'], ['boven']), w = doe('1.2', 'benen', 'squat', '01', 1, 2); w.start = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 19) + '+00:00';
+  await begin({ programma: p, workouts: [w] }); await kop('Boven'); await tekst('Week 1, sessie 1 van 2'); await t.p.close(); await nieuw(); await kop('Boven'); await tekst('1 van 3 sessies gedaan'); await tik(/Lat/); await kop('Lat'); assert.equal((await opgeslagen()).find((x) => x.status === 'bezig').plek, '1.1');
 });
 test('UC4, D2, D6, D7: één week anders, achteraan toevoegen, en gedaan kan niet vervangen worden', async () => {
   await begin({ programma: programma(['boven', 'benen'], ['boven', 'benen']), workouts: [doe('1.1', 'boven', 'lat', '01', 1, 1)] });

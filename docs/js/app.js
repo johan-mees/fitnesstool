@@ -32,7 +32,7 @@ import { los, voorbereiden } from './schermen/los.js';
 const SCHERMEN = { vandaag, sessies, oefening, lijst, klaar, geschiedenis, toevoegen, detail, voortgang, instellingen, schema, programma, week, weekkopie, weekkies, sessie, kies, doel, oefeningform, ongedaan, wissel, einde, los, voorbereiden, uitleg, installeren };
 // Waar de terugknop heen gaat. Vandaag is het begin, of Lijst zolang er een workout bezig is.
 const OUDER = { sessies: 'vandaag', geschiedenis: 'vandaag', klaar: 'vandaag', toevoegen: 'geschiedenis', detail: 'geschiedenis', voortgang: 'vandaag', instellingen: 'vandaag', uitleg: 'instellingen', ongedaan: 'instellingen', oefening: 'lijst',
-  schema: 'vandaag', programma: 'schema', week: 'programma', weekkopie: 'week', weekkies: () => (app.kiesVoor.soort === 'overal' ? 'sessie' : 'week'), sessie: () => app.sessieVan, kies: 'sessie', doel: 'sessie', oefeningform: () => app.formVan, wissel: () => app.wisselVan, einde: 'vandaag', los: 'sessies', voorbereiden: () => app.losVan };
+  schema: 'vandaag', programma: 'schema', week: 'programma', weekkopie: 'week', weekkies: () => (app.kiesVoor.soort === 'overal' ? 'sessie' : 'week'), sessie: () => app.sessieVan, kies: 'sessie', doel: 'sessie', oefeningform: () => (app.formVan === 'kies' && !app.keuzeOefeningen().length ? 'sessie' : app.formVan), wissel: () => app.wisselVan, einde: 'vandaag', los: 'sessies', voorbereiden: () => app.losVan };
 const app = {
   scherm: 'vandaag',
   workouts: [],
@@ -94,6 +94,7 @@ app.actief = () => app.lijst().find((x) => x.id === app.workout?.actief) ?? null
 // ---- Tonen en navigeren ----
 const begin = () => (app.workout ? 'lijst' : 'vandaag');
 const diep = () => history.state?.diep ?? 0;
+let ruimtOp = false;
 /** Van dit scherm terug naar het begin, bijvoorbeeld [detail, geschiedenis, vandaag]. */
 function pad(scherm) {
   const p = [scherm];
@@ -110,7 +111,10 @@ export function toon(scherm = app.scherm) {
   document.getElementById('app').replaceChildren(...SCHERMEN[scherm](app).filter(Boolean));
   toonMelding();
   if (nieuw) { scrollTo(0, 0); document.querySelector('h1')?.focus({ preventScroll: true }); }
-  for (let d = diep() + 1; d < pad(scherm).length; d++) history.pushState({ diep: d }, '');
+  const hoort = pad(scherm).length - 1;
+  for (let d = diep() + 1; d <= hoort; d++) history.pushState({ diep: d }, '');
+  // Staat dit scherm hoger dan het vorige, zoals bij het starten van een workout, dan vervallen de plaatsen ertussen. Anders lijkt de terugknop niets te doen.
+  if (diep() > hoort && !ruimtOp) { ruimtOp = true; history.go(hoort - diep()); }
   if (scherm === 'vandaag') probeerUpdate();
 }
 app.toon = toon;
@@ -140,11 +144,13 @@ app.verlaat = async (doe) => {
 };
 app.terug = () => app.verlaat(() => { const p = pad(app.scherm); terugNaar(p[1] ?? p[0]); });
 addEventListener('popstate', () => {
+  if (ruimtOp) { ruimtOp = false; if (diep() === pad(app.scherm).length - 1) return; }
   const p = pad(app.scherm);
-  if (app.form?.gewijzigd()) {
-    // Android ging al terug. Zet dat recht en vraag het eerst.
+  const venster = document.querySelector('dialog[open]');
+  if (venster || app.form?.gewijzigd()) {
+    // De telefoon ging al terug. Zet dat recht; sluit eerst een open venster, of vraag of je wilt bewaren.
     for (let d = diep() + 1; d < p.length; d++) history.pushState({ diep: d }, '');
-    if (!document.querySelector('dialog[open]')) app.terug();
+    if (venster) venster.close(); else app.terug();
     return;
   }
   app.corrigeer = null;
