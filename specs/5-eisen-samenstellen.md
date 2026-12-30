@@ -1,6 +1,6 @@
 # Eisen: zelf je programma samenstellen
 
-Status: **concept**. Er wordt niets gebouwd voordat dit document is goedgekeurd. Deel 8 toont wat beslist is en wat nog open staat.
+Status: **eisen vastgelegd** op 30 december 2026. De mockups in deel 9 wachten op goedkeuring; tot dan wordt er niets gebouwd.
 
 Dit document vult [de bestaande eisen](1-eisen.md) (E1–E23) aan. Deel 7 toont welke daarvan veranderen.
 
@@ -448,23 +448,35 @@ G5 tot G8 worden ook op een echte iPhone nagekeken: de automatische tests draaie
 
 **Niet in deze uitbreiding:** een voorbeeldschema, vaste blokken binnen een sessie, meerdere programma's tegelijk, meerdere gebruikers op één telefoon, een programma delen, opwarmsets, oefeningen op tijd en automatisch verlagen of lichtere weken.
 
-## 8. Beslissingen en open vragen
+## 8. Beslissingen
 
 | Nr. | Vraag | Antwoord | Status |
 |---|---|---|---|
 | V7 | Eigen telefoon per gebruiker? | Ja: één Android en één iPhone | **Beslist** |
 | V8 | Voorbeeldschema voor een nieuwe gebruiker? | Nee, de app begint leeg | **Beslist** |
-| V9 | "Overslaan" in plaats van "extra sessie"? | Ja; het huidige schema telt dan 46 sessies in plaats van 36 + 10 | Voorstel |
-| V10 | Losse sessies zonder programma? | Ja | Voorstel |
-| V11 | Zelf supersets maken? | Ja, telkens twee oefeningen | Voorstel |
-| V12 | Oefening wisselen of toevoegen tijdens een workout? | Ja, alleen voor die keer | Voorstel |
-| V13 | Geluid op iPhone na de rust? | Ja, kort en uit te zetten | Voorstel |
+| V9 | "Overslaan" in plaats van "extra sessie"? | Ja; het huidige schema telt dan 46 sessies in plaats van 36 + 10 | **Beslist** |
+| V10 | Losse sessies zonder programma? | Ja | **Beslist** |
+| V11 | Zelf supersets maken? | Ja, telkens twee oefeningen | **Beslist** |
+| V12 | Oefening wisselen of toevoegen tijdens een workout? | Ja, alleen voor die keer | **Beslist** |
+| V13 | Geluid op iPhone na de rust? | Ja, kort en uit te zetten | **Beslist** |
 | V14 | Sessies los definiëren en in weken zetten? | Ja | **Beslist** |
-| V15 | Een extra niveau (blokken) binnen een sessie? | Nee | Voorstel |
-| V16 | Weken aan de kalender koppelen? | Nee, op eigen tempo | Voorstel |
-| V17 | Gewicht automatisch verlagen als het doel niet lukt? | Nee, zelf doen | Voorstel |
-| V18 | Eigen gewicht per sessie voor dezelfde oefening? | Ja | Voorstel |
-| V19 | Keuzes aan het einde van het programma? | Herhalen, aanpassen en herhalen, nieuw, later kiezen | Voorstel |
+| V15 | Een extra niveau (blokken) binnen een sessie? | Nee | **Beslist** |
+| V16 | Weken aan de kalender koppelen? | Nee, op eigen tempo | **Beslist** |
+| V17 | Gewicht automatisch verlagen als het doel niet lukt? | Nee, zelf doen | **Beslist** |
+| V18 | Eigen gewicht per sessie voor dezelfde oefening? | Ja | **Beslist** |
+| V19 | Keuzes aan het einde van het programma? | Herhalen, aanpassen en herhalen, nieuw, later kiezen | **Beslist** |
 | V20 | Alles kunnen verwijderen, ook weken en programma's? | Ja (E35) | **Beslist** |
 | V21 | Alles ongedaan kunnen maken? | Ja (E38) | **Beslist** |
-| V22 | Hoe ver terug? | Tot 20 wijzigingen, en niet verder dan de laatste workout | Voorstel |
+| V22 | Hoe ver terug? | Tot 20 wijzigingen, en niet verder dan de laatste workout | **Beslist** |
+
+## 9. Mockups
+
+De gegevens zijn verzonnen; de nummers verwijzen naar de scenario's. Alle schermen samen: [mockups.html](mockups/programma/mockups.html).
+
+Het menu onderaan wordt **Vandaag, Schema, Geschiedenis, Voortgang**. Instellingen verhuist naar een link op Vandaag, omdat vijf knoppen niet op een smalle telefoon passen.
+
+![Beginnen](mockups/programma/1-beginnen.png)
+![Oefeningen en sessies](mockups/programma/2-opbouwen.png)
+![Weken en programma](mockups/programma/3-programma.png)
+![Verwijderen en ongedaan maken](mockups/programma/4-verwijderen.png)
+![Tijdens en na de training](mockups/programma/5-trainen.png)
