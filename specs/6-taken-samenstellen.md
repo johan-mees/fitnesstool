@@ -117,7 +117,7 @@ Eisen, scenario's en taken T52 tot T55 staan in [8-eisen-uitvoering.md](8-eisen-
 
 - [ ] **T43. Overzetten naar de echte app**
   1. *Gebruiker:* maak een back-up van de echte app.
-  2. De branch `programma` gaat naar `main`, pas na uitdrukkelijke goedkeuring.
+  2. De branch `programma` gaat naar `main`, pas na uitdrukkelijke goedkeuring. *Gedaan op 30 december 2026.*
   3. *Gebruiker:* controleer op Android of alle resultaten er nog zijn.
   4. *Gebruiker:* installeer op iPhone de echte app en zet daar de back-up van de testversie terug.
   5. De testversie mag weg, of blijft staan voor latere uitbreidingen.
