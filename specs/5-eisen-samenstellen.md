@@ -6,7 +6,7 @@ Dit document vult [de bestaande eisen](1-eisen.md) (E1–E23) aan. Deel 7 toont 
 
 ## 1. Doel
 
-Elke gebruiker bouwt zelf een programma op, vanaf een lege app. Alles wat je kunt maken, kun je ook corrigeren en verwijderen, zonder dat er resultaten verloren gaan of fout worden.
+Elke gebruiker bouwt zelf een programma op, vanaf een lege app. Alles wat je kunt maken, kun je ook corrigeren en verwijderen, zonder dat er ongemerkt resultaten verloren gaan of fout worden. Een vergissing kun je ongedaan maken.
 
 | Gebruiker | Toestel | Begint met |
 |---|---|---|
@@ -58,7 +58,7 @@ in kg          Lat Pulldown 2 × 8–12, 90 s    Bovenlichaam          week 1 to
 | | rusttijd | ja | 0–600 seconden, standaard 90; 0 betekent: geen timer |
 | | superset | nee | gekoppeld aan de volgende oefening, telkens twee |
 | **Programma** | naam | ja | 1–30 tekens |
-| | weken | ja | 1–52, met per week 0–14 geplande sessies |
+| | weken | nee | 0–52, met per week 0–14 geplande sessies |
 
 Bij lichaamsgewicht zijn er geen startgewicht en stap.
 
@@ -121,7 +121,7 @@ Bij lichaamsgewicht zijn er geen startgewicht en stap.
 ### Einde van het programma
 
 **E33. Aan het einde kies ik zelf hoe het verdergaat.**
-- Het programma is afgelopen als elke geplande sessie gedaan of overgeslagen is.
+- Het programma is afgelopen als elke geplande sessie gedaan of overgeslagen is. Een programma zonder sessies is niet afgelopen maar leeg.
 - De app toont dan een overzicht: gedane en overgeslagen sessies, en de vooruitgang per oefening.
 - Daarna kan ik kiezen:
 
@@ -140,9 +140,22 @@ Bij lichaamsgewicht zijn er geen startgewicht en stap.
 **E34. Wijzigen verandert nooit mijn resultaten.**
 - Gewichten, reps, datums en doelen van gedane workouts blijven zoals ze waren.
 
-**E35. Verwijderen kan alleen als er niets kapotgaat.**
-- Is iets nog in gebruik, dan weigert de app. Ze zegt waar het gebruikt wordt en hoe ik verder kan.
-- Kan het wel, dan vraagt de app eerst bevestiging en zegt ze wat er verdwijnt en wat blijft.
+**E35. Ik kan alles wat ik gemaakt heb ook verwijderen.**
+- Dat geldt voor oefeningen, sessies, weken, programma's en workouts.
+- **Eén regel:** iets kan niet weg zolang iets anders het nodig heeft. Een oefening kan dus niet weg zolang ze in een sessie zit, en een sessie niet zolang ze nog open staat in een week. De app zegt dan waar, en hoe ik verder kan.
+- Een week of programma verwijderen wist nooit de oefeningen, sessies of workouts die erin zitten.
+- De app vraagt eerst bevestiging en zegt wat er verdwijnt en wat blijft.
+
+**E38. Ik kan wijzigingen ongedaan maken.**
+- Na elke wijziging of verwijdering staat er een knop **Ongedaan maken**.
+- Ik kan stap voor stap teruggaan, tot 20 wijzigingen, ook nadat de app gesloten was. Bij elke stap staat wat er terugkomt, bijvoorbeeld "Week 5 verwijderd".
+- Het geldt voor oefeningen, sessies, weken, programma, overslaan, correcties in Geschiedenis en een teruggezette back-up.
+- Zodra ik een workout start, kan ik niet verder terug dan dat moment. Zo raakt een gedane workout nooit beschadigd.
+- Tijdens een workout herstel ik een set zoals nu: corrigeren of wissen (E5).
+
+**E39. Ik kan de app helemaal leegmaken.**
+- Dit wist alles: resultaten, oefeningen, sessies en programma.
+- De app biedt eerst een back-up aan en vraagt een extra bevestiging. Dit kan niet ongedaan gemaakt worden.
 
 ### Overal
 
@@ -196,12 +209,13 @@ Voorbeeld met doel 2 × 8–12 en stap 5 kg, vorige keer 50 kg:
 | | Alleen gedaan | Vraagt bevestiging. Verdwijnt uit de keuzelijst; workouts blijven |
 | | Nergens gebruikt | Vraagt bevestiging en wist ze helemaal |
 | **Geplande sessie uit een week halen** | Open of overgeslagen | Mag |
-| | Gedaan | **Weigert**: verwijder eerst de workout in Geschiedenis |
-| **Week** | Geen gedane sessies in deze of een latere week | Vraagt bevestiging; latere weken schuiven op |
-| | Wel gedane sessies in deze of een latere week | **Weigert**; open sessies kun je wel weghalen of overslaan |
-| | De enige week | **Weigert**; een programma heeft minstens één week |
+| | Gedaan | Vraagt bevestiging. De workout blijft in Geschiedenis en telt niet meer mee in de teller |
+| **Week** | Zonder gedane sessies | Vraagt bevestiging; latere weken schuiven op |
+| | Met gedane sessies | Vraagt bevestiging en noemt het aantal. De workouts blijven, met het weeknummer van toen |
+| **Programma** | Altijd | Vraagt bevestiging. Weken en teller verdwijnen; oefeningen, sessies en workouts blijven |
 | **Workout** | Afgerond | Vraagt bevestiging. De geplande sessie staat daarna weer open |
-| **Programma** | | Vervangen via E33 |
+
+Alles in deze tabel kan ongedaan gemaakt worden (E38).
 
 ### Wijzigen
 
@@ -218,6 +232,7 @@ Voorbeeld met doel 2 × 8–12 en stap 5 kg, vorige keer 50 kg:
 
 ### Algemeen
 
+- **Weeknummer in Geschiedenis:** een workout houdt de naam van het programma en het weeknummer van het moment waarop je ze deed.
 - **Tijdens een workout** kun je oefeningen, sessies en programma niet wijzigen.
 - **Verwijderde naam opnieuw gebruiken:** heeft een verwijderde oefening nog resultaten, dan vraagt de app of je die oefening wilt terughalen.
 - **Niet bewaard:** verlaat je een formulier met wijzigingen, dan vraagt de app of je ze wilt bewaren.
@@ -275,7 +290,15 @@ Voorbeeld met doel 2 × 8–12 en stap 5 kg, vorige keer 50 kg:
 1. Rondt de laatste sessie af en ziet het overzicht.
 2. Kiest **Herhalen**. De teller staat op 0; de gewichten gaan verder waar ze waren.
 
-### UC10. Nieuwe telefoon
+### UC10. Een vergissing ongedaan maken
+1. Verwijdert week 5 en merkt dat het week 6 moest zijn.
+2. Tikt op **Ongedaan maken**. Week 5 staat terug op haar plaats, met dezelfde sessies.
+
+### UC11. Een programma verwijderen
+1. Kiest bij het programma **Verwijderen**. De app zegt: "8 weken verdwijnen. Je 11 workouts, oefeningen en sessies blijven."
+2. Vandaag toont de eigen sessies en **Programma maken**.
+
+### UC12. Nieuwe telefoon
 1. Installeert de app en kiest **Back-up terugzetten**.
 2. Oefeningen, sessies, programma en resultaten zijn terug.
 
@@ -356,9 +379,30 @@ Elk scenario wordt een automatische test. *Voorbeeldgegevens:* sessie **Boven** 
 | X5 | Boven alleen nog gedaan | Boven verwijder | blijven de workouts zichtbaar met naam en sets |
 | X6 | Benen heeft één oefening en staat open | die oefening weghaal | weigert de app |
 | X7 | Week 2 gedaan, week 5 open | week 5 verwijder | lukt dat en wordt week 6 week 5 |
-| X8 | Een gedane sessie in week 6 | week 5 verwijder | weigert de app |
+| X8 | Week 2 is gedaan | week 2 verwijder | vraagt de app bevestiging; de workouts blijven in Geschiedenis als "week 2", en de teller daalt |
 | X9 | Een gedane geplande sessie | de workout verwijder | staat ze weer open |
 | X10 | Om het even wat | verwijder en dan annuleer | is er niets veranderd |
+
+| X11 | Een gedane geplande sessie | ze uit de week haal | blijft de workout in Geschiedenis |
+| X12 | Een programma met 11 gedane sessies | het programma verwijder | blijven 11 workouts, alle oefeningen en alle sessies |
+| X13 | Programma verwijderd | Boven verwijder | lukt dat, want ze staat in geen week meer |
+| X14 | De enige week | ze verwijder | is het programma leeg en vraagt Vandaag om een week toe te voegen |
+| X15 | Een oefening die alleen in Boven zit | eerst Boven en dan de oefening verwijder | lukt dat |
+
+### O. Ongedaan maken
+
+| Nr. | Gegeven | Als ik… | Dan… |
+|---|---|---|---|
+| O1 | Week 5 verwijderd | **Ongedaan maken** kies | staat week 5 terug op haar plaats, met dezelfde sessies en status |
+| O2 | Een programma verwijderd | **Ongedaan maken** kies | is het volledig terug, met de juiste teller |
+| O3 | Een oefening met resultaten verwijderd | **Ongedaan maken** kies | staat ze weer in de keuzelijst, met dezelfde grafiek |
+| O4 | Eerst een oefening uit Boven gehaald, dan verwijderd | twee keer **Ongedaan maken** kies | staat ze weer in Boven, op dezelfde plaats en met dezelfde waarden |
+| O5 | Een workout verwijderd | **Ongedaan maken** kies | is ze terug en is de geplande sessie weer gedaan |
+| O6 | Lat Pulldown van 2 naar 3 sets | **Ongedaan maken** kies | staan er weer 2 sets in alle open sessies |
+| O7 | Iets verwijderd en de app gesloten | de app open | kan ik het nog altijd ongedaan maken |
+| O8 | Iets gewijzigd en daarna een workout gedaan | **Ongedaan maken** zoek | is de knop er niet meer voor die wijziging |
+| O9 | Een back-up teruggezet | **Ongedaan maken** kies | staan de gegevens van daarvoor terug |
+| O10 | Een vol programma met resultaten | de app leegmaak | krijg ik eerst een back-up aangeboden, en is daarna alles leeg |
 
 ### F. Einde van het programma
 
@@ -397,7 +441,7 @@ G5 tot G8 worden ook op een echte iPhone nagekeken: de automatische tests draaie
 | E3 Volgorde | Volgorde van de vorige keer, tenzij de sessie daarna herschikt is |
 | E9 Rusttimer | Op iPhone schermkleur en geluid in plaats van trillen |
 | E10 Voorstel | Vervangen door E32 en de regels in deel 4 |
-| E12 Oude training toevoegen | Kan ook als losse sessie |
+| E12 Oude training toevoegen | Kan ook als losse sessie. Correcties en verwijderen kun je ongedaan maken |
 | E13 Voortgang | "x van y sessies" volgt het eigen programma, met overgeslagen sessies apart |
 | E17 Back-up | Nieuwe versie; oude back-ups blijven bruikbaar |
 | E22 Schema aanpassen | Vervangen door E26–E28. "Terug naar het schema" verdwijnt |
@@ -421,3 +465,6 @@ G5 tot G8 worden ook op een echte iPhone nagekeken: de automatische tests draaie
 | V17 | Gewicht automatisch verlagen als het doel niet lukt? | Nee, zelf doen | Voorstel |
 | V18 | Eigen gewicht per sessie voor dezelfde oefening? | Ja | Voorstel |
 | V19 | Keuzes aan het einde van het programma? | Herhalen, aanpassen en herhalen, nieuw, later kiezen | Voorstel |
+| V20 | Alles kunnen verwijderen, ook weken en programma's? | Ja (E35) | **Beslist** |
+| V21 | Alles ongedaan kunnen maken? | Ja (E38) | **Beslist** |
+| V22 | Hoe ver terug? | Tot 20 wijzigingen, en niet verder dan de laatste workout | Voorstel |
