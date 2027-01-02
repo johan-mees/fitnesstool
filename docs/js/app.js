@@ -1,7 +1,7 @@
 // Toestand, navigatie en acties. De schermen tonen alleen wat hier staat.
-import { nieuwProgramma, voegWeekToe, kopieerWeek, haalWeekWeg, verplaatsWeek, voegPlekToe, verplaatsPlek, haalPlekkenWeg, vervangSessie, zetOvergeslagen, nieuweRonde, metWissels, programmaFout, zetUitvoering } from './model.js';
+import { nieuwProgramma, voegWeekToe, kopieerWeek, haalWeekWeg, verplaatsWeek, voegPlekToe, verplaatsPlek, haalPlekkenWeg, vervangSessie, zetOvergeslagen, nieuweRonde, metWissels, programmaFout, zetUitvoering, keuzeGewichten, zetVolgende } from './model.js';
 import { MAX, oefeningenVoor, uitvoering, hervatWorkout, plekken, sessieFout, zelfdeNaam, verplaats, koppel, maakLos, voegOefeningToe, haalOefeningWeg, wekenTekst } from './model.js';
-import { programmaVoortgang, isAfgelopen, volgendePlek, voorstel, inVolgorde } from './regels.js';
+import { programmaVoortgang, isAfgelopen, volgendePlek, voorstel, inVolgorde, zonderKeuze } from './regels.js';
 import { maakBackup, leesBackup, maakCsv } from './backup.js';
 import { openOpslag } from './opslag.js';
 import { startOffline } from './offline.js';
@@ -74,6 +74,12 @@ app.lijst = () => metWissels(inVolgorde(app.workouts, app.plan(app.nu().sessie),
 app.sessieNaam = (w) => app.sessies.get(w.sessie)?.naam ?? w.naam;
 app.oefeningNaam = (x) => app.oefeningen.get(x.id)?.naam ?? x.naam;
 app.voorstel = (oef) => voorstel(app.workouts, oef, Infinity, app.metUitvoering);
+/** Wat er te kiezen valt voor de volgende keer (E58), of null. Niet bij een oefening die alleen voor vandaag is. */
+app.gewichtKeuze = (oef) => {
+  const x = app.workout?.oefeningen.find((y) => y.id === oef.id), gewichten = keuzeGewichten(x);
+  if (!gewichten.length || !oef.sessie || oef.lichaamsgewicht || !app.isKlaar(oef)) return null;
+  return { gewichten, waarde: x.volgende ?? null, anders: zonderKeuze(app.workout, x, oef, app.metUitvoering) };
+};
 app.uitvoeringVan = (id) => app.workout?.oefeningen.find((x) => x.id === id)?.uitvoering ?? null;
 app.setsVan = (id) => app.workout?.oefeningen.find((x) => x.id === id)?.sets ?? [];
 app.isKlaar = (oef) => app.setsVan(oef.id).length >= oef.sets;
@@ -234,6 +240,7 @@ app.bewaarSet = actie(async ({ gewicht, reps }) => {
     if (!x) w.oefeningen.push(x = uitvoering(oef));
     if (nr === null) x.sets.push({ gewicht, reps, tijd: nu() });
     else Object.assign(x.sets[nr], { gewicht, reps });
+    zetVolgende(x);
     // Tussen de oefeningen van een superset en na de allerlaatste set is er geen rust (E8).
     if (nr !== null) return;
     const aantalVan = (y) => w.oefeningen.find((z) => z.id === y.id)?.sets.length ?? 0, over = (y) => aantalVan(y) < y.sets;
@@ -292,6 +299,7 @@ app.wisSet = actie(async () => {
   await bewaarWorkout((w) => {
     const x = w.oefeningen.find((y) => y.id === id);
     x.sets.splice(nr, 1);
+    zetVolgende(x);
     if (!x.sets.length) w.oefeningen = w.oefeningen.filter((y) => y !== x);
   });
   app.corrigeer = null; app.laatste = null;
@@ -301,6 +309,12 @@ app.wisSet = actie(async () => {
 /** Zet of wist het oordeel over de uitvoering, tijdens de training (E48). */
 app.beoordeel = actie(async (id, k) => {
   await bewaarWorkout((w) => zetUitvoering(w.oefeningen.find((x) => x.id === id), k));
+  toon();
+});
+
+/** Zet of wist het gewicht voor de volgende keer, tijdens de training (E58). */
+app.kiesVolgende = actie(async (id, g) => {
+  await bewaarWorkout((w) => zetVolgende(w.oefeningen.find((x) => x.id === id), g));
   toon();
 });
 

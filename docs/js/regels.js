@@ -1,5 +1,5 @@
 // Rekenregels: alleen berekenen, geen schermen of opslag.
-import { plekken } from './model.js';
+import { plekken, keuzeGewichten } from './model.js';
 
 const tijd = (w) => Date.parse(w.start);
 const rond = (n) => Math.round(n * 100) / 100;
@@ -18,7 +18,7 @@ export const volgendePlek = (programma, workouts) => programmaVoortgang(programm
 
 /**
  * Gewichtsvoorstel (E32). `oef` komt uit oefeningenVoor(). Het eerste wat van toepassing is:
- * 1. de vorige keer in dezelfde sessie, plus de stap als het doel van toen gehaald is; 2. het startgewicht;
+ * 1. het gewicht dat toen in dezelfde sessie gekozen is, zonder stap (`gekozen`, E59); anders de vorige keer daar, plus de stap als het doel van toen gehaald is; 2. het startgewicht;
  * 3. de laatste keer in een andere sessie, zonder verhoging (`elders`); 4. niets.
  * Met `voor` (tijdstip) tellen alleen workouts van vóór dat moment.
  * Met `opVorm` gaat het gewicht niet omhoog na twijfel of een slechte uitvoering; `remt` geeft dan dat oordeel (E49).
@@ -28,9 +28,10 @@ export function voorstel(workouts, oef, voor = Infinity, opVorm = false) {
   const eerder = klaar(workouts).reverse().filter((w) => tijd(w) < grens)
     .map((w) => ({ w, x: w.oefeningen.find((y) => y.id === oef.id && y.sets.length) })).filter((e) => e.x);
   const hier = eerder.find((e) => e.w.sessie === oef.sessie), elders = eerder.find((e) => e.w.sessie !== oef.sessie);
-  const uit = (gewicht, e, verhoogd = false, remt = null) => ({ gewicht, verhoogd, remt, vorige: e ? { start: e.w.start, sets: e.x.sets, uitvoering: e.x.uitvoering ?? null } : null, elders: e && e !== hier ? { sessie: e.w.sessie, naam: e.w.naam } : null });
+  const uit = (gewicht, e, verhoogd = false, remt = null, gekozen = false) => ({ gewicht, verhoogd, remt, gekozen, vorige: e ? { start: e.w.start, sets: e.x.sets, uitvoering: e.x.uitvoering ?? null } : null, elders: e && e !== hier ? { sessie: e.w.sessie, naam: e.w.naam } : null });
   if (oef.lichaamsgewicht) return uit(null, hier ?? elders);
   const g = gewichten(hier?.x);
+  if (keuzeGewichten(hier?.x).includes(hier?.x.volgende)) return uit(hier.x.volgende, hier, false, null, true);
   if (g.length) {
     const { doel, sets } = hier.x;
     const gehaald = oef.stap > 0 && sets.length >= doel.sets && sets.every((s) => s.reps >= doel.max);
@@ -41,6 +42,9 @@ export function voorstel(workouts, oef, voor = Infinity, opVorm = false) {
   const e = gewichten(elders?.x);
   return e.length ? uit(Math.min(...e), elders) : uit(null, hier);
 }
+
+/** Het gewicht voor de volgende keer als er niets gekozen wordt (E58). `x` is de oefening in `workout`. */
+export const zonderKeuze = (workout, x, oef, opVorm) => voorstel([{ ...workout, status: 'klaar', oefeningen: [{ ...x, volgende: undefined }] }], oef, Infinity, opVorm).gewicht;
 
 /** Oefeningen in de volgorde van de vorige keer, tenzij de sessie daarna herschikt is; supersets blijven bij elkaar (E3, D9). */
 export function inVolgorde(workouts, oefeningen, herschikt) {
@@ -113,11 +117,12 @@ export function rondeOverzicht(programma, workouts) {
 export function samenvatting(workout, workouts, oefeningen, opVorm = false) {
   const eerder = klaar(workouts).filter((w) => w.id !== workout.id && tijd(w) < tijd(workout));
   const gedaan = workout.oefeningen.filter((x) => x.sets.length);
-  const zwaarder = [], records = [], vorm = [];
+  const zwaarder = [], records = [], vorm = [], gekozen = [];
   for (const x of gedaan) {
     const oef = oefeningen.find((y) => y.id === x.id);
     const v = oef && voorstel([{ ...workout, status: 'klaar' }], oef, Infinity, opVorm);
     if (opVorm && x.uitvoering) vorm.push({ id: x.id, naam: x.naam, uitvoering: x.uitvoering, blijft: v?.remt ? v.gewicht : null });
+    if (v?.gekozen) gekozen.push({ id: x.id, naam: x.naam, gewicht: v.gewicht });
     if (v?.verhoogd) zwaarder.push({ id: x.id, naam: x.naam, van: Math.min(...gewichten(x)), naar: v.gewicht });
     const nu = hoogste(x), was = oefeningVoortgang(eerder, x.id).hoogste;
     // De allereerste keer is geen record: er is niets om mee te vergelijken.
@@ -125,6 +130,6 @@ export function samenvatting(workout, workouts, oefeningen, opVorm = false) {
   }
   return {
     minuten: workout.einde ? Math.round((Date.parse(workout.einde) - tijd(workout)) / 60000) : null,
-    sets: gedaan.reduce((n, x) => n + x.sets.length, 0), oefeningen: gedaan.length, zwaarder, records, vorm,
+    sets: gedaan.reduce((n, x) => n + x.sets.length, 0), oefeningen: gedaan.length, zwaarder, records, vorm, gekozen,
   };
 }

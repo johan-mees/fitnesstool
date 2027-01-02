@@ -99,6 +99,12 @@ export const aantal = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
 /** Drie knoppen voor de uitvoering (E48). Nog eens op dezelfde tikken haalt de keuze weg: dan krijgt `kies` null. */
 export const oordeel = (naam, waarde, kies) => h('div.oordeel', { role: 'group', 'aria-label': `Uitvoering van ${naam}` }, Object.entries(UITVOERING).map(([k, t]) =>
   h(`button.${k}`, { type: 'button', 'aria-pressed': String(k === waarde), onclick: () => kies(k === waarde ? null : k) }, t)));
+/** Knoppen met de gewichten om de volgende keer mee te beginnen (E58), of niets als er niets te kiezen valt. */
+export const gewichtKeuze = (naam, gewichten, waarde, anders, eenheid, kies) => [
+  h('div.kiesgewicht', { role: 'group', 'aria-label': `Gewicht voor de volgende keer van ${naam}` }, gewichten.map((g) =>
+    h('button', { type: 'button', 'data-kg': String(g), 'aria-pressed': String(g === waarde), onclick: () => kies(g === waarde ? null : g) }, `${getal(g)} ${eenheid}`))),
+  waarde === null && h('p.stil.anders', {}, `Kies je niets, dan wordt het ${getal(anders)} ${eenheid}.`),
+];
 /** ", twijfel" of niets. */
 export const vormTekst = (x) => (x ? `, ${UITVOERING[x].toLowerCase()}` : '');
 

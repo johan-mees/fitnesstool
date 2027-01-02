@@ -41,3 +41,12 @@ test('U5, U6, U7, U8, U11, E49: de uitvoering remt de verhoging, alleen als je z
   for (const k of ['goed', 'twijfel', null]) assert.deepEqual(na(k, true, { stap: 0 }), [50, false, null]);
   assert.deepEqual(na('twijfel', true, {}, 9), [50, false, null]);
 });
+test('K2, K3, K6, K10, E59: een gekozen gewicht gaat voor, precies en alleen in die sessie', () => {
+  const met = (volgende, ...sets) => { const w = gedaan(lat(), ...sets); if (volgende) w.oefeningen[0].volgende = volgende; return w; };
+  assert.equal(g([met(null, [50, 12], [55, 9])]), 50); assert.equal(g([met(55, [50, 12], [55, 9])]), 55); assert.equal(g([met(50, [50, 12], [45, 10])]), 50);
+  const v = voorstel([met(55, [50, 12], [55, 12])], lat()); assert.deepEqual([v.gewicht, v.verhoogd, v.gekozen], [55, false, true]);
+  // Eén keer: daarna telt weer wat er gedaan is.
+  assert.equal(g([met(55, [50, 12], [55, 9]), gedaan(lat(), [55, 12], [55, 12])]), 60);
+  // Een andere sessie houdt haar eigen gewicht.
+  const ws = [gedaan(lat('rug'), [42, 9], [42, 9]), met(55, [50, 12], [55, 9])]; assert.equal(g(ws, lat('rug')), 42); assert.equal(g(ws), 55);
+});

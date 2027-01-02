@@ -85,6 +85,10 @@ export function oefeningenVoor(sessie, oefeningen) {
 /** Wat er van een oefening in de workout bewaard wordt. Latere wijzigingen veranderen dat niet (E34). */
 export const uitvoering = ({ id, naam, sets, min, max, stap, eenheid, voor }, gedaan = []) => ({ id, naam, ...(voor && { voor }), doel: { sets, min, max, stap, eenheid }, sets: gedaan });
 export const zetUitvoering = (x, k) => { if (k) x.uitvoering = k; else delete x.uitvoering; };
+/** De verschillende gewichten van een oefening in een workout, van licht naar zwaar. Alleen bij meer dan één valt er te kiezen (E58). */
+export const keuzeGewichten = (x) => { const l = [...new Set((x?.sets ?? []).map((s) => s.gewicht).filter((g) => typeof g === 'number'))].sort((a, b) => a - b); return l.length > 1 ? l : []; };
+/** Zet of wist het gewicht voor de volgende keer. Een gewicht dat niet (meer) te kiezen valt, vervalt. */
+export const zetVolgende = (x, g = x.volgende) => { if (keuzeGewichten(x).includes(g)) x.volgende = g; else delete x.volgende; };
 /** Zet een afgeronde workout weer op bezig (E43). Wat gewisseld of toegevoegd was, wordt teruggevonden uit wat bewaard is. */
 export function hervatWorkout(w, sessie) {
   const plan = new Set((sessie?.oefeningen ?? []).map((x) => x.id)), wissels = {}, extra = [];

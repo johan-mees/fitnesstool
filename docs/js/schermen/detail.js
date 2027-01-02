@@ -1,6 +1,6 @@
-import { h, getal, leesGetal, datumTekst, sessieTekst, setsTekst, vormTekst, oordeel, isVol } from '../ui.js';
-import { repsTekst, zetUitvoering } from '../model.js';
-import { voorstel } from '../regels.js';
+import { h, getal, leesGetal, datumTekst, sessieTekst, setsTekst, vormTekst, oordeel, gewichtKeuze, isVol } from '../ui.js';
+import { repsTekst, zetUitvoering, keuzeGewichten, zetVolgende } from '../model.js';
+import { voorstel, zonderKeuze } from '../regels.js';
 import { datumVelden } from './geschiedenis.js';
 
 /** Tijdens een training is een oude training alleen te lezen (E54). */
@@ -8,7 +8,7 @@ const lezen = (app, w) => [
   h('header', {}, h('div.rij', {}, h('p.stil', {}, datumTekst(w.start, true)), h('button.link', { type: 'button', onclick: app.terug }, 'Terug')),
     h('h1', { tabindex: -1 }, app.sessieNaam(w)), h('p.stil', {}, sessieTekst(w))),
   h('main', {}, h('p.melding.let', {}, 'Je bent aan het trainen. Corrigeren kan zodra je training klaar is.'),
-    h('ul.regels.uitleg', {}, w.oefeningen.map((x) => h('li', {}, h('span', {}, app.oefeningNaam(x), app.metUitvoering && x.uitvoering && h('small.stil', {}, `Uitvoering: ${vormTekst(x.uitvoering).slice(2)}`)),
+    h('ul.regels.uitleg', {}, w.oefeningen.map((x) => h('li', {}, h('span', {}, app.oefeningNaam(x), app.metUitvoering && x.uitvoering && h('small.stil', {}, `Uitvoering: ${vormTekst(x.uitvoering).slice(2)}`), x.volgende !== undefined && h('small.stil', {}, `Gekozen voor de volgende keer: ${getal(x.volgende)} kg`)),
       h('b', {}, x.sets.length ? setsTekst(x.sets) : 'niet gedaan'))))),
 ];
 
@@ -50,9 +50,24 @@ export function detail(app) {
         vorm = k; tekenVorm(true);
         vak.querySelector(`.${knop}`).focus({ preventScroll: true });
         await bewaar((y) => zetUitvoering(y.oefeningen.find((q) => q.id === x.id), k));
+        tekenGewicht(); // het oordeel bepaalt mee wat het zonder keuze wordt
       }));
     };
     tekenVorm(x.sets.length > 0);
+    // Alleen als de gewichten verschillen (E58), en niet bij een oefening die enkel voor die dag was.
+    const gewichtVak = oef && !licht && !x.voor && h('div.sub', {});
+    const tekenGewicht = () => {
+      if (!gewichtVak) return;
+      const nu = app.detail.oefeningen.find((q) => q.id === x.id), l = keuzeGewichten(nu);
+      gewichtVak.hidden = !l.length;
+      gewichtVak.replaceChildren(...(l.length ? [h('p', {}, 'Welk gewicht de volgende keer?'), ...gewichtKeuze(naam, l, nu.volgende ?? null, zonderKeuze(app.detail, nu, oef, app.metUitvoering), x.doel.eenheid, async (g) => {
+        const knop = g ?? nu.volgende;
+        await bewaar((y) => zetVolgende(y.oefeningen.find((q) => q.id === x.id), g));
+        tekenGewicht();
+        gewichtVak.querySelector(`[data-kg="${knop}"]`)?.focus({ preventScroll: true });
+      }).filter(Boolean)] : []));
+    };
+    tekenGewicht();
     const rijen = Array.from({ length: Math.max(x.doel.sets, x.sets.length) }, (_, i) => {
       const s = x.sets[i], veld = (soort, waarde, mode, doe) => h('input', { id: `${soort}-${x.id}-${i + 1}`, type: 'text', inputmode: mode, autocomplete: 'off', 'aria-label': `${naam}, set ${i + 1}, ${soort === 'kg' ? 'gewicht' : 'reps'}`, placeholder: '–', value: waarde ?? '', onfocus: (e) => e.target.select(), onchange: doe });
       const kg = licht ? null : veld('kg', s ? s.gewicht === null ? '' : getal(s.gewicht) : start === null ? '' : getal(start), 'decimal', () => {
@@ -83,10 +98,11 @@ export function detail(app) {
       return bewaar((y) => {
         const z = y.oefeningen.find((q) => q.id === x.id);
         z.sets = sets.map((s, i) => (z.sets[i]?.tijd ? { ...s, tijd: z.sets[i].tijd } : s));
+        zetVolgende(z);
         if (!sets.length) zetUitvoering(z, null);
-      });
+      }).then(tekenGewicht);
     };
-    return h('fieldset.blok', {}, h('legend', {}, naam, ' ', h('small', {}, `doel ${repsTekst(x.doel, app.oefeningen.get(x.id)?.perKant)}`)), rijen.map((r) => r.deel), vak, fout);
+    return h('fieldset.blok', {}, h('legend', {}, naam, ' ', h('small', {}, `doel ${repsTekst(x.doel, app.oefeningen.get(x.id)?.perKant)}`)), rijen.map((r) => r.deel), gewichtVak, vak, fout);
   };
   return [
     h('header', {},

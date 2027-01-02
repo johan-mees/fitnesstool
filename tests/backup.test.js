@@ -49,3 +49,8 @@ test('U13, U14, E51: uitvoering en instelling in de back-up en de CSV', () => {
   assert.match(maakCsv(i.workouts).split('\r\n')[1], /;kg;12;Twijfel$/);
   for (const s of [(b) => { b.workouts[0].oefeningen[0].uitvoering = 'top'; }, (b) => { b.workouts[0].oefeningen[0].uitvoering = 'toString'; }, (b) => { b.instellingen = { uitvoering: 'ja' }; }, (b) => { b.instellingen = null; }]) assert.throws(met(JSON.parse(maakBackup({ ...i, metUitvoering: true })), s), /beschadigd/, s.toString());
 });
+test('K14, E59: alleen een gewicht dat te kiezen was, is geldig in een back-up', () => {
+  const met = (sets, volgende) => { const i = alles(), x = i.workouts[0].oefeningen[0]; x.sets = sets.map((gewicht) => ({ gewicht, reps: 10 })); if (volgende !== undefined) x.volgende = volgende; return () => leesBackup(maakBackup(i)); };
+  assert.equal(met([50, 55], 55)().workouts[0].oefeningen[0].volgende, 55); assert.equal(met([50, 55])().workouts[0].oefeningen[0].volgende, undefined);
+  for (const f of [met([50, 55], 60), met([50, 50], 50), met([50, 55], '55'), met([50, 55], null)]) assert.throws(f, /beschadigd/);
+});

@@ -46,7 +46,7 @@ test('H6, H7: de rust loopt door op de startpagina, en het signaal komt op elk s
 test('H8, E54: een oude training is alleen te lezen', async () => {
   await begin([doe('10')]); await eenSet(); await naarStart(); const was = await opgeslagen();
   await tik(/^Geschiedenis/); await kop('Geschiedenis'); assert.equal(await knop('Oude training toevoegen').count(), 0); await tik(/10 december/); await kop('Boven'); await tekst('Je bent aan het trainen'); await tekst('50 kg × 10, 9'); await tekst('niet gedaan'); assert.equal(await t.p.locator('input, main button').count(), 0); assert.equal(await knop(/Verwijder|hervatten/).count(), 0); await tik('Terug'); await kop('Geschiedenis'); await tik('Terug'); await thuis();
-  await tik(/^Voortgang/); await tik(/^10 december/); await kop('Boven'); await tekst('Je bent aan het trainen'); await t.p.goBack(); await kop('sessies'); await tik(/^Lat Pulldown/); await kop('Lat'); await t.p.goBack(); await t.p.goBack(); await thuis(); assert.deepEqual(await opgeslagen(), was);
+  await tik(/^Voortgang/); await kop('sessies'); while (!await knop(/^10 december/).count()) await tik('Vorige maand'); await tik(/^10 december/); await kop('Boven'); await tekst('Je bent aan het trainen'); await t.p.goBack(); await kop('sessies'); await tik(/^Lat Pulldown/); await kop('Lat'); await t.p.goBack(); await t.p.goBack(); await thuis(); assert.deepEqual(await opgeslagen(), was);
   await tik(/^Verder trainen/); await tik('Training nu'); await tik('Ja, afronden'); await kop('zit erop'); await tik('Sluiten'); await tik(/^Geschiedenis/); await tik(/10 december/); await t.p.locator('#reps-lat-1').waitFor();
 });
 test('H9, H10, H11: aanpassen en terugzetten zijn dicht, een back-up bewaren lukt', async () => {

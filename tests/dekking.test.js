@@ -37,3 +37,9 @@ test('elk scenario van opslag (R) heeft een test', () => {
   assert.equal(scenarios.length, 14);
   assert.deepEqual(scenarios.filter((s) => !new RegExp(`\\b${s}\\b`).test(titels)), []);
 });
+test('elk scenario van gewicht kiezen (K) heeft een test', () => {
+  const scenarios = [...lees('../specs/11-eisen-gewicht.md').matchAll(/^\| (K\d+) \| /gm)].map((m) => m[1]);
+  const titels = ['./volgende.test.cjs', './gewicht.test.js', './backup.test.js'].flatMap((f) => [...lees(f).matchAll(/^test\('((?:[^'\\]|\\.)*)'/gm)].map((m) => m[1])).join('\n');
+  assert.equal(scenarios.length, 15);
+  assert.deepEqual(scenarios.filter((s) => !new RegExp(`\\b${s}\\b`).test(titels)), []);
+});

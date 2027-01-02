@@ -79,3 +79,11 @@ Uitgevoerd op 30 december 2026, na fase 19, in de testversie. Scenario's R1–R1
 
 - De tests bootsen een volle telefoon na met de fout `QuotaExceededError`. In een losse proef met een kunstmatig lage limiet gaf Chrome dezelfde fout.
 - Op de telefoon nog te controleren: of Android en iPhone de blijvende opslag toestaan. Dat staat bij Instellingen, onder Opslag.
+
+## Gewicht voor de volgende keer kiezen (E58, E59)
+
+Uitgevoerd op 2 januari 2027, na fase 20, in de testversie. Scenario's K1–K15 staan in `volgende.test.cjs`, `gewicht.test.js` en `backup.test.js`; `dekking.test.js` bewaakt ze.
+
+- De eerste echte training, op Android en iPhone, is op 2 januari 2027 gelukt.
+- Drie oudere tests zijn aangepast: twee rekenden op een datum in hetzelfde jaar, één keek te vroeg naar het scherm. De app was juist.
+- Op de telefoon nog te controleren: of de vraag vlot werkt tijdens een echte training, op Android en iPhone.

@@ -1,4 +1,4 @@
-import { h, getal, setTekst, setsTekst, stapper, oordeel, vormTekst } from '../ui.js';
+import { h, getal, setTekst, setsTekst, stapper, oordeel, gewichtKeuze, vormTekst } from '../ui.js';
 import { rustBlok } from '../timer.js';
 
 let getoond = 0;
@@ -6,8 +6,9 @@ let getoond = 0;
 /** Eén set tegelijk registreren of corrigeren (E4, E5, E6, E10). */
 export function oefening(app) {
   const oef = app.actief(), sets = app.setsVan(oef.id), nr = app.corrigeer;
-  const lijst = app.lijst(), { gewicht, verhoogd, remt, vorige, elders } = app.voorstel(oef);
+  const lijst = app.lijst(), { gewicht, verhoogd, remt, gekozen, vorige, elders } = app.voorstel(oef);
   const klaar = nr === null && app.isKlaar(oef);
+  const keuze = klaar && app.gewichtKeuze(oef);
   const totaal = lijst.reduce((n, x) => n + x.sets, 0);
   const gedaan = lijst.reduce((n, x) => n + app.setsVan(x.id).length, 0);
   const set = nr === null ? null : sets[nr];
@@ -38,7 +39,9 @@ export function oefening(app) {
         !sets.length && h('button.link', { type: 'button', onclick: () => app.openWissel(oef.id) }, 'Wisselen')),
       oef.superset && h('p.stil', {}, `Superset: meteen na elkaar met ${lijst.find((x) => x.superset === oef.superset && x !== oef && x.id !== oef.id).naam}`),
       verhoogd && !sets.length && h('p.melding', {}, `Alle reps gehaald, dus vandaag ${getal(oef.stap)} kg erbij`),
+      gekozen && !sets.length && h('p.melding', {}, `Vandaag ${getal(gewicht)} ${oef.eenheid}, zoals je vorige keer koos`),
       remt && !sets.length && h('p.melding.let', {}, `Alle reps gehaald, maar ${remt === 'twijfel' ? 'twijfel over de uitvoering' : 'de uitvoering was niet goed'}. Daarom blijft het ${getal(gewicht)} kg.`),
+      keuze && h('div.sub', {}, h('p', {}, h('b', {}, 'Welk gewicht de volgende keer?')), gewichtKeuze(oef.naam, keuze.gewichten, keuze.waarde, keuze.anders, oef.eenheid, (g) => app.kiesVolgende(oef.id, g))),
       klaar && app.metUitvoering && h('div.sub', {}, h('p', {}, h('b', {}, 'Hoe was de uitvoering?')), oordeel(oef.naam, app.uitvoeringVan(oef.id), (k) => app.beoordeel(oef.id, k))),
       kg && kg.deel, reps && reps.deel, fout,
       sets.length > 0 && h('ul.sets', {}, sets.map((s, i) => h('li', {}, h('button', { type: 'button', 'aria-pressed': String(i === nr), onclick: () => app.corrigeerSet(oef.id, i) }, `Set ${i + 1}: ${setTekst(s)}`, h('em', {}, 'Corrigeer'))))),

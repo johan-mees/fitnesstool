@@ -63,7 +63,7 @@ test('O4, O7: stap voor stap terug, ook na sluiten', async () => {
 test('O5: verwijderde en gewijzigde workout terug, en correcties samen één stap', async () => {
   await begin({ programma: programma(['benen', 'boven']), workouts: [gedaan('a', 'benen', 'squat', [[40, 12], [40, 9]], '10', { plek: '1.1', week: 1, nr: 1, programma: 'Sterker' })] }); const was = await inhoud(); await tekst('1 van 2 sessies gedaan');
   await tik('Geschiedenis'); await tik(/Benen/); await tik('Verwijder'); await tekst('weer open in je programma'); await venster('Ja, verwijderen'); await kop('Geschiedenis'); assert.equal((await opgeslagen()).length, 0); await ongedaan(); assert.deepEqual(await inhoud(), was);
-  await tik(/Benen/); await kop('Benen'); for (const [id, v] of [['reps-squat-1', '10'], ['kg-squat-2', '42,5'], ['reps-squat-2', '8']]) { await t.p.fill('#' + id, v); await t.p.locator('#' + id).blur(); } await tekst('Benen van do 10 december gewijzigd'); await t.p.waitForTimeout(200); assert.equal((await opgeslagen())[0].oefeningen[0].sets[1].gewicht, 42.5);
+  await tik(/Benen/); await kop('Benen'); for (const [id, v] of [['reps-squat-1', '10'], ['kg-squat-2', '42,5'], ['reps-squat-2', '8']]) { await t.p.fill('#' + id, v); await t.p.locator('#' + id).blur(); } await tekst(/^Benen van do 10 december( 2026)? gewijzigd/); await t.p.waitForTimeout(200); assert.equal((await opgeslagen())[0].oefeningen[0].sets[1].gewicht, 42.5);
   await ongedaan(); assert.equal(await t.p.inputValue('#kg-squat-2'), '40'); assert.deepEqual(await inhoud(), was);
 });
 test('O8: na een workout kun je niet verder terug', async () => {

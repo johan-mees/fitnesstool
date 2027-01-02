@@ -130,6 +130,10 @@ Eisen, scenario's en taken T56 tot T58 staan in [9-eisen-tussendoor.md](9-eisen-
 
 Eisen, scenario's en taken T59 tot T62 staan in [10-eisen-opslag.md](10-eisen-opslag.md).
 
+## Fase 20: gewicht voor de volgende keer kiezen
+
+Eisen, scenario's en taken T63 tot T66 staan in [11-eisen-gewicht.md](11-eisen-gewicht.md).
+
 ## Risico's
 
 | Risico | Wat we doen |

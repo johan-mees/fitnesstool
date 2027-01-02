@@ -3,8 +3,8 @@ import { h, getal, oefeningLijst, vormTekst } from '../ui.js';
 /** De oefeningen van de sessie met hun gewicht; tikken begint de workout (E3). */
 export function oefeningKeuze(app) {
   return oefeningLijst(app.lijst(), (oef) => {
-    const { gewicht, verhoogd, vorige, elders, remt } = app.voorstel(oef);
-    const verschil = verhoogd ? `+${getal(oef.stap)}` : elders ? 'uit andere sessie' : vorige ? `gelijk${vormTekst(remt)}` : 'start';
+    const { gewicht, verhoogd, vorige, elders, remt, gekozen } = app.voorstel(oef);
+    const verschil = verhoogd ? `+${getal(oef.stap)}` : gekozen ? 'zelf gekozen' : elders ? 'uit andere sessie' : vorige ? `gelijk${vormTekst(remt)}` : 'start';
     return h('button', { type: 'button', onclick: () => app.start(oef.id) },
       h('span', {}, h('b', {}, oef.naam), h('small', {}, `${oef.sets} × ${oef.reps}`)),
       h('span.rechts', {}, ...(oef.lichaamsgewicht ? [h('small', {}, 'lichaamsgewicht')]

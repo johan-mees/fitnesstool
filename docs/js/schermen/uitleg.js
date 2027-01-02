@@ -50,7 +50,9 @@ const DELEN = [
   ]],
   ['Wanneer gaat het gewicht omhoog?', [
     'Als je in alle sets het hoogste aantal reps van het doel haalt. Bij een doel van 8–12 dus twee keer 12.',
-    'Anders blijft het gewicht gelijk. Je mag altijd zelf een ander gewicht invullen.',
+    'Anders blijft het gewicht gelijk. Je mag altijd zelf een ander gewicht invullen. De volgende set neemt dat over.',
+    'Deed je niet alle sets met hetzelfde gewicht, dan vraagt de app na de laatste set met welk gewicht je de volgende keer begint. Dat gewicht wordt het dan precies, zonder verhoging, en alleen in deze sessie.',
+    'Kies je niets, dan telt het laagste gewicht. Wijzigen kan door de oefening opnieuw te openen, of na de training in Geschiedenis.',
     'Houd je de uitvoering bij, dan blijft het gewicht ook gelijk na twijfel of een slechte uitvoering. Vul je niets in, dan telt ze niet mee.',
     'Heb je een oefening nog niet gedaan in deze sessie, dan geldt het startgewicht. Is dat leeg, dan het gewicht uit een andere sessie.',
   ]],

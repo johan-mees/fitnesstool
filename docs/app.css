@@ -90,8 +90,13 @@ h1:focus-visible { outline: 0; }
 .vraag { background: var(--vlak); border-radius: 16px; padding: 14px; margin: 4px 0 8px; }
 .vraag p, .sub p { margin-bottom: 10px; }
 .vraag b, .sub b { font-weight: 600; }
-.vraag .oordeel + p, .sub { margin-top: 14px; }
+.vraag .oordeel + p, .vraag .kiesgewicht + p:not(.anders), .vraag .anders + p, .sub { margin-top: 14px; }
 .oordeel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kiesgewicht { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.kiesgewicht button { min-height: 48px; border: 2px solid transparent; border-radius: 12px; background: #343843; font-weight: 600; }
+.kiesgewicht [aria-pressed="true"] { background: #23407f; border-color: var(--blauw); color: #fff; }
+.vraag p.anders, .sub p.anders { margin: 10px 0 0; }
+.blok .sub { clear: both; padding-top: 10px; margin-top: 0; }
 .blok .oordeel { padding-top: 10px; clear: both; }
 .oordeel button { min-height: 48px; border: 2px solid transparent; border-radius: 12px; background: #343843; font-weight: 600; font-size: 15px; }
 .oordeel .goed[aria-pressed="true"] { background: #173b29; border-color: var(--groen); color: #a5ecc4; }

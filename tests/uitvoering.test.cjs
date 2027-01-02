@@ -67,7 +67,7 @@ test('U13, U14: een back-up zet het aan, een oudere laat de instelling staan', a
   await t.p.locator('.ongedaan button').click(); await stand('Uit'); const { instellingen, ...ouder } = b; await zet(ouder); await stand('Uit'); await tik(/^Uitvoering bijhouden/); await stand('Aan'); await zet(ouder); await stand('Aan');
 });
 test('U15: hervatten houdt de uitvoering', async () => {
-  await begin(); await start(); await doeSet('Squat', 40, 12); await kies('Squat', 'Goed'); await wacht('Squat', 'Goed'); await tik('Training nu afronden'); await tik('Ja, afronden'); await kop('zit erop'); await tik('Training hervatten'); await kop('Kies een oefening'); await tekst('Uitvoering: goed'); await tik(/^Squat/); assert.deepEqual(await aan('Squat'), ['Goed']);
+  await begin(); await start(); await doeSet('Squat', 40, 12); await kies('Squat', 'Goed'); await wacht('Squat', 'Goed'); await tik('Training nu afronden'); await tik('Ja, afronden'); await kop('zit erop'); await tik('Training hervatten'); await kop('Kies een oefening'); await tekst('Uitvoering: goed'); await tik(/^Squat/); await kop('Squat'); assert.deepEqual(await aan('Squat'), ['Goed']);
 });
 test('U16: leesbaar en passend op een smalle telefoon', async () => {
   await t.p.setViewportSize({ width: 320, height: 640 }); await begin({ superset: true, workouts: [doe('10', { squat: [40, 12, 'twijfel'], curl: [40, 12, 'niet'], ext: [40, 12, 'goed'] })] }); const fout = [], kijk = async (n) => fout.push(...await nakijken(n));

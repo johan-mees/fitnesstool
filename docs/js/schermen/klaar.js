@@ -14,7 +14,9 @@ export function klaar(app) {
       h('div.cijfers', {}, cijfer(s.minuten, 'minuut', 'minuten'), cijfer(s.sets, 'set', 'sets'), cijfer(s.oefeningen, 'oefening', 'oefeningen')),
       h('h2', {}, 'Volgende keer zwaarder'),
       s.zwaarder.length ? regels(s.zwaarder.map((x) => [app.oefeningNaam(x), `${getal(x.van)} → ${getal(x.naar)} kg`, 'b.goed']))
-        : !s.vorm.some((x) => x.blijft !== null) ? h('p.stil', {}, 'Nog geen verhoging. Haal in alle sets de bovengrens van de reps.') : h('p.stil', {}, 'Nog geen verhoging. Eerst een goede uitvoering.'),
+        : s.gekozen.length ? h('p.stil', {}, 'Geen verhoging door de app.') : !s.vorm.some((x) => x.blijft !== null) ? h('p.stil', {}, 'Nog geen verhoging. Haal in alle sets de bovengrens van de reps.') : h('p.stil', {}, 'Nog geen verhoging. Eerst een goede uitvoering.'),
+      s.gekozen.length > 0 && h('h2', {}, 'Zelf gekozen voor volgende keer'),
+      s.gekozen.length > 0 && h('ul.regels', { id: 'gekozen' }, s.gekozen.map((x) => h('li', {}, h('span', {}, app.oefeningNaam(x)), h('b', {}, `${getal(x.gewicht)} kg`)))),
       s.vorm.length > 0 && h('h2', {}, 'Uitvoering'),
       s.vorm.length > 0 && h('ul.regels', { id: 'vorm' }, s.vorm.map((x) => h('li', {}, h('span', {}, app.oefeningNaam(x), x.blijft !== null && h('small.stil', {}, `alle reps gehaald, blijft ${getal(x.blijft)} kg`)), h(`b.${x.uitvoering}`, {}, UITVOERING[x.uitvoering])))),
       s.records.length > 0 && h('h2', {}, 'Nieuwe records'),

@@ -1,6 +1,6 @@
 // Back-up en CSV (E17, E18, E37): alleen tekst maken en controleren, geen schermen of opslag.
 import { SESSIES, TRAININGEN, aanpasSleutel } from './oud-schema.js';
-import { oefeningFout, sessieFout, programmaFout, UITVOERING } from './model.js';
+import { oefeningFout, sessieFout, programmaFout, keuzeGewichten, UITVOERING } from './model.js';
 import { zetOm } from './omzetten.js';
 import { isoLokaal } from './ui.js';
 
@@ -18,7 +18,8 @@ const uniek = (l) => new Set(l.map((x) => x.id)).size === l.length;
 const setOk = (s) => isObject(s) && (s.gewicht === null || tussen(s.gewicht, 0, 500)) && geheel(s.reps, 1, 100);
 const oefOk = (x) => isObject(x) && tekst(x.id) && tekst(x.naam) && isObject(x.doel) && geheel(x.doel.sets, 1, 20)
   && geheel(x.doel.min, 1, 100) && geheel(x.doel.max, 1, 100) && Array.isArray(x.sets) && x.sets.every(setOk)
-  && (x.uitvoering === undefined || Object.hasOwn(UITVOERING, x.uitvoering));
+  && (x.uitvoering === undefined || Object.hasOwn(UITVOERING, x.uitvoering))
+  && (x.volgende === undefined || keuzeGewichten(x).includes(x.volgende));
 const workoutOk = (w) => isObject(w) && tekst(w.id) && ['klaar', 'bezig'].includes(w.status)
   && datum(w.start) && (w.einde === null || (datum(w.einde) && Date.parse(w.einde) >= Date.parse(w.start)))
   && Array.isArray(w.oefeningen) && w.oefeningen.every(oefOk) && uniek(w.oefeningen);
