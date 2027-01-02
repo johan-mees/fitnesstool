@@ -86,4 +86,5 @@ Uitgevoerd op 2 januari 2027, na fase 20, in de testversie. Scenario's K1–K15 
 
 - De eerste echte training, op Android en iPhone, is op 2 januari 2027 gelukt.
 - Drie oudere tests zijn aangepast: twee rekenden op een datum in hetzelfde jaar, één keek te vroeg naar het scherm. De app was juist.
+- De gebruiker keurde de testversie goed op 2 januari 2027. Daarna is ze overgezet naar de echte app.
 - Op de telefoon nog te controleren: of de vraag vlot werkt tijdens een echte training, op Android en iPhone.
